@@ -1,0 +1,86 @@
+name: Build and check
+
+# Stata plugins for macOS, Windows and Linux (committed on develop, from where net install takes them) and R CMD check.
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  plugins:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # ubuntu-22.04, not latest: a newer glibc gives a plugin that older systems cannot load
+          - { os: ubuntu-22.04, platform: unix }
+          - { os: windows-latest, platform: windows }
+          - { os: macos-15, platform: macos }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S stata -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release --parallel
+      - name: Check the glibc version the plugins need (at most 2.34)
+        if: runner.os == 'Linux'
+        run: |
+          for f in stata/lib/plugins/unix/*.plugin; do
+            v=$(objdump -T "$f" | grep -o 'GLIBC_[0-9.]*' | sort -V | tail -1)
+            echo "$f needs $v"
+            [ "$(printf '%s\n' "${v#GLIBC_}" 2.34 | sort -V | tail -1)" = "2.34" ]
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gleanly-${{ matrix.platform }}
+          path: stata/lib/plugins/${{ matrix.platform }}/
+
+  r:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: The R package's copies of the shared files are up to date
+        if: runner.os == 'Linux'
+        run: sh tools/sync-from-stata.sh --check
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r@v2
+        with: { use-public-rspm: true }
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          working-directory: r
+          extra-packages: any::rcmdcheck
+          needs: check
+      - uses: r-lib/actions/check-r-package@v2
+        with:
+          working-directory: r
+          args: 'c("--no-manual")'
+
+  commit-plugins:
+    needs: plugins
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: gleanly-macos, path: stata/lib/plugins/macos/ }
+      - uses: actions/download-artifact@v4
+        with: { name: gleanly-windows, path: stata/lib/plugins/windows/ }
+      - uses: actions/download-artifact@v4
+        with: { name: gleanly-unix, path: stata/lib/plugins/unix/ }
+      - name: Commit rebuilt plugins
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add stata/lib/
+          git diff --cached --quiet || git commit -m "ci: rebuild native plugins [skip ci]"
+          git pull --rebase origin develop
+          git push origin HEAD:develop

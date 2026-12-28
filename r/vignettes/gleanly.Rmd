@@ -1,0 +1,91 @@
+---
+title: "Collecting texts with gleanly"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Collecting texts with gleanly}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+One function, `gleanly()`, collects from every source and returns a data frame with the same columns.
+You say the source and exactly one thing to collect. `gly_sources()` lists what each source offers and
+which key it needs.
+
+```{r}
+library(gleanly)
+head(gly_sources(), 8)
+```
+
+## A first collection, without a network
+
+The UN General Debate corpus and ParlaMint are files you have on your computer. Here two small made-up files
+stand in for the corpus:
+
+```{r}
+dir <- tempfile()
+dir.create(dir)
+writeLines("We meet in the cause of peace.", file.path(dir, "NOR_78_2023.txt"))
+writeLines("Trade must be fair.", file.path(dir, "KEN_78_2023.txt"))
+d <- gleanly("ungd", folder = dir)
+d[, c("author", "date", "title", "text")]
+```
+
+## From the web
+
+The calls below send requests, so they are not run when this page is built.
+
+```{r, eval = FALSE}
+d <- gleanly("hackernews", search = "stata", limit = 50)
+d <- gleanly("mastodon", server = "mastodon.social", hashtag = "rstats", limit = 200)
+d <- gleanly("bluesky", account = "bsky.app", limit = 100)
+d <- gleanly("federalregister", search = "artificial intelligence", since = "2026-01-01")
+d <- gleanly("arxiv", search = "text analysis", limit = 100)
+d <- gleanly("bundestag", latest = TRUE, sittings = 1)
+```
+
+## Keys and logins
+
+Some sources ask for a key, which you get from the service. `gly_keys()` makes and opens a file that only
+you can read; write the keys there, not into your scripts. It is the same file the Stata package uses.
+
+```{r, eval = FALSE}
+gly_keys()
+d <- gleanly("guardian", search = "housing")
+```
+
+A key is sent only to its own service and is never stored in your data or in a saved collection.
+
+## Keeping, resuming and updating a collection
+
+With `saving`, every answer is kept in a folder.
+
+```{r, eval = FALSE}
+d <- gleanly("bluesky", account = "bsky.app", saving = "bsky", limit = 500)
+d <- gleanly("bluesky", account = "bsky.app", saving = "bsky", limit = 2000, resume = TRUE)
+gly_status("bsky")
+d <- gly_update("bsky")    # what is new
+d <- gly_read("bsky", pseudonymize = TRUE)
+```
+
+Sources that are not social networks cannot be resumed; `update = TRUE` adds what is new to what is kept.
+The folders are not interchangeable with those of the Stata package.
+
+## Personal data
+
+Posts are personal data, also when they are public. `pseudonymize = TRUE` (or `gly_pseudonymize()`) replaces
+names in the author columns and in the texts, and removes links and profile names. It does not make data
+anonymous: the words themselves can be searched for. The pseudonym numbering differs from the Stata package's.
+
+```{r}
+p <- gly_pseudonymize(data.frame(platform = "x", id = c("1", "2"), author = c("ada", "ben"),
+                                 replyto = c("", "1"), text = c("Hello", "@ada I agree")))
+p
+gly_attributes(p)
+```
+
+What you may collect and analyse depends on the terms of each source, on data protection law and on the
+ethics review of your institution.

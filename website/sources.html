@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gleanly: sources</title>
+<style>
+body { margin: 0; font: 17px/1.55 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: #3e4046; }
+main { max-width: 920px; margin: 0 auto; padding: 36px 20px 60px; }
+.name { font-size: 46px; font-weight: 700; letter-spacing: -1px; } nav a { margin-right: 16px; } h1 { font-size: 30px; line-height: 1.25; margin: 18px 0; } h2 { margin-top: 44px; }
+.shot { width: 100%; border: 1px solid #e2e5ea; border-radius: 12px; }
+.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+.way { border: 1px solid #e2e5ea; border-radius: 14px; padding: 18px; }
+.way .logo { height: 100px; display: flex; align-items: center; } .way .logo img { max-height: 100px; max-width: 100%; }
+a.button { display: inline-block; background: #ff8f00; color: #fff; padding: 9px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+a { color: #b46500; } pre { background: #f5f6f8; border-radius: 10px; padding: 14px; overflow-x: auto; font-size: 14px; }
+.two { display: flex; gap: 26px; align-items: flex-start; flex-wrap: wrap; } .two img { width: 240px; border: 1px solid #e2e5ea; border-radius: 12px; }
+.two div { flex: 1; min-width: 260px; } footer { margin-top: 50px; color: #6b7380; font-size: 15px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; } th, td { text-align: left; vertical-align: top; padding: 6px 10px 6px 0; border-bottom: 1px solid #e2e5ea; } code { font-size: 90%; }
+</style></head>
+<body><main>
+<header><div class="name">gleanly</div><nav><a href="index.html">Start</a><a href="index.html#install">Install</a><a href="sources.html">Sources</a><a href="index.html#examples">Examples</a><a href="index.html#terms">Terms and ethics</a><a href="index.html#licence">Licence</a></nav></header>
+<h1>Sources</h1>
+<p>What one row is, and whether a key or login is needed. The names are the same in Stata and R. What can be collected from a source is listed by <code>help gleanly</code> in Stata and <code>gly_sources()</code> in R.</p>
+<p>The automated tests read made-up answers. Services change, so a source may stop working or refuse requests.</p>
+<h2>Social networks and communities</h2>
+<table><tr><th>Source</th><th>One row is</th><th>Key or login</th></tr>
+<tr><td><code>bluesky</code></td><td>a post; for followers, likers and other lists, an account</td><td>none; app password for search, hashtags and your own timeline</td></tr>
+<tr><td><code>mastodon</code></td><td>a post; for lists, an account</td><td>none for most; token for your own timeline</td></tr>
+<tr><td><code>hackernews</code></td><td>a story or comment</td><td>none</td></tr>
+<tr><td><code>lemmy</code></td><td>a post or comment</td><td>none</td></tr>
+<tr><td><code>youtube</code></td><td>a comment or reply under a video</td><td>key</td></tr>
+<tr><td><code>github</code></td><td>an issue, pull request or comment</td><td>optional</td></tr>
+<tr><td><code>stackexchange</code></td><td>a question, answer or comment</td><td>optional</td></tr>
+<tr><td><code>wikipedia</code></td><td>a talk page comment, or a revision</td><td>none</td></tr>
+<tr><td><code>discourse</code></td><td>a forum post</td><td>none</td></tr>
+<tr><td><code>podcast</code></td><td>a transcript of an episode</td><td>none</td></tr>
+</table>
+<h2>Reviews and prediction markets</h2>
+<table><tr><th>Source</th><th>One row is</th><th>Key or login</th></tr>
+<tr><td><code>steam</code></td><td>a review of a game</td><td>none</td></tr>
+<tr><td><code>appstore</code></td><td>a review of an app</td><td>none</td></tr>
+<tr><td><code>tmdb</code></td><td>a review of a film or series</td><td>token or key</td></tr>
+<tr><td><code>polymarket</code></td><td>a comment under a market</td><td>none</td></tr>
+<tr><td><code>manifold</code></td><td>a comment under a market</td><td>none</td></tr>
+</table>
+<h2>Parliaments</h2>
+<table><tr><th>Source</th><th>One row is</th><th>Key or login</th></tr>
+<tr><td><code>bundestag</code></td><td>a speech turn or question from the floor (Germany)</td><td>none</td></tr>
+<tr><td><code>hansard</code></td><td>a spoken contribution (United Kingdom)</td><td>none</td></tr>
+<tr><td><code>riksdag</code></td><td>a speech (Sweden)</td><td>none</td></tr>
+<tr><td><code>europarl</code></td><td>a speech (European Parliament)</td><td>none</td></tr>
+<tr><td><code>congress</code></td><td>a section of the Congressional Record (United States)</td><td>key</td></tr>
+<tr><td><code>canada</code></td><td>a speech (House of Commons)</td><td>none</td></tr>
+<tr><td><code>austria</code></td><td>a speech or a protocol (Nationalrat, Bundesrat)</td><td>none</td></tr>
+<tr><td><code>switzerland</code></td><td>a transcript entry</td><td>none</td></tr>
+<tr><td><code>norway</code></td><td>a speech (Storting)</td><td>none</td></tr>
+<tr><td><code>finland</code></td><td>a speech (Eduskunta)</td><td>none</td></tr>
+<tr><td><code>parlamint</code></td><td>a speech in ParlaMint files on your computer</td><td>none</td></tr>
+</table>
+<h2>Government and politics</h2>
+<table><tr><th>Source</th><th>One row is</th><th>Key or login</th></tr>
+<tr><td><code>regulations</code></td><td>a public comment on a US rule</td><td>key</td></tr>
+<tr><td><code>federalregister</code></td><td>a document of the Federal Register</td><td>none</td></tr>
+<tr><td><code>ungd</code></td><td>a speech in the UN General Debate files on your computer</td><td>none</td></tr>
+<tr><td><code>manifesto</code></td><td>an election programme</td><td>key</td></tr>
+<tr><td><code>centralbanks</code></td><td>a speech by a central banker (BIS collection)</td><td>none</td></tr>
+<tr><td><code>petitions</code></td><td>a petition to the UK Parliament</td><td>none</td></tr>
+</table>
+<h2>News</h2>
+<table><tr><th>Source</th><th>One row is</th><th>Key or login</th></tr>
+<tr><td><code>guardian</code></td><td>an article</td><td>key</td></tr>
+<tr><td><code>nyt</code></td><td>headline and opening lines of an article</td><td>key</td></tr>
+<tr><td><code>gdelt</code></td><td>a headline of a news article</td><td>none</td></tr>
+<tr><td><code>rss</code></td><td>an item of a feed</td><td>none</td></tr>
+</table>
+<h2>Research, organisations, courts</h2>
+<table><tr><th>Source</th><th>One row is</th><th>Key or login</th></tr>
+<tr><td><code>openalex</code></td><td>a work with its abstract</td><td>optional</td></tr>
+<tr><td><code>crossref</code></td><td>a work with its abstract</td><td>none</td></tr>
+<tr><td><code>arxiv</code></td><td>a preprint with its abstract</td><td>none</td></tr>
+<tr><td><code>pubmed</code></td><td>a biomedical article with its abstract</td><td>none</td></tr>
+<tr><td><code>sec</code></td><td>a company filing</td><td>your name and e-mail address</td></tr>
+<tr><td><code>courtlistener</code></td><td>an excerpt of a court decision</td><td>token</td></tr>
+</table>
+<footer>Thomas U. Grund, RWTH Aachen University. Free software under GPL-3.</footer>
+</main></body></html>

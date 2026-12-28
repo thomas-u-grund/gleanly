@@ -1,27 +1,54 @@
 # gleanly
 
-Collect public posts, comments, reviews, speeches, documents, news and research abstracts as Stata data.
+Collect public posts, comments, reviews, speeches, documents, news and research abstracts as data, in Stata and in R.
+
+| folder | what it is |
+|---|---|
+| `stata/` | the Stata package (Stata 17 or later), with its C and C++ sources and tests |
+| `r/` | the R package (R 4.1 or later) |
+| `website/` | the project page (not published) |
+| `tools/` | keeping the R package's copies of shared files in step |
 
 ```stata
-net install gleanly, from("<tx folder>/gleanly") replace
+net install gleanly, from("<this repository>/stata") replace
 gleanly hackernews, search(stata) limit(100) clear
 help gleanly
 ```
 
-Stata 17 or later. Licence: GPL-3 or later, with a linking permission for Stata (LICENSE, COPYING.exception; third-party code in gleanly_thirdparty.txt).
+```sh
+R CMD INSTALL r
+```
 
-This folder of the tx repository is a Stata package of its own (`gleanly.pkg`, `stata.toc`): `tx install` installs it, and
-`net install gleanly, from("<tx folder>/gleanly")` installs it alone. The plugins in `lib/plugins/` are built by the
-repository's "Build native plugins" workflow (macOS), or here with the commands below.
+```r
+library(gleanly)
+d <- gleanly("hackernews", search = "stata", limit = 100)
+?gleanly
+```
+
+Both packages use the same source names and variable names, and read answers with the same C++ code. Saved
+collections are not interchangeable between them, and the pseudonym numbering differs.
 
 ## Status (1.0.0)
 
-Not released. Tested on macOS (StataNow and Stata 17) against made-up answers; no live service is called by the tests.
-The plugins for Linux and Windows have not been built.
+Not released; this repository is private. The tests run offline on made-up answers. The Stata package has been tested
+on macOS; its Windows and Linux plugins compile but have not been run in Stata.
 
-## Build and test
+## Developing
+
+The sources of the shared parsers and the saved answers live in `stata/`. After changing them:
 
 ```sh
-cmake -S . -B build && cmake --build build -j8
-stata -b do tests/stata/test_parse.do "<path to this folder>"   # one of tests/stata/test_*.do
+sh tools/sync-from-stata.sh        # copy into r/
+Rscript tools/document-r.R         # rebuild NAMESPACE, man/ and the C++ registration
 ```
+
+The workflow builds the Stata plugins for macOS, Windows and Linux, commits them on `develop`, and checks the R package.
+Work happens on `develop`; `main` receives what is promoted.
+
+## Licence
+
+GPL-3 or later (`LICENSE`), with an additional permission for combining the Stata package with Stata
+(`COPYING.exception`). Third-party code keeps its own licence (`stata/gleanly_thirdparty.txt`).
+
+What you may collect and analyse depends on the terms of each source, on data protection law and on the ethics review
+of your institution.

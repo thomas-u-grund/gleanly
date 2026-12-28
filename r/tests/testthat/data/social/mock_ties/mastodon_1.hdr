@@ -1,0 +1,4 @@
+HTTP/2 200
+content-type: application/json
+link: <https://masto.example/api/v1/accounts/301/followers?max_id=777>; rel="next", <https://masto.example/api/v1/accounts/301/followers?since_id=999>; rel="prev"
+

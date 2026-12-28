@@ -1,5 +1,12 @@
-build/
+# planning notes, kept out of the repository
 DESIGN.md
 PLAN.md
 .DS_Store
 *.log
+build/
+build-*/
+*.Rcheck/
+*.tar.gz
+r/src/*.o
+r/src/*.so
+r/src/*.dll
