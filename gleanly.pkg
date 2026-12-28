@@ -1,7 +1,7 @@
 v 3
 d gleanly. Collect posts, comments, reviews, speeches, news and abstracts as Stata data
 d Thomas U. Grund, RWTH Aachen University
-d GPL-3 or later. Stata 17 or later. Plugins in this version: macOS only
+d GPL-3 or later. Stata 17 or later. Plugins for macOS, Windows and Linux
 d Version: 1.0.0
 d Distribution-Date: 28dec2026
 f gleanly.ado
@@ -11,5 +11,15 @@ f _gly_key.ado
 f gleanly.sthlp
 f gleanly_thirdparty.txt
 f gleanly_license.txt
-f lib/plugins/macos/gly_docs_macos.plugin
-f lib/plugins/macos/gly_json_macos.plugin
+g MACARM64 lib/plugins/macos/gly_docs_macos.plugin gly_docs_macos.plugin
+g MACARM64 lib/plugins/macos/gly_json_macos.plugin gly_json_macos.plugin
+g OSX.ARM64 lib/plugins/macos/gly_docs_macos.plugin gly_docs_macos.plugin
+g OSX.ARM64 lib/plugins/macos/gly_json_macos.plugin gly_json_macos.plugin
+g MACINTEL64 lib/plugins/macos/gly_docs_macos.plugin gly_docs_macos.plugin
+g MACINTEL64 lib/plugins/macos/gly_json_macos.plugin gly_json_macos.plugin
+g OSX.X8664 lib/plugins/macos/gly_docs_macos.plugin gly_docs_macos.plugin
+g OSX.X8664 lib/plugins/macos/gly_json_macos.plugin gly_json_macos.plugin
+g LINUX64 lib/plugins/unix/gly_docs_unix.plugin gly_docs_unix.plugin
+g LINUX64 lib/plugins/unix/gly_json_unix.plugin gly_json_unix.plugin
+g WIN64 lib/plugins/windows/gly_docs_windows.plugin gly_docs_windows.plugin
+g WIN64 lib/plugins/windows/gly_json_windows.plugin gly_json_windows.plugin
