@@ -1,0 +1,13 @@
+  page 1: 10 posts, 10 in all
+(gleanly hackernews: 10 posts in job; limit 10 reached)
+gleanly: 10 from hackernews
+job in job
+  platform hackernews, query search: spreadsheet
+  posts 10 in 1 pages
+  state partial, updated 28 Dec 2026 23:21:50
+[1] 10
+  page 2: 10 posts, 20 in all
+(gleanly hackernews: 20 posts in job; limit 10 reached)
+gleanly: 20 from hackernews
+[1] 20
+<<<FILLED>>> platform id author date text replyto likes replies repost title

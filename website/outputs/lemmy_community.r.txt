@@ -1,0 +1,7 @@
+  page 1: 10 posts, 10 in all
+gleanly: 10 from lemmy
+                 date  author                                    short
+1 2026-09-21 09:57:02 p000007 Ban AI Slop? I had a report for AI slop 
+2 2026-12-23 20:29:11 p000009 FOSS Keys & Phone Finder Solution I have
+3 2026-12-25 13:35:56 p000008                                  GleamOS
+<<<FILLED>>> platform id author date text likes replies repost title hashtags short

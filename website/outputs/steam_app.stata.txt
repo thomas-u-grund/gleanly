@@ -1,0 +1,11 @@
+(the mapping from names to pseudonyms is not kept)
+(pseudonymized: names of accounts replaced in  author; links, display names and account ids dropped.
+gleanly: 5 from steam; 5 rows in the data
+
+     +---------------------------------------------------------------------------+
+     |                date   rating   text                                       |
+     |---------------------------------------------------------------------------|
+  1. | 2026-12-28 18:59:37        0   nuke tha whole generation                  |
+  2. | 2026-12-28 18:54:52        1   Great game, active modding support. Runs.. |
+  3. | 2026-12-28 14:19:11        1   enjoy                                      |
+     +---------------------------------------------------------------------------+

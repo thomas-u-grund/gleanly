@@ -1,0 +1,7 @@
+Bundestag, term 21, sittings 118 to 119
+gleanly: 5 from bundestag
+        date           author   party                                    short
+1 2026-12-18      Axel Müller CDU/CSU Sehr geehrter Herr Präsident! Werte Koll
+2 2026-12-18    Steffen Kotré     AfD Sehr geehrter Herr Präsident! Was will d
+3 2026-12-18 Sebastian Roloff     SPD Sehr geehrter Präsident! Liebe Kolleginn
+<<<FILLED>>> platform id author date text url language repost party title short

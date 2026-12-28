@@ -1,0 +1,7 @@
+  page 1: 10 posts, 10 in all
+gleanly: 10 from mastodon
+                 date  author                                    short
+1 2026-12-28 18:15:05 p000004 New CRAN Repository Policy rev7036 poste
+2 2026-12-28 18:21:55 p000002 ARIMA Pricing: Semi-Parametric Market pr
+3 2026-12-28 19:00:04 p000005 Identify, describe, plot, and remove the
+<<<FILLED>>> platform id author date text likes reposts replies language repost quote_of quote_of_author hashtags quotes short

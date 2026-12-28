@@ -1,0 +1,10 @@
+gleanly: 5 from crossref
+        date                          category
+1 1999-12-01              Nationalities Papers
+2 2000-05-01 Journal of Latin American Studies
+3 1998-05-01 Journal of Latin American Studies
+                                                                                  title
+1                                        Language, Nationalism, and Populism in Belarus
+2 The Architect of the Cuban State: Fulgencio Batista and Populism in \nCuba, 1937–1940
+3                         Populism and Neo-populism in Latin America, especially Mexico
+<<<FILLED>>> platform id author date text url likes repost title category short

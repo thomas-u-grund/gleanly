@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finland - gleanly</title><link rel="stylesheet" href="../style.css"></head>
+<body>
+<header class="top"><a class="brand" href="../index.html"><span class="logo-slot" aria-hidden="true">logo</span><!-- artwork: put img/logo.svg here and rebuild --><span>gleanly</span></a><button class="menu" aria-expanded="false">Menu</button></header>
+<div class="frame"><nav class="side"><div class="group">Start</div><a href="../index.html">Overview</a><a href="../stata-r.html">Stata and R</a><a href="../install.html">Install</a><a href="../start.html">First collection</a><div class="group">Guides</div><a href="../sources.html">Sources</a><a href="../keys.html">Keys and logins</a><a href="../limits.html">Limits and rate limits</a><a href="../ethics.html">Terms and data protection</a><a href="../troubleshooting.html">Troubleshooting</a><div class="group">Reference</div><a href="../reference.html">Commands and functions</a><a href="../options.html">Options and arguments</a><a href="../data.html">Columns returned</a><a href="../licence.html">Licence</a></nav>
+<main>
+<p class="crumb"><a href="../sources.html">Sources</a> / Finland</p><h1>Finland</h1>
+<p>Plenary protocols.</p>
+<div class="scroll"><table><tr><th>Source name</th><th>One row is</th><th>Key or login</th></tr><tr><td><code>finland</code></td><td>a speech in the Eduskunta</td><td>None</td></tr></table></div>
+<nav class="toc">On this page: <a href="#what">What you can collect</a> · <a href="#key">Key or login</a> · <a href="#examples">Examples</a> · <a href="#columns">Columns</a> · <a href="#limits">Limits and notes</a> · <a href="#terms">Terms of use and data protection</a> · <a href="#errors">If it does not work</a></nav><h2 id="what">What you can collect</h2><p>Give exactly one of these. In Stata it is an option, <code>thread(...)</code>; in R an argument, <code>thread = ...</code>. Switches are written <code>latest</code> and <code>latest = TRUE</code>.</p>
+<div class="scroll"><table><tr><th>What</th><th>Meaning</th></tr><tr><td><code>latest</code></td><td>the newest sittings</td></tr></table></div>
+<h2 id="key">Key or login</h2>
+<p>None needed.</p>
+<h2 id="examples">Examples</h2><h3 id="finland_latest">The newest sitting</h3>
+<div class="lang lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly finland, latest limit(5) clear
+list date author party text if _n &lt;= 3, string(40)</code></pre><div class="label">Output, run on 28 December 2026</div><pre class="out"><code>gleanly: 5 from finland; 5 rows in the data
+
+     +--------------------------------------------------------------------------------------------+
+     |                date            author   party   text                                       |
+     |--------------------------------------------------------------------------------------------|
+  1. | 2026-12-17 10:02:05     Timo Heinonen     kok   Arvoisa herra puhemies, hyvä liikennemin.. |
+  2. | 2026-12-17 10:07:47        Lulu Ranne           Arvoisa puhemies! Tämän hallituskauden a.. |
+  3. | 2026-12-17 10:13:23   Suna Kymäläinen      sd   Arvoisa herra puhemies! Arvoisa minister.. |
+     +--------------------------------------------------------------------------------------------+</code></pre></div>
+<div class="lang lang-r"><div class="label">R</div><pre class="code"><code>d &lt;- gleanly("finland", latest = TRUE, limit = 5)
+d$short &lt;- substr(d$text, 1, 40)
+head(d[, c("date", "author", "party", "short")], 3)</code></pre><div class="label">Output, run on 28 December 2026</div><pre class="out"><code>gleanly: 5 from finland
+                 date          author party                                    short
+1 2026-12-17 10:02:05   Timo Heinonen   kok Arvoisa herra puhemies, hyvä liikennemin
+2 2026-12-17 10:07:47      Lulu Ranne       Arvoisa puhemies! Tämän hallituskauden a
+3 2026-12-17 10:13:23 Suna Kymäläinen    sd Arvoisa herra puhemies! Arvoisa minister</code></pre></div>
+<h2 id="columns">Columns</h2>
+<p>Every source returns the <a href="../data.html">same columns</a>. In the run of "The newest sitting" above, these held values: <code>platform</code>, <code>id</code>, <code>author</code>, <code>date</code>, <code>text</code>, <code>language</code>, <code>repost</code>, <code>party</code>, <code>title</code>, <code>short</code>. The others were empty.</p>
+<h2 id="limits">Limits and notes</h2><ul>
+<li>Default limit: 100 texts.</li>
+<li>year and sittings reach earlier sittings.</li>
+<li>All <a href="../options.html">options and arguments</a>.</li></ul>
+<h2 id="terms">Terms of use and data protection</h2><p>Read the terms of the service before you collect.</p>
+<p>These notes summarise what was read in December 2026. They are not legal advice and terms change: read them at <a href="https://avoindata.eduskunta.fi">avoindata.eduskunta.fi</a>. See <a href="../ethics.html">terms and data protection</a>.</p>
+<h2 id="errors">If it does not work</h2><p>See <a href="../troubleshooting.html">troubleshooting</a>. A service can change or refuse requests at any time.</p>
+<footer>Thomas U. Grund, RWTH Aachen University. Free software under GPL-3. Not released yet.</footer>
+</main></div>
+<script src="../copy.js"></script>
+</body></html>

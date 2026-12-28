@@ -1,0 +1,7 @@
+  page 1: 20 posts, 20 in all
+gleanly: 20 from hackernews
+   author nposts replies_sent
+1 p000001      1            1
+2 p000002      1            1
+3 p000003      1            1
+<<<FILLED>>> platform id author date text replyto likes replies repost title

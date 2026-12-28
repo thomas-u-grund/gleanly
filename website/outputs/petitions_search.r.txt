@@ -1,0 +1,10 @@
+gleanly: 5 from petitions
+                 date  likes
+1 2025-02-19 01:07:42 257442
+2 2025-08-07 21:10:12 121854
+3 2025-12-12 13:04:51 101910
+                                                                            title
+1       Shut the migrant hotels down now and deport illegal migrants housed there
+2 End testing on dogs and other animals for development of products for human use
+3              Commission a full Independent Review of Council Tax and Stamp Duty
+<<<FILLED>>> platform id date text url likes language repost title short

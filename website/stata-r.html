@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stata and R - gleanly</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="top"><a class="brand" href="index.html"><span class="logo-slot" aria-hidden="true">logo</span><!-- artwork: put img/logo.svg here and rebuild --><span>gleanly</span></a><button class="menu" aria-expanded="false">Menu</button></header>
+<div class="frame"><nav class="side"><div class="group">Start</div><a href="index.html">Overview</a><a href="stata-r.html" class="here">Stata and R</a><a href="install.html">Install</a><a href="start.html">First collection</a><div class="group">Guides</div><a href="sources.html">Sources</a><a href="keys.html">Keys and logins</a><a href="limits.html">Limits and rate limits</a><a href="ethics.html">Terms and data protection</a><a href="troubleshooting.html">Troubleshooting</a><div class="group">Reference</div><a href="reference.html">Commands and functions</a><a href="options.html">Options and arguments</a><a href="data.html">Columns returned</a><a href="licence.html">Licence</a></nav>
+<main>
+
+<h1>The Stata package and the R package</h1>
+<p>They are two programs with the same job. They share the source names, the column names and the C++ code that reads the answers of most services. You do not need one to use the other.</p>
+<div class="scroll"><table><tr><th></th><th>Stata</th><th>R</th></tr><tr><td>Needs</td><td>Stata 17 or later and the curl program of your system</td><td>R 4.1 or later; curl, jsonlite, Rcpp; a C++17 compiler</td></tr><tr><td>Call</td><td><code>gleanly source, what options</code></td><td><code>gleanly("source", ...)</code></td></tr><tr><td>Result</td><td>the dataset in memory (say <code>clear</code> or <code>append</code>)</td><td>a data frame</td></tr><tr><td>Dates</td><td>a Stata datetime, UTC</td><td>POSIXct, UTC</td></tr><tr><td>Keys file</td><td><code>~/.gleanly/keys.txt</code></td><td>the same file</td></tr><tr><td>Saved folders</td><td>cannot be read by R</td><td>cannot be read by Stata</td></tr><tr><td>Pseudonyms</td><td>own numbering</td><td>own numbering: the two do not match</td></tr><tr><td>Tried on</td><td>macOS; Windows and Linux plugins compile but have not been run in Stata</td><td>tests run on macOS, Linux and Windows against made-up answers</td></tr></table></div>
+<h2 id="names">From one to the other</h2>
+<p>An option <code>name(value)</code> of Stata is the argument <code>name = "value"</code> in R; a bare option such as <code>latest</code> is <code>latest = TRUE</code>.</p>
+<div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly hansard, search(housing) house(commons) limit(50) clear</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>d &lt;- gleanly("hansard", search = "housing", house = "commons", limit = 50)</code></pre></div>
+
+<footer>Thomas U. Grund, RWTH Aachen University. Free software under GPL-3. Not released yet.</footer>
+</main></div>
+<script src="copy.js"></script>
+</body></html>

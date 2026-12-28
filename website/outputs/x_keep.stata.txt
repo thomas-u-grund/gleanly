@@ -1,0 +1,20 @@
+  page 1: 10 posts, 10 in all
+(gleanly hackernews: 10 posts in job (10 new); limit(10) reached. Load them with gleanly read job, c
+(to get more, run the same command again with resume and a higher limit())
+gleanly: 10 from hackernews; 10 rows in the data
+
+job in job
+  platform hackernews, query search: spreadsheet
+  posts 10 in 1 pages, state partial, updated 28 Dec 2026 23:26:54
+  first collected 28 Dec 2026 23:26:53; options: limit=10 pause=1
+  can be updated: gleanly update job
+
+  page 2: 10 posts, 20 in all
+(gleanly hackernews: 20 posts in job (10 new); limit(10) reached. Load them with gleanly read job, c
+(to get more, run the same command again with resume and a higher limit())
+
+(the mapping from names to pseudonyms is not kept)
+(pseudonymized: names of accounts replaced in  author replyto_author repost_of_author quote_of_autho
+gleanly: 20 rows from hackernews
+
+  20

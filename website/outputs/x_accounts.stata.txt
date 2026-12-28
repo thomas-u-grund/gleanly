@@ -1,0 +1,15 @@
+  page 1: 20 posts, 20 in all
+(to get more, run the same command again with resume and a higher limit())
+(the mapping from names to pseudonyms is not kept)
+(pseudonymized: names of accounts replaced in  author replyto_author repost_of_author quote_of_autho
+gleanly: 20 from hackernews; 20 rows in the data
+
+(gleanly attributes: 20 accounts; the posts in memory were replaced by this table)
+
+     +-----------------------------+
+     |  author   nposts   replie~t |
+     |-----------------------------|
+  1. | p000001        1          1 |
+  2. | p000002        1          1 |
+  3. | p000003        1          1 |
+     +-----------------------------+

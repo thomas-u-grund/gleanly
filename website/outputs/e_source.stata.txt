@@ -1,0 +1,6 @@
+gleanly: imdb is neither a subcommand nor a source. The sources are: bluesky mastodon hackernews
+lemmy youtube github stackexchange wikipedia steam appstore tmdb bundestag hansard riksdag
+polymarket manifold europarl congress canada austria switzerland norway finland parlamint
+regulations federalregister ungd manifesto centralbanks petitions guardian nyt gdelt rss openalex
+crossref arxiv pubmed discourse podcast sec courtlistener. See gleanly.
+r(198);

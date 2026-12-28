@@ -1,0 +1,5 @@
+gleanly: 5 from federalregister; 5 rows in the data
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+        date |          5   2026-03-31 00:00:00           0  2026-03-31 00:00:00  2026-03-31 00:00:0

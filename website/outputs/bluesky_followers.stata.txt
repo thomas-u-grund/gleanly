@@ -1,0 +1,13 @@
+  page 1: 5 accounts, 5 in all
+(to get more, run the same command again with resume and a higher limit())
+(the mapping from names to pseudonyms is not kept)
+(pseudonymized: names of accounts replaced in  author from to target; links, display names and accou
+gleanly: 5 from bluesky; 5 rows in the data
+
+     +------------------------------+
+     | platform    author        to |
+     |------------------------------|
+  1. |  bluesky   p000004   p000003 |
+  2. |  bluesky   p000005   p000003 |
+  3. |  bluesky   p000005   p000003 |
+     +------------------------------+

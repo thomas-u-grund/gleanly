@@ -52,11 +52,11 @@ program _gly_plugin
 			di as err "the plugin gly_json_`plat'.plugin was not found; reinstall gleanly"
 			exit 601
 		}
-		local fn `"`r(fn)'"'
-		capture program _gly_json, plugin using(`"`fn'"')
-		if _rc & _rc != 110 exit _rc
-		global GLY_JSON `"`fn'"'
+		global GLY_JSON `"`r(fn)'"'
 	}
+	// every time: clear all and program drop forget the plugin but keep the global (110: it is already there)
+	capture program _gly_json, plugin using(`"$GLY_JSON"')
+	if _rc & _rc != 110 exit _rc
 end
 
 version 17.0

@@ -1,0 +1,14 @@
+$acct
+[1] "Mastodon@mastodon.social"
+
+$followers
+[1] 882685
+
+$posts
+[1] 575
+
+$title
+[1] "Mastodon.social"
+
+$users
+[1] 311277

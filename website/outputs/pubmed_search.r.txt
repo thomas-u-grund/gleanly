@@ -1,0 +1,10 @@
+gleanly: 5 from pubmed
+        date                                          category
+1 2027-06-01 International journal of nursing studies advances
+2 2027-06-01                       Addictive behaviors reports
+3 2027-03-01              Journal of child & adolescent trauma
+                                                                                                                                                   title
+1                                                                    Social determinants of health and social frailty in older adults: A scoping review.
+2                                             Gender differences in mental health variables between pornography users, non-users, and problematic users.
+3 Childhood Household Dysfunction, Loneliness, and Problematic Internet ​Use in Chinese Adolescents: A Cross-Sectional Analysis of Indirect Associations.
+<<<FILLED>>> platform id author date text url repost title category short

@@ -1,0 +1,3 @@
+data.europarl.europa.eu did not answer: check the name or address asked for, the key if one is used,
+a server also refuses when asked too often (try later, or a longer pause())
+r(677);

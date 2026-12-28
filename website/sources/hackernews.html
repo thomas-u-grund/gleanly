@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hacker News - gleanly</title><link rel="stylesheet" href="../style.css"></head>
+<body>
+<header class="top"><a class="brand" href="../index.html"><span class="logo-slot" aria-hidden="true">logo</span><!-- artwork: put img/logo.svg here and rebuild --><span>gleanly</span></a><button class="menu" aria-expanded="false">Menu</button></header>
+<div class="frame"><nav class="side"><div class="group">Start</div><a href="../index.html">Overview</a><a href="../stata-r.html">Stata and R</a><a href="../install.html">Install</a><a href="../start.html">First collection</a><div class="group">Guides</div><a href="../sources.html">Sources</a><a href="../keys.html">Keys and logins</a><a href="../limits.html">Limits and rate limits</a><a href="../ethics.html">Terms and data protection</a><a href="../troubleshooting.html">Troubleshooting</a><div class="group">Reference</div><a href="../reference.html">Commands and functions</a><a href="../options.html">Options and arguments</a><a href="../data.html">Columns returned</a><a href="../licence.html">Licence</a></nav>
+<main>
+<p class="crumb"><a href="../sources.html">Sources</a> / Hacker News</p><h1>Hacker News</h1>
+<p>The news discussion site of Y Combinator. Subjects are mostly technology.</p>
+<div class="scroll"><table><tr><th>Source name</th><th>One row is</th><th>Key or login</th></tr><tr><td><code>hackernews</code></td><td>a story or one comment</td><td>None</td></tr></table></div>
+<nav class="toc">On this page: <a href="#what">What you can collect</a> · <a href="#key">Key or login</a> · <a href="#examples">Examples</a> · <a href="#columns">Columns</a> · <a href="#limits">Limits and notes</a> · <a href="#terms">Terms of use and data protection</a> · <a href="#errors">If it does not work</a></nav><h2 id="what">What you can collect</h2><p>Give exactly one of these. In Stata it is an option, <code>thread(...)</code>; in R an argument, <code>thread = ...</code>. Switches are written <code>latest</code> and <code>latest = TRUE</code>.</p>
+<div class="scroll"><table><tr><th>What</th><th>Meaning</th></tr><tr><td><code>search</code></td><td>stories and comments that hold every word as typed, newest first</td></tr><tr><td><code>account</code></td><td>what a user wrote</td></tr><tr><td><code>thread</code></td><td>a story with its comments</td></tr><tr><td><code>frontpage</code></td><td>the front page</td></tr></table></div>
+<h2 id="key">Key or login</h2>
+<p>None needed.</p>
+<h2 id="examples">Examples</h2><h3 id="hn_search">Search stories and comments</h3>
+<div class="lang lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly hackernews, search(spreadsheet) limit(10) pseudonymize clear
+list date author text if _n &lt;= 3, string(40)</code></pre><div class="label">Output, run on 28 December 2026</div><pre class="out"><code>  page 1: 10 posts, 10 in all
+(to get more, run the same command again with resume and a higher limit())
+(the mapping from names to pseudonyms is not kept)
+(pseudonymized: names of accounts replaced in  author replyto_author repost_of_author quote_of_autho
+gleanly: 10 from hackernews; 10 rows in the data
+
+     +----------------------------------------------------------------------------+
+     |                date    author   text                                       |
+     |----------------------------------------------------------------------------|
+  1. | 2026-12-27 23:10:34   p000001   I think this is status quo bias. If we w.. |
+  2. | 2026-12-28 01:34:09   p000003   &gt;SickKids' AI model weighs the number of.. |
+  3. | 2026-12-28 07:00:05   p000010   I love writing on graph paper. The grids.. |
+     +----------------------------------------------------------------------------+</code></pre></div>
+<div class="lang lang-r"><div class="label">R</div><pre class="code"><code>d &lt;- gleanly("hackernews", search = "spreadsheet", limit = 10, pseudonymize = TRUE)
+d$short &lt;- substr(d$text, 1, 40)
+head(d[, c("date", "author", "short")], 3)</code></pre><div class="label">Output, run on 28 December 2026</div><pre class="out"><code>  page 1: 10 posts, 10 in all
+gleanly: 10 from hackernews
+                 date  author                                    short
+1 2026-12-27 23:10:34 p000003 I think this is status quo bias. If we w
+2 2026-12-28 01:34:09 p000008 &gt;SickKids' AI model weighs the number of
+3 2026-12-28 07:00:05 p000006 I love writing on graph paper. The grids</code></pre></div><h3 id="hn_front">The front page</h3>
+<div class="lang lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly hn, frontpage limit(5) pseudonymize clear
+list date author text if _n &lt;= 3, string(40)</code></pre><div class="label">Output, run on 28 December 2026</div><pre class="out"><code>  page 1: 5 posts, 5 in all
+(to get more, run the same command again with resume and a higher limit())
+(the mapping from names to pseudonyms is not kept)
+(pseudonymized: names of accounts replaced in  author replyto_author repost_of_author quote_of_autho
+gleanly: 5 from hackernews; 5 rows in the data
+
+     +----------------------------------------------------------------------------+
+     |                date    author   text                                       |
+     |----------------------------------------------------------------------------|
+  1. | 2026-12-28 02:32:15   p000002   Anthropic engineer confirms putting a tr.. |
+  2. | 2026-12-28 07:39:31   p000005   US launches airstrikes on Cuba (link)      |
+  3. | 2026-12-28 12:36:17   p000001   Anthropic is stealing researchers' work .. |
+     +----------------------------------------------------------------------------+</code></pre></div>
+<div class="lang lang-r"><div class="label">R</div><pre class="code"><code>d &lt;- gleanly("hn", frontpage = TRUE, limit = 5, pseudonymize = TRUE)
+d$short &lt;- substr(d$text, 1, 40)
+head(d[, c("date", "author", "short")], 3)</code></pre><div class="label">Output, run on 28 December 2026</div><pre class="out"><code>  page 1: 5 posts, 5 in all
+gleanly: 5 from hackernews
+                 date  author                                    short
+1 2026-12-28 02:32:15 p000005 Anthropic engineer confirms putting a tr
+2 2026-12-28 07:39:31 p000003    US launches airstrikes on Cuba (link)
+3 2026-12-28 12:36:17 p000001 Anthropic is stealing researchers' work</code></pre></div>
+<h2 id="columns">Columns</h2>
+<p>Every source returns the <a href="../data.html">same columns</a>. In the run of "Search stories and comments" above, these held values: <code>platform</code>, <code>id</code>, <code>author</code>, <code>date</code>, <code>text</code>, <code>replyto</code>, <code>likes</code>, <code>replies</code>, <code>repost</code>, <code>title</code>, <code>short</code>. The others were empty.</p>
+<h2 id="limits">Limits and notes</h2><ul>
+<li>Default limit: 100 texts.</li>
+<li>The official API states no rate limit. Keep the default pause.</li>
+<li>All <a href="../options.html">options and arguments</a>.</li></ul>
+<h2 id="terms">Terms of use and data protection</h2><p>The official API is public. The legal page of the site forbids copying its web pages by program; gleanly uses the API.</p>
+<p>These notes summarise what was read in December 2026. They are not legal advice and terms change: read them at <a href="https://news.ycombinator.com">news.ycombinator.com</a>. See <a href="../ethics.html">terms and data protection</a>.</p>
+<h2 id="errors">If it does not work</h2><p>See <a href="../troubleshooting.html">troubleshooting</a>. A service can change or refuse requests at any time.</p>
+<footer>Thomas U. Grund, RWTH Aachen University. Free software under GPL-3. Not released yet.</footer>
+</main></div>
+<script src="../copy.js"></script>
+</body></html>

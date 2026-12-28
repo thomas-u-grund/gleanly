@@ -1,0 +1,15 @@
+  page 1: 20 posts, 20 in all
+(to get more, run the same command again with resume and a higher limit())
+(the mapping from names to pseudonyms is not kept)
+(pseudonymized: names of accounts replaced in  author replyto_author repost_of_author quote_of_autho
+gleanly: 20 from hackernews; 20 rows in the data
+
+  20
+
+     +----------------------------------------------------------------------------+
+     |                date    author   text                                       |
+     |----------------------------------------------------------------------------|
+  1. | 2026-12-26 17:38:01   p000002   Absolutely. Imagine putting the effort a.. |
+  2. | 2026-12-26 18:16:13   p000017   You haven't articulated a "problem" here.. |
+  3. | 2026-12-26 18:46:47   p000005   > Opus 5.6 or Astra 6.3 continue to not .. |
+     +----------------------------------------------------------------------------+

@@ -1,0 +1,12 @@
+(the mapping from names to pseudonyms is not kept)
+(pseudonymized: names of accounts replaced in  author; links, display names and account ids dropped.
+gleanly: 5 from manifold; 5 rows in the data
+
+     +----------------------------------------------------------------------------+
+     |                date    author   text                                       |
+     |----------------------------------------------------------------------------|
+  1. | 2026-11-21 22:37:07   p000004   Disclosure: we hold ~704 YES.
+First, a c.. |
+  2. | 2026-06-06 12:34:11   p000001   What about next year?                      |
+  3. | 2026-06-02 18:04:15   p000004   Position disclosure: CG holds a YES posi.. |
+     +----------------------------------------------------------------------------+

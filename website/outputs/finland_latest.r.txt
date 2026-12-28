@@ -1,0 +1,6 @@
+gleanly: 5 from finland
+                 date          author party                                    short
+1 2026-12-17 10:02:05   Timo Heinonen   kok Arvoisa herra puhemies, hyvä liikennemin
+2 2026-12-17 10:07:47      Lulu Ranne       Arvoisa puhemies! Tämän hallituskauden a
+3 2026-12-17 10:13:23 Suna Kymäläinen    sd Arvoisa herra puhemies! Arvoisa minister
+<<<FILLED>>> platform id author date text language repost party title short

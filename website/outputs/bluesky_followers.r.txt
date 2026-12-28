@@ -1,0 +1,7 @@
+  page 1: 5 accounts, 5 in all
+gleanly: 5 from bluesky
+  platform  author      to
+1  bluesky p000004 p000002
+2  bluesky p000003 p000002
+3  bluesky p000003 p000002
+<<<FILLED>>> platform author date text from to target short

@@ -1,0 +1,1 @@
+Error: gleanly: mastodon needs server, for example server = "mastodon.social", unless a link or a name like user@mastodon.social shows it.

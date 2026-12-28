@@ -1,0 +1,2 @@
+gleanly mastodon needs server(host), for example server(mastodon.social), unless a link or a name li
+r(198);

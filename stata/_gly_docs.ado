@@ -488,11 +488,11 @@ program define _gly_posts
             display as error "the plugin gly_docs_`plat'.plugin was not found; reinstall gleanly"
             exit 601
         }
-        local fn `"`r(fn)'"'
-        capture program gly_docs, plugin using(`"`fn'"')
-        if _rc & _rc != 110 exit _rc
-        global GLY_DOCS `"`fn'"'
+        global GLY_DOCS `"`r(fn)'"'
     }
+    // every time: clear all and program drop forget the plugin but keep the global (110: it is already there)
+    capture program gly_docs, plugin using(`"$GLY_DOCS"')
+    if _rc & _rc != 110 exit _rc
     plugin call gly_docs, `1' `2'
 end
 

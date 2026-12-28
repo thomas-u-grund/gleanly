@@ -1,0 +1,13 @@
+  page 1: 10 posts, 10 in all
+(to get more, run the same command again with resume and a higher limit())
+(the mapping from names to pseudonyms is not kept)
+(pseudonymized: names of accounts replaced in  author replyto_author repost_of_author quote_of_autho
+gleanly: 10 from lemmy; 10 rows in the data
+
+     +----------------------------------------------------------------------------+
+     |                date    author   text                                       |
+     |----------------------------------------------------------------------------|
+  1. | 2026-09-21 09:57:02   p000008   Ban AI Slop? I had a report for AI slop .. |
+  2. | 2026-12-23 20:29:11   p000006   FOSS Keys & Phone Finder Solution I have.. |
+  3. | 2026-12-25 13:35:56   p000002   GleamOS                                    |
+     +----------------------------------------------------------------------------+

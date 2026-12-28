@@ -1,0 +1,13 @@
+  page 1: 40 posts, 40 in all
+(to get more, run the same command again with resume and a higher limit())
+(the mapping from names to pseudonyms is not kept)
+(pseudonymized: names of accounts replaced in  author replyto_author repost_of_author quote_of_autho
+gleanly: 33 from bluesky; 33 rows in the data
+
+     +----------------------------------------------------------------------------+
+     |                date    author   text                                       |
+     |----------------------------------------------------------------------------|
+  1. | 2026-12-15 17:39:02   p000010   Alt text is text you can provide when up.. |
+  2. | 2026-12-15 17:40:20   p000010   That's correct, if you enable beta featu.. |
+  3. | 2026-12-16 18:24:50   p000010   The very first p000010 community office .. |
+     +----------------------------------------------------------------------------+

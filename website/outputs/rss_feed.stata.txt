@@ -1,0 +1,11 @@
+(the mapping from names to pseudonyms is not kept)
+(pseudonymized: names of accounts replaced in  author; links, display names and account ids dropped.
+gleanly: 5 from rss; 5 rows in the data
+
+     +------------------------------------------------------------------+
+     |                date   title                                      |
+     |------------------------------------------------------------------|
+  1. | 2026-12-28 21:43:25   Hollywood Might Be Doomed                  |
+  2. | 2026-12-28 21:22:32   Federal law enforcement is trying to unm.. |
+  3. | 2026-12-28 21:13:19   Caldera – Abstract Strategy Game           |
+     +------------------------------------------------------------------+

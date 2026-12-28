@@ -181,8 +181,8 @@ Both are read whole; use {opt since()}, {opt until()} and {opt limit()} to take 
 Type {cmd:gleanly keys} once. It makes the file {it:~/.gleanly/keys.txt}, opens it in the editor
 and lists which entries are filled in. Put each value after its {cmd:=} and save. The plugin reads the file itself, so a
 key never appears in commands, logs or datasets, and each is sent only to its own service. The file is plain text: keep
-it to yourself. An environment variable such as {cmd:GLEANLY_YOUTUBE} or {cmd:GLEANLY_TMDB} takes precedence. Keyed sources, Austria and the SEC need the
-{cmd:txllm} package (included in {cmd:tx install}; Mac only for now).
+it to yourself. An environment variable such as {cmd:GLEANLY_YOUTUBE} or {cmd:GLEANLY_TMDB} takes precedence. Keyed sources are
+asked through the {cmd:curl} program that comes with macOS, Windows 10 and later and most Linux systems.
 
 {phang}{bf:YouTube} ({cmd:youtube =}): 1. Sign in at {it:https://console.cloud.google.com}. 2. Create a project.
 3. {it:APIs & Services}, {it:Library}, {it:YouTube Data API v3}, {it:Enable}. 4. {it:Credentials}, {it:Create credentials},

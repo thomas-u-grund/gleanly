@@ -1,0 +1,10 @@
+gleanly: 5 from arxiv
+                 date category
+1 2026-12-22 18:58:09    cs.CV
+2 2026-12-07 16:52:40    cs.CR
+3 2026-11-25 19:38:08    cs.AI
+                                                                                           title
+1                                                  VOVR: Effective Vision-Only Video Restoration
+2 Syntheto: Optimizing the Utility of Differentially Private Synthetic Text with Pipeline Search
+3                        Trident: A Tri-LLM Architecture for Securing Dynamic Agentic AI Systems
+<<<FILLED>>> platform id author date text url language repost title category short

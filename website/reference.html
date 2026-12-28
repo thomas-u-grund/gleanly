@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commands and functions - gleanly</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="top"><a class="brand" href="index.html"><span class="logo-slot" aria-hidden="true">logo</span><!-- artwork: put img/logo.svg here and rebuild --><span>gleanly</span></a><button class="menu" aria-expanded="false">Menu</button></header>
+<div class="frame"><nav class="side"><div class="group">Start</div><a href="index.html">Overview</a><a href="stata-r.html">Stata and R</a><a href="install.html">Install</a><a href="start.html">First collection</a><div class="group">Guides</div><a href="sources.html">Sources</a><a href="keys.html">Keys and logins</a><a href="limits.html">Limits and rate limits</a><a href="ethics.html">Terms and data protection</a><a href="troubleshooting.html">Troubleshooting</a><div class="group">Reference</div><a href="reference.html" class="here">Commands and functions</a><a href="options.html">Options and arguments</a><a href="data.html">Columns returned</a><a href="licence.html">Licence</a></nav>
+<main>
+<h1>Commands and functions</h1><h2 id="stata">Stata</h2><div class="scroll"><table><tr><th>Command</th><th>What it does</th></tr><tr><td><code>gleanly source, what [options]</code></td><td>collect</td></tr><tr><td><code>gleanly keys [, keyfile(file)]</code></td><td>make and open the keys file; name what is filled in</td></tr><tr><td><code>gleanly read folder, clear [reposts pseudonymize seed(#) notext]</code></td><td>the posts of a saved folder as data</td></tr><tr><td><code>gleanly update folder [, limit(#)]</code></td><td>fetch what is new</td></tr><tr><td><code>gleanly status folder</code></td><td>what a folder holds</td></tr><tr><td><code>gleanly lookup platform name [, server(host) token]</code></td><td>the profile of one account (bluesky, mastodon)</td></tr><tr><td><code>gleanly instance mastodon, server(host) [trends activity]</code></td><td>facts about a Mastodon server</td></tr><tr><td><code>gleanly login bluesky</code></td><td>a Bluesky session for this Stata session</td></tr><tr><td><code>gleanly logout</code></td><td>end that session</td></tr><tr><td><code>gleanly attributes</code></td><td>one observation per account, from the posts in memory</td></tr><tr><td><code>gleanly version</code></td><td>the version</td></tr><tr><td><code>help gleanly</code></td><td>the help file</td></tr></table></div><p>The options are listed under <a href="options.html">options and arguments</a>.</p><h3 id="x_server_h">Examples of lookup and instance</h3><h3 id="x_server">Look up an account and a server</h3>
+<div class="lang lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly lookup mastodon Mastodon@mastodon.social
+gleanly instance mastodon, server(mastodon.social)</code></pre><div class="label">Output, run on 28 December 2026</div><pre class="out"><code>account Mastodon@mastodon.social on mastodon.social: id 13179, name Mastodon
+  followers 882685, following 51, posts 575, account made 2016-11-23
+
+server mastodon.social: Mastodon.social, Mastodon 5.0.4, 311361 active users in the last month</code></pre></div>
+<div class="lang lang-r"><div class="label">R</div><pre class="code"><code>gly_lookup("mastodon", "Mastodon@mastodon.social")[c("acct", "followers", "posts")]
+gly_instance("mastodon.social")[c("title", "users")]</code></pre><div class="label">Output, run on 28 December 2026</div><pre class="out"><code>$acct
+[1] "Mastodon@mastodon.social"
+
+$followers
+[1] 882685
+
+$posts
+[1] 575
+
+$title
+[1] "Mastodon.social"
+
+$users
+[1] 311277</code></pre></div><h2 id="rfun">R</h2><div class="scroll"><table><tr><th>Function</th><th>What it does</th></tr><tr><td><a href="#f_gleanly"><code>gleanly()</code></a></td><td>collect</td></tr><tr><td><a href="#f_gly_sources"><code>gly_sources()</code></a></td><td>the sources and their keys</td></tr><tr><td><a href="#f_gly_keys"><code>gly_keys()</code></a></td><td>make and open the keys file</td></tr><tr><td><a href="#f_gly_read"><code>gly_read()</code></a></td><td>read a saved folder; also gly_status and gly_update</td></tr><tr><td><a href="#f_gly_lookup"><code>gly_lookup()</code></a></td><td>look up an account</td></tr><tr><td><a href="#f_gly_instance"><code>gly_instance()</code></a></td><td>facts about a Mastodon server</td></tr><tr><td><a href="#f_gly_attributes"><code>gly_attributes()</code></a></td><td>one row per account</td></tr><tr><td><a href="#f_gly_pseudonymize"><code>gly_pseudonymize()</code></a></td><td>replace names</td></tr><tr><td><a href="#f_gly_logout"><code>gly_logout()</code></a></td><td>end the Bluesky session</td></tr></table></div><details id="f_gleanly" open><summary><code>gleanly()</code></summary><div class="rd"><p>gleanly
+gleanly
+Collect texts from the web
+</p>
+<p>gleanly(
+source,
+account = NULL,
+author = NULL,
+thread = NULL,
+search = NULL,
+hashtag = NULL,
+public = FALSE,
+frontpage = FALSE,
+home = FALSE,
+latest = FALSE,
+followers = NULL,
+following = NULL,
+reposters = NULL,
+likers = NULL,
+quotes = NULL,
+findaccounts = NULL,
+listmembers = NULL,
+listposts = NULL,
+packmembers = NULL,
+feed = NULL,
+community = NULL,
+repository = NULL,
+history = NULL,
+product = NULL,
+movie = NULL,
+tv = NULL,
+party = NULL,
+company = NULL,
+folder = NULL,
+sitting = NULL,
+sittings = 1,
+term = 21,
+house = NULL,
+server = NULL,
+site = NULL,
+language = NULL,
+country = NULL,
+year = NULL,
+version = NULL,
+form = NULL,
+token = FALSE,
+local = FALSE,
+limit = NULL,
+maxtime = 0,
+pause = 1,
+since = NULL,
+until = NULL,
+notext = FALSE,
+pseudonymize = FALSE,
+seed = 20261221,
+mapping = NULL,
+reposts = FALSE,
+saving = NULL,
+resume = FALSE,
+update = FALSE,
+load = TRUE,
+append = NULL,
+ratelimit = TRUE,
+keyfile = NULL
+)
+</p>
+
+\item<p>sourceThe source, see <code>gly_sources()</code>. Short forms: <code>hn</code>,
+<code>ep</code>, <code>us</code>, <code>ch</code>, <code>at</code>, <code>no</code>, <code>fi</code>,
+<code>ca</code>, <code>uk</code>, <code>se</code>, <code>de</code>.
+</p>
+\item<p>account, authorPosts of an account (<code>author</code> is the same).
+</p>
+\item<p>threadA conversation, as a link or id.
+</p>
+\item<p>searchWords to look for.
+</p>
+\item<p>hashtagA hashtag.
+</p>
+\item<p>public, frontpage, home, latest<code>TRUE</code>: the public timeline, the
+front page, your own timeline, the newest.
+</p>
+\item<p>followers, followingAn account, for the list of its followers or of
+those it follows.
+</p>
+\item<p>reposters, likers, quotesA post: who reposted, liked or quoted it.
+</p>
+\item<p>findaccountsWords: accounts that match.
+</p>
+\item<p>listmembers, listposts, packmembers, feedA Bluesky list, starter pack or
+feed; for <code>rss</code> and <code>podcast</code>, <code>feed</code> is the address.
+</p>
+\item<p>communityA Lemmy community (for <code>github</code>, <code>owner/repo</code>).
+</p>
+\item<p>repositoryA GitHub repository.
+</p>
+\item<p>historyA Wikipedia page, for its revisions.
+</p>
+\item<p>productA game or app, as a link or number.
+</p>
+\item<p>movie, tvA title, link or number (TMDB).
+</p>
+\item<p>partyManifesto Project keys such as <code>"41113_202109"</code>.
+</p>
+\item<p>companyA ticker or CIK number (SEC).
+</p>
+\item<p>folderA folder of files (<code>parlamint</code>, <code>ungd</code>).
+</p>
+\item<p>sitting, sittingsBundestag sitting number; number of newest sittings.
+</p>
+\item<p>termParliamentary term (Germany, Austria).
+</p>
+\item<p>house<code>"commons"</code> or <code>"lords"</code>; for Austria <code>"nr"</code> or
+<code>"br"</code>.
+</p>
+\item<p>serverServer of Mastodon, Lemmy, Discourse or Wikipedia; Stack
+Exchange site.
+</p>
+\item<p>siteStack Exchange site (same as <code>server</code>).
+</p>
+\item<p>language, country, year, version, formLanguage of reviews and
+parliaments, store country, year, Manifesto corpus version, SEC form.
+</p>
+\item<p>tokenUse the token of your Mastodon account.
+</p>
+\item<p>localMastodon and Lemmy public timeline: only this server.
+</p>
+\item<p>limitStop at this many (default 100; conversations are collected
+whole; with <code>saving</code>, <code>resume</code> or <code>update</code> raise it to get
+more).
+</p>
+\item<p>maxtimeStop after this many minutes (social networks).
+</p>
+\item<p>pauseSeconds between requests.
+</p>
+\item<p>since, untilPeriod, as <code>Date</code>, <code>"2026-03-01"</code> or
+<code>"1mar2026"</code>.
+</p>
+\item<p>notext<code>TRUE</code>: drop texts, names and titles.
+</p>
+\item<p>pseudonymize<code>TRUE</code>: replace names by pseudonyms, see
+<code>gly_pseudonymize()</code>.
+</p>
+\item<p>seed, mappingPassed to <code>gly_pseudonymize()</code>.
+</p>
+\item<p>reposts<code>TRUE</code>: keep reposts (dropped by default, except in
+conversations).
+</p>
+\item<p>savingA folder in which the collection is kept, so that it can be
+resumed, updated and reloaded with <code>gly_read()</code>.
+</p>
+\item<p>resume<code>TRUE</code>: continue a stopped collection in <code>saving</code>
+(social networks).
+</p>
+\item<p>update<code>TRUE</code>: fetch what is new into <code>saving</code>.
+</p>
+\item<p>load<code>FALSE</code>: keep the collection in <code>saving</code> only.
+</p>
+\item<p>appendA data frame from an earlier collection to add the new rows to.
+</p>
+\item<p>ratelimit<code>FALSE</code>: do not wait when a platform says no requests
+are left.
+</p>
+\item<p>keyfileFile of keys and logins, see <code>gly_keys()</code>.
+</p>
+
+<p>A data frame (<code>NULL</code>, invisibly, with <code>load = FALSE</code>).
+<code>attr(x, "gleanly")</code> is a list with <code>platform</code>, <code>requests</code>,
+<code>state</code>, <code>collected</code>, <code>added</code> and <code>folder</code>.
+</p>
+
+<p>Collects posts, comments, reviews, speeches, documents, news or research
+abstracts from one source and returns them as a data frame with the same
+columns whatever the source. Say the source, and exactly one thing to
+collect; <code>gly_sources()</code> lists what each source offers and which key or login
+it needs.
+</p>
+
+<p>The columns are <code>platform</code>, <code>id</code>, <code>author</code>, <code>name</code>,
+<code>date</code> (UTC), <code>text</code>, <code>replyto</code>, <code>url</code>, <code>likes</code>,
+<code>reposts</code>, <code>replies</code>, <code>language</code>, <code>repost</code> (shared by the
+account, written by someone else), <code>rating</code>, <code>party</code> (party or
+group of a speaker), <code>title</code> (what it is about), <code>category</code> (what a
+source groups by that is not a party). Social networks add
+<code>replyto_author</code>, <code>repost_of</code>, <code>repost_of_author</code>,
+<code>quote_of</code>, <code>quote_of_author</code>, <code>mentions</code>, <code>hashtags</code>,
+<code>urls</code>, <code>quotes</code> and <code>author_id</code>. Lists of accounts
+(<code>followers</code> and so on) have <code>platform</code>, <code>author</code>, <code>name</code>,
+<code>date</code>, <code>text</code> (the profile), <code>followers</code>, <code>following</code>,
+<code>statuses</code>, <code>url</code>, <code>urls</code>, <code>author_id</code>, and the tie in
+<code>from</code>, <code>to</code> and <code>target</code>.
+</p>
+<p>Posts are personal data, also when they are public. What you may collect and
+analyse depends on the source's terms, data protection law and the ethics
+review of your institution.
+</p>
+
+<p># a corpus on your own computer needs no network
+dir &lt;- tempfile(); dir.create(dir)
+writeLines(&quot;We meet in peace.&quot;, file.path(dir, &quot;NOR_78_2023.txt&quot;))
+gleanly(&quot;ungd&quot;, folder = dir)
+## Not run: 
+d &lt;- gleanly("hackernews", search = "stata", limit = 50)
+d &lt;- gleanly("mastodon", server = "mastodon.social", hashtag = "rstats")
+
+## End(Not run)
+</p>
+</div></details><details id="f_gly_sources"><summary><code>gly_sources()</code></summary><div class="rd"><p>gly_sources
+gly_sources
+The sources
+</p>
+<p>gly_sources()
+</p>
+
+<p>A data frame: the source, what can be collected from it, and the name
+of the key or login it needs or can use.
+</p>
+
+<p>The sources
+</p>
+
+<p>head(gly_sources())
+</p>
+</div></details><details id="f_gly_keys"><summary><code>gly_keys()</code></summary><div class="rd"><p>gly_keys
+gly_keys
+Keys and logins
+</p>
+<p>gly_keys(keyfile = NULL, edit = interactive())
+</p>
+
+\item<p>keyfilePath of the keys file, if not the default.
+</p>
+\item<p>editOpen the file in an editor.
+</p>
+
+<p>Invisibly, a list with <code>path</code> and <code>filled</code> (the names filled in).
+</p>
+
+<p>Makes the keys file if it is not there (readable by you only), opens it for
+editing and says by name, never by value, what is filled in. The file is the
+one the Stata package uses, by default <code style="white-space: pre;">&#8288;~/.gleanly/keys.txt&#8288;</code>. Another file
+is named with <code>keyfile</code>, <code>options(gleanly.config = )</code> or the environment
+variable <code>GLEANLY_CONFIG</code>. A single value can also be given in the
+environment variable <code>GLEANLY_</code> followed by its name in capitals.
+</p>
+
+<p>f &lt;- file.path(tempdir(), &quot;keys.txt&quot;)
+gly_keys(f, edit = FALSE)
+</p>
+</div></details><details id="f_gly_read"><summary><code>gly_read()</code></summary><div class="rd"><p>gly_read
+gly_read
+gly_status
+gly_update
+Load, check and update a saved collection
+</p>
+<p>gly_read(
+folder,
+reposts = FALSE,
+notext = FALSE,
+pseudonymize = FALSE,
+seed = 20261221,
+mapping = NULL
+)
+</p>
+<p>gly_status(folder)
+</p>
+<p>gly_update(
+folder,
+limit = 1000,
+maxtime = 0,
+pause = 1,
+ratelimit = TRUE,
+keyfile = NULL
+)
+</p>
+
+\item<p>folderThe folder of the collection.
+</p>
+\item<p>reposts<code>TRUE</code>: keep reposts (dropped by default, except in
+conversations).
+</p>
+\item<p>notext<code>TRUE</code>: drop texts, names and titles.
+</p>
+\item<p>pseudonymize<code>TRUE</code>: replace names by pseudonyms, see
+<code>gly_pseudonymize()</code>.
+</p>
+\item<p>seed, mappingPassed to <code>gly_pseudonymize()</code>.
+</p>
+\item<p>limitStop at this many (default 100; conversations are collected
+whole; with <code>saving</code>, <code>resume</code> or <code>update</code> raise it to get
+more).
+</p>
+\item<p>maxtimeStop after this many minutes (social networks).
+</p>
+\item<p>pauseSeconds between requests.
+</p>
+\item<p>ratelimit<code>FALSE</code>: do not wait when a platform says no requests
+are left.
+</p>
+\item<p>keyfileFile of keys and logins, see <code>gly_keys()</code>.
+</p>
+
+<p><code>gly_read()</code> and <code>gly_update()</code>: a data frame (see
+<code>gleanly()</code>); <code>gly_update()</code> holds everything in the folder.
+<code>gly_status()</code>: a list, invisibly.
+</p>
+
+<p>A collection made with <code>gleanly(saving = )</code> is kept in a folder.
+<code>gly_read()</code> loads it, <code>gly_status()</code> says what it holds and how far
+it got, and <code>gly_update()</code> asks the source again for what is new since.
+A stopped collection is continued with <code>gleanly(..., resume = TRUE)</code>.
+The folder holds the real names, whatever you asked for in R: store it like
+other personal data. Folders made by the Stata package cannot be read here.
+</p>
+
+## Not run: 
+d &lt;- gleanly("hackernews", search = "stata", saving = "hn", limit = 200)
+gly_status("hn")
+d &lt;- gly_update("hn")
+d &lt;- gly_read("hn", pseudonymize = TRUE)
+
+## End(Not run)
+
+</div></details><details id="f_gly_lookup"><summary><code>gly_lookup()</code></summary><div class="rd"><p>gly_lookup
+gly_lookup
+Look up an account
+</p>
+<p>gly_lookup(platform, name, server = &quot;&quot;, token = FALSE, keyfile = NULL)
+</p>
+
+\item<p>platform<code>"bluesky"</code> or <code>"mastodon"</code>.
+</p>
+\item<p>nameA handle, <code>user@server</code> or a link.
+</p>
+\item<p>serverThe Mastodon server, unless the name shows it.
+</p>
+\item<p>tokenUse the token of your Mastodon account.
+</p>
+\item<p>keyfileFile of keys and logins, see <code>gly_keys()</code>.
+</p>
+
+<p>A list with <code>id</code>, <code>acct</code>, <code>name</code>, <code>created</code>,
+<code>followers</code>, <code>following</code> and <code>posts</code>.
+</p>
+
+<p>Look up an account
+</p>
+
+## Not run: 
+gly_lookup("mastodon", "Gargron@mastodon.social")
+
+## End(Not run)
+
+</div></details><details id="f_gly_instance"><summary><code>gly_instance()</code></summary><div class="rd"><p>gly_instance
+gly_instance
+A Mastodon server
+</p>
+<p>gly_instance(server, trends = FALSE, activity = FALSE)
+</p>
+
+\item<p>serverThe server, for example <code>"mastodon.social"</code>.
+</p>
+\item<p>trends<code>TRUE</code>: its trending hashtags.
+</p>
+\item<p>activity<code>TRUE</code>: its posts, logins and registrations per week.
+</p>
+
+<p>A list with <code>title</code>, <code>version</code>, <code>domain</code>, <code>users</code>
+(active in the last month), and <code>trends</code> and <code>activity</code> if asked
+for.
+</p>
+
+<p>A Mastodon server
+</p>
+
+## Not run: 
+gly_instance("mastodon.social", trends = TRUE)
+
+## End(Not run)
+
+</div></details><details id="f_gly_attributes"><summary><code>gly_attributes()</code></summary><div class="rd"><p>gly_attributes
+gly_attributes
+One row per account
+</p>
+<p>gly_attributes(data)
+</p>
+
+\item<p>dataA table of posts returned by <code>gleanly()</code>.
+</p>
+
+<p>A data frame with <code>author</code>, <code>nposts</code>, <code>replies_sent</code>,
+<code>reposts_made</code>, <code>likes_received</code>, <code>reposts_received</code>,
+<code>replies_received</code>, <code>first_post</code> and <code>last_post</code>.
+</p>
+
+<p>From a table of posts: what each account did and what it received.
+</p>
+
+<p>d &lt;- data.frame(author = c(&quot;a&quot;, &quot;a&quot;), replyto = c(&quot;&quot;, &quot;x&quot;), likes = c(1, 2),
+date = as.POSIXct(c(&quot;2026-01-01&quot;, &quot;2026-01-02&quot;), tz = &quot;UTC&quot;))
+gly_attributes(d)
+</p>
+</div></details><details id="f_gly_pseudonymize"><summary><code>gly_pseudonymize()</code></summary><div class="rd"><p>gly_pseudonymize
+gly_pseudonymize
+Pseudonyms for the accounts
+</p>
+<p>gly_pseudonymize(data, seed = 20261221, mapping = NULL)
+</p>
+
+\item<p>dataA data frame returned by <code>gleanly()</code>.
+</p>
+\item<p>seedSeed of the random order.
+</p>
+\item<p>mappingFile (CSV) to which the names and their pseudonyms are written;
+keep it apart from the data or destroy it. <code>NULL</code>: not kept.
+</p>
+
+<p>The data frame with pseudonyms.
+</p>
+
+<p>Replaces the names of accounts by <code>p000001</code>, <code>p000002</code>, and so on,
+numbered in a random order that depends only on <code>seed</code> and the set of
+names; numbers post ids <code>post1</code>, <code>post2</code>, and so on; drops links,
+display names and account ids; and replaces names, addresses and links it
+finds in the text. The text of posts, if kept, can still name people: this
+does not make data anonymous. The numbering differs from that of the Stata
+package, whose random numbers are its own.
+</p>
+
+<p>d &lt;- data.frame(platform = &quot;x&quot;, id = &quot;1&quot;, author = &quot;ada&quot;, text = &quot;I am ada&quot;,
+stringsAsFactors = FALSE)
+gly_pseudonymize(d)
+</p>
+</div></details><details id="f_gly_logout"><summary><code>gly_logout()</code></summary><div class="rd"><p>gly_logout
+gly_logout
+Forget the Bluesky session
+</p>
+<p>gly_logout()
+</p>
+
+<p><code>NULL</code>, invisibly.
+</p>
+
+<p>gleanly logs in at Bluesky by itself when a collection needs it, with the
+handle and app password of the keys file (see <code>gly_keys()</code>). This removes the
+session from memory.
+</p>
+
+<p>gly_logout()
+</p>
+</div></details>
+<footer>Thomas U. Grund, RWTH Aachen University. Free software under GPL-3. Not released yet.</footer>
+</main></div>
+<script src="copy.js"></script>
+</body></html>

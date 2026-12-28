@@ -1,0 +1,9 @@
+gleanly: 5 from arxiv; 5 rows in the data
+
+     +-----------------------------------------------------------------------------+
+     |                date   category   title                                      |
+     |-----------------------------------------------------------------------------|
+  1. | 2026-12-22 18:58:09      cs.CV   VOVR: Effective Vision-Only Video Restor.. |
+  2. | 2026-12-07 16:52:40      cs.CR   Syntheto: Optimizing the Utility of Diff.. |
+  3. | 2026-11-25 19:38:08      cs.AI   Trident: A Tri-LLM Architecture for Secu.. |
+     +-----------------------------------------------------------------------------+

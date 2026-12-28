@@ -1,81 +1,27 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>gleanly</title>
-<style>
-body { margin: 0; font: 17px/1.55 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: #3e4046; }
-main { max-width: 920px; margin: 0 auto; padding: 36px 20px 60px; }
-.name { font-size: 46px; font-weight: 700; letter-spacing: -1px; } nav a { margin-right: 16px; } h1 { font-size: 30px; line-height: 1.25; margin: 18px 0; } h2 { margin-top: 44px; }
-.shot { width: 100%; border: 1px solid #e2e5ea; border-radius: 12px; }
-.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
-.way { border: 1px solid #e2e5ea; border-radius: 14px; padding: 18px; }
-.way .logo { height: 100px; display: flex; align-items: center; } .way .logo img { max-height: 100px; max-width: 100%; }
-a.button { display: inline-block; background: #ff8f00; color: #fff; padding: 9px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; }
-a { color: #b46500; } pre { background: #f5f6f8; border-radius: 10px; padding: 14px; overflow-x: auto; font-size: 14px; }
-.two { display: flex; gap: 26px; align-items: flex-start; flex-wrap: wrap; } .two img { width: 240px; border: 1px solid #e2e5ea; border-radius: 12px; }
-.two div { flex: 1; min-width: 260px; } footer { margin-top: 50px; color: #6b7380; font-size: 15px; }
-table { border-collapse: collapse; width: 100%; font-size: 15px; } th, td { text-align: left; vertical-align: top; padding: 6px 10px 6px 0; border-bottom: 1px solid #e2e5ea; } code { font-size: 90%; }
-</style></head>
-<body><main>
-<header><div class="name">gleanly</div><nav><a href="index.html">Start</a><a href="index.html#install">Install</a><a href="sources.html">Sources</a><a href="index.html#examples">Examples</a><a href="index.html#terms">Terms and ethics</a><a href="index.html#licence">Licence</a></nav></header>
-<h1>Texts from the web as data: in Stata and in R.</h1>
-<p>For research and for teaching. Posts, comments, reviews, speeches, news and research abstracts arrive as one table, with the same column names whatever the source.</p>
-<p><a class="button" href="#install">Install</a> &nbsp; <a href="sources.html">See the 42 sources</a></p>
+<title>Texts from the web as data - gleanly</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="top"><a class="brand" href="index.html"><span class="logo-slot" aria-hidden="true">logo</span><!-- artwork: put img/logo.svg here and rebuild --><span>gleanly</span></a><button class="menu" aria-expanded="false">Menu</button></header>
+<div class="frame"><nav class="side"><div class="group">Start</div><a href="index.html" class="here">Overview</a><a href="stata-r.html">Stata and R</a><a href="install.html">Install</a><a href="start.html">First collection</a><div class="group">Guides</div><a href="sources.html">Sources</a><a href="keys.html">Keys and logins</a><a href="limits.html">Limits and rate limits</a><a href="ethics.html">Terms and data protection</a><a href="troubleshooting.html">Troubleshooting</a><div class="group">Reference</div><a href="reference.html">Commands and functions</a><a href="options.html">Options and arguments</a><a href="data.html">Columns returned</a><a href="licence.html">Licence</a></nav>
+<main>
 
-<h2 id="what">What it does</h2>
-<div class="ways">
-<div class="way"><h3>One command</h3><p>Say the source and one thing to collect: an account, a thread, a search, the latest speeches. The answer is a dataset in Stata or a data frame in R.</p></div>
-<div class="way"><h3>Kept and resumed</h3><p>Save a collection in a folder, reload it, and fetch what is new later. Collections from social networks can also be resumed after they stop.</p></div>
-<div class="way"><h3>Careful with people</h3><p>Pseudonyms for account names, an option to drop texts, and keys that are sent only to their own service.</p></div>
+<div class="hero"><div><h1>Texts from the web as data, in Stata and in R</h1>
+<p>Posts, comments, reviews, speeches, news and research abstracts from 42 sources arrive as one table, with the same column names whatever the source.</p>
+<p><a class="button" href="start.html">Make a first collection</a> <a href="install.html">Install</a> · <a href="sources.html">Sources</a></p></div><div class="hero-slot" aria-hidden="true">artwork</div><!-- artwork: put img/hero.svg here and rebuild --></div>
+<div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly hackernews, search(spreadsheet) limit(20) clear</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>d &lt;- gleanly("hackernews", search = "spreadsheet", limit = 20)</code></pre></div>
+<h2 id="how">How it works</h2>
+<p>You name a <b>source</b> and exactly <b>one thing</b> to collect from it: an account, a thread, a search, the latest speeches. Options say how much and what to keep.</p>
+<h2 id="next">Where to go</h2>
+<div class="cards">
+<a class="card" href="stata-r.html"><b>Stata or R?</b><span>What the two packages share and where they differ.</span></a>
+<a class="card" href="start.html"><b>First collection</b><span>From installation to a saved file, step by step.</span></a>
+<a class="card" href="sources.html"><b>Sources</b><span>One page for each: what you get, keys, examples, terms.</span></a>
+<a class="card" href="ethics.html"><b>Before you collect</b><span>Terms of use and data protection.</span></a>
 </div>
-<p>Every table has <code>platform</code>, <code>id</code>, <code>author</code>, <code>name</code>, <code>date</code> (UTC), <code>text</code>, <code>replyto</code>, <code>url</code>, <code>likes</code>, <code>reposts</code>, <code>replies</code>, <code>language</code>, <code>repost</code>, <code>rating</code>, <code>party</code>, <code>title</code> and <code>category</code>. A source fills what it has.</p>
+<p class="note">gleanly is not released. Its repository is private; install from a copy. It is not affiliated with or endorsed by any of the services it reads.</p>
 
-<h2 id="install">Install</h2>
-<p>gleanly is not released yet and its repository is private. These commands install from a copy of the repository on your computer.</p>
-<h3>Stata (17 or later)</h3>
-<pre>net install gleanly, from("/path/to/gleanly/stata") replace
-help gleanly</pre>
-<h3>R (4.1 or later)</h3>
-<p>Needs a C++17 compiler and the packages <code>curl</code>, <code>jsonlite</code> and <code>Rcpp</code>.</p>
-<pre>R CMD INSTALL /path/to/gleanly/r</pre>
-
-<h2 id="examples">Examples</h2>
-<h3>Stata</h3>
-<pre>gleanly hackernews, search(stata) limit(100) clear
-gleanly mastodon, server(mastodon.social) hashtag(rstats) limit(200) clear
-gleanly federalregister, search(education) since(2026-01-01) clear
-gleanly bundestag, latest clear</pre>
-<h3>R</h3>
-<pre>library(gleanly)
-d &lt;- gleanly("hackernews", search = "stata", limit = 100)
-d &lt;- gleanly("mastodon", server = "mastodon.social", hashtag = "rstats", limit = 200)
-d &lt;- gleanly("federalregister", search = "education", since = "2026-01-01")
-d &lt;- gleanly("bundestag", latest = TRUE)</pre>
-<h3>Keep a collection and come back to it</h3>
-<pre>* Stata
-gleanly bluesky, account(bsky.app) saving(bsky) limit(500) clear
-gleanly update bsky
-
-# R
-d &lt;- gleanly("bluesky", account = "bsky.app", saving = "bsky", limit = 500)
-d &lt;- gly_update("bsky")</pre>
-<p>A folder written by one of the two packages cannot be read by the other.</p>
-<h3>Keys</h3>
-<p>Some sources ask for a key, which you get from the service. Both packages read the same file, which only you can read.</p>
-<pre>gleanly keys          // Stata
-gly_keys()            # R</pre>
-
-<h2 id="terms">Terms and ethics</h2>
-<p>Posts are personal data, also when they are public. The people who wrote them did not ask to be studied.</p>
-<ul>
-<li>Read the terms of each service before you collect. They differ in what may be kept, shared, analysed and for how long; some restrict commercial use or use in machine learning.</li>
-<li>News and research texts are usually under copyright.</li>
-<li>Check data protection law and the ethics review of your institution, and collect no more than your question needs.</li>
-<li>Pseudonyms hide account names. They do not make data anonymous: a text can be searched for, and not every name in a text is found.</li>
-<li>A search, a hashtag or a timeline is a sample that the service chooses. Say so when you report it.</li>
-</ul>
-<p>gleanly is not affiliated with or endorsed by any of the services it reads.</p>
-
-<h2 id="licence">Licence</h2>
-<p>GPL-3 or later. The Stata package carries an additional permission for combining it with Stata. Third-party code keeps its own licence. The licence covers the software, not the texts you collect.</p>
-<footer>Thomas U. Grund, RWTH Aachen University. Free software under GPL-3.</footer>
-</main></body></html>
+<footer>Thomas U. Grund, RWTH Aachen University. Free software under GPL-3. Not released yet.</footer>
+</main></div>
+<script src="copy.js"></script>
+</body></html>

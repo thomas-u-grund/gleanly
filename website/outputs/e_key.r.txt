@@ -1,0 +1,1 @@
+Error: gleanly: guardian is not set: put it into the keys file (gly_keys()).

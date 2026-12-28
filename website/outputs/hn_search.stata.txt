@@ -1,0 +1,13 @@
+  page 1: 10 posts, 10 in all
+(to get more, run the same command again with resume and a higher limit())
+(the mapping from names to pseudonyms is not kept)
+(pseudonymized: names of accounts replaced in  author replyto_author repost_of_author quote_of_autho
+gleanly: 10 from hackernews; 10 rows in the data
+
+     +----------------------------------------------------------------------------+
+     |                date    author   text                                       |
+     |----------------------------------------------------------------------------|
+  1. | 2026-12-27 23:10:34   p000001   I think this is status quo bias. If we w.. |
+  2. | 2026-12-28 01:34:09   p000003   >SickKids' AI model weighs the number of.. |
+  3. | 2026-12-28 07:00:05   p000010   I love writing on graph paper. The grids.. |
+     +----------------------------------------------------------------------------+

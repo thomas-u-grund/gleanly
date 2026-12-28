@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First collection - gleanly</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="top"><a class="brand" href="index.html"><span class="logo-slot" aria-hidden="true">logo</span><!-- artwork: put img/logo.svg here and rebuild --><span>gleanly</span></a><button class="menu" aria-expanded="false">Menu</button></header>
+<div class="frame"><nav class="side"><div class="group">Start</div><a href="index.html">Overview</a><a href="stata-r.html">Stata and R</a><a href="install.html">Install</a><a href="start.html" class="here">First collection</a><div class="group">Guides</div><a href="sources.html">Sources</a><a href="keys.html">Keys and logins</a><a href="limits.html">Limits and rate limits</a><a href="ethics.html">Terms and data protection</a><a href="troubleshooting.html">Troubleshooting</a><div class="group">Reference</div><a href="reference.html">Commands and functions</a><a href="options.html">Options and arguments</a><a href="data.html">Columns returned</a><a href="licence.html">Licence</a></nav>
+<main>
+
+<h1>A first collection</h1>
+<p>Hacker News needs no key and no account. After <a href="install.html">installing</a>, these steps take you from nothing to a file on your disk. What you get on another day will differ.</p>
+<p>Before you start: write down your question. It decides the source, the words and the period. Read <a href="ethics.html">terms and data protection</a>.</p>
+<nav class="toc">On this page: <a href="#collect">1. Collect and look</a> · <a href="#check">2. Check what you have, and export it</a> · <a href="#keep">3. Keep the collection</a> · <a href="#resume">4. Stop and resume</a> · <a href="#period">5. A period</a> · <a href="#accounts">6. From posts to accounts</a> · <a href="#report">What to report</a></nav><h2 id="collect">1. Collect and look</h2>
+<p><code>search</code> names what to collect, <code>limit</code> how much, <code>pseudonymize</code> replaces account names. A row is one story or one comment.</p>
+<h3 id="x_first">Collect and look</h3>
+<div class="lang lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly hackernews, search(spreadsheet) limit(20) pseudonymize clear
+count
+list date author text if _n &lt;= 3, string(40)</code></pre><div class="label">Output, run on 28 December 2026</div><pre class="out"><code>  page 1: 20 posts, 20 in all
+(to get more, run the same command again with resume and a higher limit())
+(the mapping from names to pseudonyms is not kept)
+(pseudonymized: names of accounts replaced in  author replyto_author repost_of_author quote_of_autho
+gleanly: 20 from hackernews; 20 rows in the data
+
+  20
+
+     +----------------------------------------------------------------------------+
+     |                date    author   text                                       |
+     |----------------------------------------------------------------------------|
+  1. | 2026-12-26 17:38:01   p000002   Absolutely. Imagine putting the effort a.. |
+  2. | 2026-12-26 18:16:13   p000017   You haven't articulated a "problem" here.. |
+  3. | 2026-12-26 18:46:47   p000005   &gt; Opus 5.6 or Astra 6.3 continue to not .. |
+     +----------------------------------------------------------------------------+</code></pre></div>
+<div class="lang lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("hackernews", search = "spreadsheet", limit = 20, pseudonymize = TRUE)
+dim(d)
+d$short &lt;- substr(d$text, 1, 40)
+head(d[, c("date", "author", "short")], 3)</code></pre><div class="label">Output, run on 28 December 2026</div><pre class="out"><code>  page 1: 20 posts, 20 in all
+gleanly: 20 from hackernews
+[1] 20 25
+                 date  author                                    short
+1 2026-12-26 17:38:01 p000004 Absolutely. Imagine putting the effort a
+2 2026-12-26 18:16:13 p000017 You haven't articulated a "problem" here
+3 2026-12-26 18:46:47 p000020 &gt; Opus 5.6 or Astra 6.3 continue to not</code></pre></div>
+<h2 id="check">2. Check what you have, and export it</h2>
+<p>Read some rows before you count anything. The search is made by the service: check that the texts contain your word.</p>
+<h3 id="x_count">Count before you read</h3>
+<div class="lang lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly hackernews, search(spreadsheet) limit(20) pseudonymize clear
+count if strpos(lower(text), "spreadsheet")
+generate type = cond(replyto == "", "story", "comment")
+tabulate type
+export delimited using spreadsheet.csv, replace</code></pre><div class="label">Output, run on 28 December 2026</div><pre class="out"><code>  page 1: 20 posts, 20 in all
+(to get more, run the same command again with resume and a higher limit())
+(the mapping from names to pseudonyms is not kept)
+(pseudonymized: names of accounts replaced in  author replyto_author repost_of_author quote_of_autho
+gleanly: 20 from hackernews; 20 rows in the data
+
+  20
+
+       type |      Freq.     Percent        Cum.
+------------+-----------------------------------
+    comment |         18       90.00       90.00
+      story |          2       10.00      100.00
+------------+-----------------------------------
+      Total |         20      100.00
+
+(file spreadsheet.csv not found)
+file spreadsheet.csv saved</code></pre></div>
+<div class="lang lang-r"><div class="label">R</div><pre class="code"><code>d &lt;- gleanly("hackernews", search = "spreadsheet", limit = 20, pseudonymize = TRUE)
+sum(grepl("spreadsheet", d$text, ignore.case = TRUE))
+d$type &lt;- ifelse(d$replyto == "", "story", "comment")
+table(d$type)
+write.csv(d, "spreadsheet.csv", row.names = FALSE)</code></pre><div class="label">Output, run on 28 December 2026</div><pre class="out"><code>  page 1: 20 posts, 20 in all
+gleanly: 20 from hackernews
+[1] 20
+
+comment   story 
+     18       2</code></pre></div>
+<h2 id="keep">3. Keep the collection</h2>
+<p>With <code>saving</code> the answers stay in a folder, so that you can reload them later without asking again, and fetch what is new. The folder holds real names, whatever you ask for when you load it.</p>
+<h3 id="x_keep">Keep, look, update, reload</h3>
+<div class="lang lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly hackernews, search(spreadsheet) limit(10) saving(job) clear
+gleanly status job
+gleanly update job, limit(10)
+gleanly read job, clear pseudonymize
+count</code></pre><div class="label">Output, run on 28 December 2026</div><pre class="out"><code>  page 1: 10 posts, 10 in all
+(gleanly hackernews: 10 posts in job (10 new); limit(10) reached. Load them with gleanly read job, c
+(to get more, run the same command again with resume and a higher limit())
+gleanly: 10 from hackernews; 10 rows in the data
+
+job in job
+  platform hackernews, query search: spreadsheet
+  posts 10 in 1 pages, state partial, updated 28 Dec 2026 23:26:54
+  first collected 28 Dec 2026 23:26:53; options: limit=10 pause=1
+  can be updated: gleanly update job
+
+  page 2: 10 posts, 20 in all
+(gleanly hackernews: 20 posts in job (10 new); limit(10) reached. Load them with gleanly read job, c
+(to get more, run the same command again with resume and a higher limit())
+
+(the mapping from names to pseudonyms is not kept)
+(pseudonymized: names of accounts replaced in  author replyto_author repost_of_author quote_of_autho
+gleanly: 20 rows from hackernews
+
+  20</code></pre></div>
+<div class="lang lang-r"><div class="label">R</div><pre class="code"><code>d &lt;- gleanly("hackernews", search = "spreadsheet", limit = 10, saving = "job")
+gly_status("job")$posts
+d &lt;- gly_update("job", limit = 10)
+d &lt;- gly_read("job", pseudonymize = TRUE)
+nrow(d)</code></pre><div class="label">Output, run on 28 December 2026</div><pre class="out"><code>  page 1: 10 posts, 10 in all
+(gleanly hackernews: 10 posts in job; limit 10 reached)
+gleanly: 10 from hackernews
+job in job
+  platform hackernews, query search: spreadsheet
+  posts 10 in 1 pages
+  state partial, updated 28 Dec 2026 23:21:50
+[1] 10
+  page 2: 10 posts, 20 in all
+(gleanly hackernews: 20 posts in job; limit 10 reached)
+gleanly: 20 from hackernews
+[1] 20</code></pre></div>
+<h2 id="resume">4. Stop and resume</h2>
+<p>Collections from social networks can be continued with a higher limit.</p>
+<h3 id="x_resume">Stop at a limit and resume</h3>
+<div class="lang lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly bluesky, account(bsky.app) saving(bsky) limit(20) clear
+gleanly bluesky, account(bsky.app) saving(bsky) limit(40) resume clear
+display r(n)</code></pre><div class="label">Output, run on 28 December 2026</div><pre class="out"><code>  page 1: 20 posts, 20 in all
+(gleanly bluesky: 20 posts in bsky (20 new); limit(20) reached. Load them with gleanly read bsky, cl
+(to get more, run the same command again with resume and a higher limit())
+gleanly: 15 from bluesky; 15 rows in the data
+
+  page 1: 40 posts, 40 in all
+(gleanly bluesky: 40 posts in bsky (40 new); limit(40) reached. Load them with gleanly read bsky, cl
+(to get more, run the same command again with resume and a higher limit())
+gleanly: 33 from bluesky; 33 rows in the data
+
+40</code></pre></div>
+<div class="lang lang-r"><div class="label">R</div><pre class="code"><code>d &lt;- gleanly("bluesky", account = "bsky.app", saving = "bsky", limit = 20)
+d &lt;- gleanly("bluesky", account = "bsky.app", saving = "bsky", limit = 40, resume = TRUE)
+attr(d, "gleanly")$collected</code></pre><div class="label">Output, run on 28 December 2026</div><pre class="out"><code>  page 1: 20 posts, 20 in all
+(gleanly bluesky: 20 posts in bsky; limit 20 reached)
+gleanly: 15 from bluesky
+  page 1: 40 posts, 40 in all
+(gleanly bluesky: 40 posts in bsky; limit 40 reached)
+gleanly: 33 from bluesky
+[1] 40</code></pre></div>
+<h2 id="period">5. A period</h2>
+<p>Some services search the period themselves; for most, gleanly receives the newest texts and drops those outside it, so an old period may need a large limit.</p>
+<h3 id="x_period">A period</h3>
+<div class="lang lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly federalregister, search(water) since(2026-03-01) until(2026-03-31) limit(5) clear
+summarize date, format</code></pre><div class="label">Output, run on 28 December 2026</div><pre class="out"><code>gleanly: 5 from federalregister; 5 rows in the data
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+        date |          5   2026-03-31 00:00:00           0  2026-03-31 00:00:00  2026-03-31 00:00:0</code></pre></div>
+<div class="lang lang-r"><div class="label">R</div><pre class="code"><code>d &lt;- gleanly("federalregister", search = "water", since = "2026-03-01", until = "2026-03-31", limit = 5)
+range(d$date)</code></pre><div class="label">Output, run on 28 December 2026</div><pre class="out"><code>gleanly: 5 from federalregister
+[1] "2026-03-31 UTC" "2026-03-31 UTC"</code></pre></div>
+<h2 id="accounts">6. From posts to accounts</h2>
+<h3 id="x_accounts">One row per account</h3>
+<div class="lang lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly hackernews, search(spreadsheet) limit(20) pseudonymize clear
+gleanly attributes
+list author nposts replies_sent if _n &lt;= 3</code></pre><div class="label">Output, run on 28 December 2026</div><pre class="out"><code>  page 1: 20 posts, 20 in all
+(to get more, run the same command again with resume and a higher limit())
+(the mapping from names to pseudonyms is not kept)
+(pseudonymized: names of accounts replaced in  author replyto_author repost_of_author quote_of_autho
+gleanly: 20 from hackernews; 20 rows in the data
+
+(gleanly attributes: 20 accounts; the posts in memory were replaced by this table)
+
+     +-----------------------------+
+     |  author   nposts   replie~t |
+     |-----------------------------|
+  1. | p000001        1          1 |
+  2. | p000002        1          1 |
+  3. | p000003        1          1 |
+     +-----------------------------+</code></pre></div>
+<div class="lang lang-r"><div class="label">R</div><pre class="code"><code>d &lt;- gleanly("hackernews", search = "spreadsheet", limit = 20, pseudonymize = TRUE)
+head(gly_attributes(d)[, c("author", "nposts", "replies_sent")], 3)</code></pre><div class="label">Output, run on 28 December 2026</div><pre class="out"><code>  page 1: 20 posts, 20 in all
+gleanly: 20 from hackernews
+   author nposts replies_sent
+1 p000001      1            1
+2 p000002      1            1
+3 p000003      1            1</code></pre></div>
+<p>For replies, mentions and reposts as networks in Stata, see <code>nwgleanly</code> of nwcommands.</p>
+<h2 id="report">What to report</h2>
+<p>The source, the exact command, the date of collection, the number of rows and what you dropped.</p>
+
+<footer>Thomas U. Grund, RWTH Aachen University. Free software under GPL-3. Not released yet.</footer>
+</main></div>
+<script src="copy.js"></script>
+</body></html>
