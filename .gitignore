@@ -1,0 +1,5 @@
+build/
+DESIGN.md
+PLAN.md
+.DS_Store
+*.log

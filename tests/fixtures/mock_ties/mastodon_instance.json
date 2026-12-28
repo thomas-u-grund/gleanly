@@ -1,0 +1,1 @@
+{"domain": "masto.example", "title": "Masto Example", "version": "4.3.1", "description": "A made-up server", "usage": {"users": {"active_month": 4321}}, "registrations": {"enabled": true, "approval_required": false}}

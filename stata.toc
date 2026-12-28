@@ -1,0 +1,4 @@
+v 3
+d gleanly: texts from the web as Stata data
+
+p gleanly Collect texts from the web v1.0.0

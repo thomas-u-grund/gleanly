@@ -1,0 +1,15 @@
+v 3
+d gleanly. Collect posts, comments, reviews, speeches, news and abstracts as Stata data
+d Thomas U. Grund, RWTH Aachen University
+d GPL-3 or later. Stata 17 or later. Plugins in this version: macOS only
+d Version: 1.0.0
+d Distribution-Date: 28dec2026
+f gleanly.ado
+f _gly_parse.ado
+f _gly_docs.ado
+f _gly_key.ado
+f gleanly.sthlp
+f gleanly_thirdparty.txt
+f gleanly_license.txt
+f lib/plugins/macos/gly_docs_macos.plugin
+f lib/plugins/macos/gly_json_macos.plugin

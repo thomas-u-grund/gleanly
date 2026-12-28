@@ -1,0 +1,5 @@
+HTTP/1.1 200 OK
+date: Mon, 02 Mar 2026 10:00:00 GMT
+X-RateLimit-Remaining: 1
+X-RateLimit-Reset: 2026-03-02T10:00:01.250000Z
+

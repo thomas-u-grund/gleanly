@@ -1,0 +1,8 @@
+{"thread":{"$type":"app.bsky.feed.defs#threadViewPost",
+ "post":{"uri":"at://did:plc:ben/app.bsky.feed.post/2","author":{"did":"did:plc:ben","handle":"ben.example"},"record":{"createdAt":"2026-03-02T09:30:00.000Z","text":"middle","reply":{"parent":{"uri":"at://did:plc:ada/app.bsky.feed.post/1"}}}},
+ "parent":{"$type":"app.bsky.feed.defs#threadViewPost","post":{"uri":"at://did:plc:ada/app.bsky.feed.post/1","author":{"did":"did:plc:ada","handle":"ada.example"},"record":{"createdAt":"2026-03-02T09:00:00.000Z","text":"root"}}},
+ "replies":[
+  {"$type":"app.bsky.feed.defs#threadViewPost","post":{"uri":"at://did:plc:cy/app.bsky.feed.post/5","author":{"did":"did:plc:cy","handle":"cy.example"},"record":{"createdAt":"2026-03-02T10:00:00.000Z","text":"child 1","reply":{"parent":{"uri":"at://did:plc:ben/app.bsky.feed.post/2"}}}},
+   "replies":[{"$type":"app.bsky.feed.defs#threadViewPost","post":{"uri":"at://did:plc:dee/app.bsky.feed.post/6","author":{"did":"did:plc:dee","handle":"dee.example"},"record":{"createdAt":"2026-03-02T10:30:00.000Z","text":"grandchild","reply":{"parent":{"uri":"at://did:plc:cy/app.bsky.feed.post/5"}}}}}]},
+  {"$type":"app.bsky.feed.defs#blockedPost","uri":"at://did:plc:x/app.bsky.feed.post/9","blocked":true}
+ ]}}
