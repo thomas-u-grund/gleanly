@@ -2,7 +2,7 @@ $acct
 [1] "Mastodon@mastodon.social"
 
 $followers
-[1] 882685
+[1] 882715
 
 $posts
 [1] 575
@@ -11,4 +11,4 @@ $title
 [1] "Mastodon.social"
 
 $users
-[1] 311277
+[1] 309227

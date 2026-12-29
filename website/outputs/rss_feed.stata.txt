@@ -5,7 +5,9 @@ gleanly: 5 from rss; 5 rows in the data
      +------------------------------------------------------------------+
      |                date   title                                      |
      |------------------------------------------------------------------|
-  1. | 2026-12-28 21:43:25   Hollywood Might Be Doomed                  |
-  2. | 2026-12-28 21:22:32   Federal law enforcement is trying to unm.. |
-  3. | 2026-12-28 21:13:19   Caldera – Abstract Strategy Game           |
+  1. | 2026-12-29 08:28:10   LinkedIn is increasingly being used as a.. |
+  2. | 2026-12-29 07:39:35   Building a joyful and extensive font-tes.. |
+  3. | 2026-12-29 05:28:12   rm -rf /usr (2011)                         |
      +------------------------------------------------------------------+
+
+file rss_feed.xlsx saved

@@ -7,3 +7,5 @@ gleanly: 5 from finland; 5 rows in the data
   2. | 2026-12-17 10:07:47        Lulu Ranne           Arvoisa puhemies! Tämän hallituskauden a.. |
   3. | 2026-12-17 10:13:23   Suna Kymäläinen      sd   Arvoisa herra puhemies! Arvoisa minister.. |
      +--------------------------------------------------------------------------------------------+
+
+file finland_latest.xlsx saved

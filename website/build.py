@@ -89,7 +89,7 @@ def save(ex, lang, text, ok):
 def run_r(ids):
     lib = os.environ.get("GLEANLY_RLIB", "")
     for ex in all_examples():
-        if ex["r"] is None or (ids and ex["id"] not in ids):
+        if ex["r"] is None or ex.get("no_r") or (ids and ex["id"] not in ids):
             continue
         with tempfile.TemporaryDirectory() as tmp:
             work = pathlib.Path(tmp)
@@ -130,6 +130,13 @@ def run_stata(ids):
     base = pathlib.Path(tempfile.mkdtemp(prefix="gly_web"))
     for d in ("home", "plus", "personal"):
         (base / d).mkdir()
+    # made-up keys for the commands that are only checked
+    fake = base / "made_up_keys.txt"
+    fake.write_text("".join("%s = %s\n" % (k[8:].lower(), v) for k, v in FAKE.items()))
+    fake.chmod(0o600)
+    # an example marked nwg reads the key saved for nwgleanly: gleanly finds it itself under HOME. Nothing here opens it.
+    if any(ex.get("nwg") for ex in chosen):
+        (base / "home" / ".nwgleanly").symlink_to(pathlib.Path.home() / ".nwgleanly")
     master = ['sysdir set PLUS "%s/plus"' % base, 'sysdir set PERSONAL "%s/personal"' % base, "set more off", "set linesize 100",
               'adopath ++ "%s/stata"' % REPO]
     master += ['adopath ++ "%s/stata/lib/plugins/%s"' % (REPO, p) for p in ("macos", "unix", "windows")]
@@ -138,7 +145,8 @@ def run_stata(ids):
         work.mkdir()
         mock = mock_dir(ex["mock"], work, True)
         (work / "ex.do").write_text(for_check(ex, ex["st"]).replace("{REPO}", str(REPO)) + "\n")
-        master += ["clear all", 'global GLY_MOCK "%s"' % mock, 'global GLY_CONFIG "%s/no_keys.txt"' % base,
+        config = str(fake) if ex["mode"] == "mock" else "" if ex.get("nwg") else "%s/no_keys.txt" % base
+        master += ["clear all", 'global GLY_MOCK "%s"' % mock, 'global GLY_CONFIG "%s"' % config,
                    'cd "%s"' % work, 'display "<<<" "%s" ">>>"' % ex["id"], "capture noisily do ex.do",
                    'display "<<<" "end %s rc=" _rc ">>>"' % ex["id"]]
     (base / "run.do").write_text("\n".join(master) + "\n")
@@ -151,7 +159,7 @@ def run_stata(ids):
                 time.sleep(1)
         pathlib.Path(lock, "pid").write_text(str(os.getpid()))
     try:
-        p = subprocess.Popen([stata, "-b", "do", "run.do"], cwd=base, env=dict(os.environ, HOME=str(base / "home"), **FAKE),
+        p = subprocess.Popen([stata, "-b", "do", "run.do"], cwd=base, env={k: v for k, v in dict(os.environ, HOME=str(base / "home")).items() if not k.startswith(("GLEANLY_", "TX_"))},
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         start = time.time()
         while p.poll() is None:
@@ -161,6 +169,9 @@ def run_stata(ids):
                 print("Stata stopped by the watchdog")
             time.sleep(0.5)
     finally:
+        link = base / "home" / ".nwgleanly"
+        if link.is_symlink():
+            link.unlink()
         if lock:
             os.unlink(os.path.join(lock, "pid"))
             os.rmdir(lock)

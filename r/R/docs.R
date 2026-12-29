@@ -4,7 +4,7 @@
 review_sources <- c("steam", "appstore", "tmdb", "bundestag", "hansard", "riksdag", "polymarket", "manifold")
 further_sources <- c("europarl", "congress", "canada", "austria", "switzerland", "norway", "finland", "parlamint",
   "regulations", "federalregister", "ungd", "manifesto", "centralbanks", "petitions", "guardian", "nyt", "gdelt", "rss",
-  "openalex", "crossref", "arxiv", "pubmed", "discourse", "podcast", "sec", "courtlistener")
+  "openalex", "crossref", "arxiv", "pubmed", "discourse", "podcast", "sec", "courtlistener", "gutenberg", "web")
 
 offered <- list(steam = "product", appstore = "product", tmdb = c("movie", "tv"),
   bundestag = c("latest", "search", "sitting"), hansard = c("latest", "search"), riksdag = "latest",
@@ -13,7 +13,8 @@ offered <- list(steam = "product", appstore = "product", tmdb = c("movie", "tv")
   regulations = "search", federalregister = c("latest", "search"), ungd = "folder", manifesto = "party",
   centralbanks = "latest", petitions = c("latest", "search"), guardian = c("latest", "search"), nyt = "search",
   gdelt = "search", rss = "feed", openalex = "search", crossref = "search", arxiv = "search", pubmed = "search",
-  wikipedia = "thread", discourse = c("latest", "thread"), podcast = "feed", sec = "company", courtlistener = "search")
+  wikipedia = "thread", discourse = c("latest", "thread"), podcast = "feed", sec = "company", courtlistener = "search",
+  gutenberg = c("search", "book"), web = c("url", "file"))
 
 doc_columns <- c("platform", "id", "author", "name", "date", "text", "replyto", "url", "likes", "reposts", "replies",
   "language", "repost", "rating", "party", "title")

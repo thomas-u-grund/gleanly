@@ -1,0 +1,15 @@
+fetching the catalog of Project Gutenberg (about 6 MB, on Windows 21 MB; once a week) ...
+Project Gutenberg books are free of copyright in the USA; elsewhere, check the law of your country.
+gleanly: 1 from gutenberg; 1 row in the data
+
+     +--------------------------------------------------------------+
+  1. |                    author |                            title |
+     | Carroll, Lewis, 1832-1898 | Alice's Adventures in Wonderland |
+     |--------------------------------------------------------------|
+     |          text                                                |
+     |          [Illustration]
+
+Alice’s Adventures in..          |
+     +--------------------------------------------------------------+
+
+file gutenberg_book.xlsx saved

@@ -4,4 +4,4 @@ gleanly: 5 from bluesky
 1  bluesky p000004 p000002
 2  bluesky p000003 p000002
 3  bluesky p000003 p000002
-<<<FILLED>>> platform author date text from to target short
+<<<FILLED>>> platform author date text from to target

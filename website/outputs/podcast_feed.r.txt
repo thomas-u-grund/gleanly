@@ -1,0 +1,6 @@
+gleanly: 3 from podcast
+                 date  author                                     text
+1 2026-12-27 11:00:00 p000002 Hello, friends, and welcome back to your
+2 2026-12-27 11:00:00 p000003                      My name is p000003.
+3 2026-12-27 11:00:00 p000001                  And my name is p000001.
+<<<FILLED>>> platform id author date text repost title

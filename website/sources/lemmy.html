@@ -1,20 +1,25 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lemmy - gleanly</title><link rel="stylesheet" href="../style.css"></head>
+<title>Lemmy - gleanly</title><link rel="stylesheet" href="../style.css?v=5"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png"><link rel="apple-touch-icon" href="../img/favicon-180.png">
+<script>(function(){var l=null;try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("gly-lang")}catch(e){}document.documentElement.dataset.lang=l==="r"?"r":"st"})()</script></head>
 <body>
-<header class="top"><a class="brand" href="../index.html"><span class="logo-slot" aria-hidden="true">logo</span><!-- artwork: put img/logo.svg here and rebuild --><span>gleanly</span></a><button class="menu" aria-expanded="false">Menu</button></header>
-<div class="frame"><nav class="side"><div class="group">Start</div><a href="../index.html">Overview</a><a href="../stata-r.html">Stata and R</a><a href="../install.html">Install</a><a href="../start.html">First collection</a><div class="group">Guides</div><a href="../sources.html">Sources</a><a href="../keys.html">Keys and logins</a><a href="../limits.html">Limits and rate limits</a><a href="../ethics.html">Terms and data protection</a><a href="../troubleshooting.html">Troubleshooting</a><div class="group">Reference</div><a href="../reference.html">Commands and functions</a><a href="../options.html">Options and arguments</a><a href="../data.html">Columns returned</a><a href="../licence.html">Licence</a></nav>
+<header class="top"><a class="brand" href="../index.html"><img class="logo" src="../img/logo.png" alt=""><span>gleanly</span></a><div class="switch" role="group" aria-label="Show examples for"><button type="button" data-set="st">Stata</button><button type="button" data-set="r">R</button></div><button class="menu" aria-expanded="false">Menu</button></header>
+<div class="frame"><nav class="side"><div class="group">Start</div><a href="../index.html">Start here</a><a href="../choose.html">I want to ...</a><a href="../install.html">Install</a><a href="../start.html">Next steps</a><div class="group">Help</div><a href="../troubleshooting.html">Troubleshooting</a><a href="../keys.html">Keys and logins</a><a href="../ethics.html">Terms and data protection</a><div class="group">Look up</div><a href="../sources.html">All sources</a><a href="../reference.html">Commands and functions</a><a href="../options.html">Options and arguments</a><a href="../data.html">Columns returned</a><a href="../limits.html">Limits and rate limits</a><a href="../stata-r.html">Stata and R compared</a><a href="../licence.html">Licence</a></nav>
 <main>
-<p class="crumb"><a href="../sources.html">Sources</a> / Lemmy</p><h1>Lemmy</h1>
-<p>Federated link-sharing communities on independently run servers.</p>
-<div class="scroll"><table><tr><th>Source name</th><th>One row is</th><th>Key or login</th></tr><tr><td><code>lemmy</code></td><td>a post or one comment</td><td>None</td></tr></table></div>
-<nav class="toc">On this page: <a href="#what">What you can collect</a> · <a href="#key">Key or login</a> · <a href="#examples">Examples</a> · <a href="#columns">Columns</a> · <a href="#limits">Limits and notes</a> · <a href="#terms">Terms of use and data protection</a> · <a href="#errors">If it does not work</a></nav><h2 id="what">What you can collect</h2><p>Give exactly one of these. In Stata it is an option, <code>thread(...)</code>; in R an argument, <code>thread = ...</code>. Switches are written <code>latest</code> and <code>latest = TRUE</code>.</p>
-<div class="scroll"><table><tr><th>What</th><th>Meaning</th></tr><tr><td><code>community</code></td><td>posts of a community, as name@server</td></tr><tr><td><code>thread</code></td><td>a post with its comments</td></tr><tr><td><code>account</code></td><td>what an account wrote</td></tr><tr><td><code>search</code></td><td>words</td></tr><tr><td><code>public</code></td><td>a server's front list (server needed)</td></tr></table></div>
-<h2 id="key">Key or login</h2>
-<p>None needed.</p>
-<h2 id="examples">Examples</h2><h3 id="lemmy_community">Posts of a community</h3>
-<div class="lang lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly lemmy, community(opensource@lemmy.ml) limit(10) pseudonymize clear
-list date author text if _n &lt;= 3, string(40)</code></pre><div class="label">Output, run on 28 December 2026</div><pre class="out"><code>  page 1: 10 posts, 10 in all
+<p class="crumb"><a href="../choose.html">I want to ...</a> / <a href="../sources.html">all sources</a> / Lemmy</p>
+<h1>Lemmy</h1><p><span class="badge now">works right away</span></p>
+<p>Federated link-sharing communities on independently run servers. You get a table; one row is a post or one comment.</p>
+<p class="small">gleanly not installed yet? <a href="../index.html#path">Start here</a>.</p>
+<h2 id="copy">Copy this</h2>
+<div class="lang-st"><p class="where"><b>Where:</b> Stata's <b>Do-file Editor</b> (a text window for several commands). Open it: type <code>doedit</code> in the Command window and press Enter. Paste the lines, then press the <b>Execute (do)</b> button at the top of that window.</p><div class="label">Stata</div><pre class="code"><code>gleanly lemmy, community(opensource@lemmy.ml) limit(10) pseudonymize clear
+list date author text if _n &lt;= 3, string(40)
+export excel using "lemmy_community.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><p class="where"><b>Where:</b> the <b>Console</b>. Paste all lines at once and press Enter.</p><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("lemmy", community = "opensource@lemmy.ml", limit = 10, pseudonymize = TRUE)
+head(data.frame(date = d$date, author = d$author, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "lemmy_community.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div>
+<h3>What each part does</h3><div class="lang-st"><ul class="parts"><li><code>gleanly lemmy</code><span>collect from this source: Lemmy.</span></li><li><code>community(opensource@lemmy.ml)</code><span>which community. <em>Change it to the community, written as name@server.</em></span></li><li><code>limit(10)</code><span>at most this many texts. <em>Change it to a larger number for more.</em></span></li><li><code>pseudonymize</code><span>replace account names by made-up codes (p000001, ...), which protects people.</span></li><li><code>clear</code><span>throw away the data now in Stata (save yours first).</span></li><li><code>list ...</code><span>show the first three rows, texts cut to 40 characters.</span></li><li><code>export excel ...</code><span>save everything as an Excel file in the folder Stata is working in. <em>Change it to a name of your own.</em></span></li></ul></div><div class="lang-r"><ul class="parts"><li><code>library(gleanly)</code><span>switch gleanly on.</span></li><li><code>d &lt;- gleanly("lemmy", ...)</code><span>collect from this source (Lemmy) and keep the table under the name d.</span></li><li><code>community = "opensource@lemmy.ml"</code><span>which community. <em>Change it to the community, written as name@server.</em></span></li><li><code>limit = 10</code><span>at most this many texts. <em>Change it to a larger number for more.</em></span></li><li><code>pseudonymize = TRUE</code><span>replace account names by made-up codes (p000001, ...), which protects people.</span></li><li><code>head(...)</code><span>show the first three rows, texts cut to 40 characters.</span></li><li><code>write.csv(...)</code><span>save everything as a CSV file (a plain table that Excel opens) in the folder R is working in. <em>Change it to a name of your own.</em></span></li></ul></div>
+<h2 id="result">What you should see</h2>
+<div class="lang-st"><div class="label">Output, run on 29 December 2026</div><pre class="out"><code>  page 1: 10 posts, 10 in all
 (to get more, run the same command again with resume and a higher limit())
 (the mapping from names to pseudonyms is not kept)
 (pseudonymized: names of accounts replaced in  author replyto_author repost_of_author quote_of_autho
@@ -23,28 +28,27 @@ gleanly: 10 from lemmy; 10 rows in the data
      +----------------------------------------------------------------------------+
      |                date    author   text                                       |
      |----------------------------------------------------------------------------|
-  1. | 2026-09-21 09:57:02   p000008   Ban AI Slop? I had a report for AI slop .. |
-  2. | 2026-12-23 20:29:11   p000006   FOSS Keys &amp; Phone Finder Solution I have.. |
-  3. | 2026-12-25 13:35:56   p000002   GleamOS                                    |
-     +----------------------------------------------------------------------------+</code></pre></div>
-<div class="lang lang-r"><div class="label">R</div><pre class="code"><code>d &lt;- gleanly("lemmy", community = "opensource@lemmy.ml", limit = 10, pseudonymize = TRUE)
-d$short &lt;- substr(d$text, 1, 40)
-head(d[, c("date", "author", "short")], 3)</code></pre><div class="label">Output, run on 28 December 2026</div><pre class="out"><code>  page 1: 10 posts, 10 in all
+  1. | 2026-09-21 09:57:02   p000005   Ban AI Slop? I had a report for AI slop .. |
+  2. | 2026-12-26 07:26:21   p000008   Amber Folio 1.5: an AGPL emulator for on.. |
+  3. | 2026-12-27 06:53:07   p000001   A self-hosted, end-to-end encrypted file.. |
+     +----------------------------------------------------------------------------+
+
+file lemmy_community.xlsx saved</code></pre></div><div class="lang-r"><div class="label">Output, run on 29 December 2026</div><pre class="out"><code>  page 1: 10 posts, 10 in all
 gleanly: 10 from lemmy
-                 date  author                                    short
-1 2026-09-21 09:57:02 p000007 Ban AI Slop? I had a report for AI slop 
-2 2026-12-23 20:29:11 p000009 FOSS Keys &amp; Phone Finder Solution I have
-3 2026-12-25 13:35:56 p000008                                  GleamOS</code></pre></div>
-<h2 id="columns">Columns</h2>
-<p>Every source returns the <a href="../data.html">same columns</a>. In the run of "Posts of a community" above, these held values: <code>platform</code>, <code>id</code>, <code>author</code>, <code>date</code>, <code>text</code>, <code>likes</code>, <code>replies</code>, <code>repost</code>, <code>title</code>, <code>hashtags</code>, <code>short</code>. The others were empty.</p>
-<h2 id="limits">Limits and notes</h2><ul>
-<li>Default limit: 100 texts.</li>
-<li>The API mentions rate limits without giving numbers. Use limit and maxtime.</li>
-<li>All <a href="../options.html">options and arguments</a>.</li></ul>
-<h2 id="terms">Terms of use and data protection</h2><p>Set by each server.</p>
-<p>These notes summarise what was read in December 2026. They are not legal advice and terms change: read them at <a href="https://join-lemmy.org">join-lemmy.org</a>. See <a href="../ethics.html">terms and data protection</a>.</p>
-<h2 id="errors">If it does not work</h2><p>See <a href="../troubleshooting.html">troubleshooting</a>. A service can change or refuse requests at any time.</p>
+                 date  author                                     text
+1 2026-09-21 09:57:02 p000001 Ban AI Slop? I had a report for AI slop 
+2 2026-12-26 07:26:21 p000007 Amber Folio 1.5: an AGPL emulator for on
+3 2026-12-27 06:53:07 p000003 A self-hosted, end-to-end encrypted file</code></pre></div><p>Your result will differ: services give what is new on the day you ask.</p>
+<h2 id="look">Look at it, save it</h2>
+<div class="lang-st"><p>Type <code>browse</code> to see the whole table. The Excel file <code>lemmy_community.xlsx</code> is in the folder that <code>pwd</code> shows. For CSV or Stata's own format:</p><div class="label">Stata</div><pre class="code"><code>export delimited using "lemmy_community.csv", replace
+save "lemmy_community.dta", replace</code></pre></div><div class="lang-r"><p>Type <code>View(d)</code> to see the whole table (RStudio). The file <code>lemmy_community.csv</code> is in the folder that <code>getwd()</code> shows. Excel opens it (Data, From Text/CSV, UTF-8). To keep it for R:</p><div class="label">R</div><pre class="code"><code>saveRDS(d, "lemmy_community.rds")</code></pre></div>
+<h2 id="terms">Before you use the data</h2><p>Set by each server.</p>
+<p>Texts written by people are personal data. Ask your ethics board or data protection officer first: <a href="../ethics.html">terms and data protection</a>. These notes were read in December 2026 and are not legal advice (the service: <a href="https://join-lemmy.org">join-lemmy.org</a>).</p>
+<h2 id="more">More</h2><details id="what"><summary>Other things you can collect here</summary><p>Instead of the thing in the example, you can give one of these (only one at a time):</p><ul class="parts"><li><code>community</code><span>posts of a community, as name@server</span></li><li><code>thread</code><span>a post with its comments</span></li><li><code>account</code><span>what an account wrote</span></li><li><code>search</code><span>words</span></li><li><code>public</code><span>a server's front list (server needed)</span></li></ul><div class="lang-st"><p class="small">In Stata write it as <code>thread(link)</code>; a word without brackets, such as <code>latest</code>, stands alone.</p></div><div class="lang-r"><p class="small">In R write it as <code>thread = "link"</code>; a word such as <code>latest</code> becomes <code>latest = TRUE</code>.</p></div></details>
+<details id="limits"><summary>Limits and things to know</summary><ul><li>Without a limit you set: at most 100 texts.</li><li>The API mentions rate limits without giving numbers. Use limit and maxtime.</li></ul><p><a href="../options.html">All options</a>.</p></details>
+<details id="columns"><summary>Columns</summary><p>Every source gives a table with the <a href="../data.html">same columns</a>; what a source does not give stays empty.</p></details>
+<p>Got a message you did not expect? <a href="../troubleshooting.html">Troubleshooting</a>.</p>
 <footer>Thomas U. Grund, RWTH Aachen University. Free software under GPL-3. Not released yet.</footer>
 </main></div>
-<script src="../copy.js"></script>
+<script src="../copy.js?v=3"></script>
 </body></html>

@@ -65,6 +65,9 @@ with a login {opt sea:rch(words)} {opt hash:tag(tag)} {opt home}{p_end}
 {p2col:{it:Organisations}}{p_end}
 {p2col:{cmd:sec}}{opt comp:any(ticker)}: company filings; your contact address{p_end}
 {p2col:{cmd:courtlistener}}{opt sea:rch(words)}: US court decisions, excerpts; token{p_end}
+{p2col:{it:Books and web pages}}{p_end}
+{p2col:{cmd:gutenberg}}{opt sea:rch(words)}: find books by words of title and author; {opt book(numbers)}: their texts{p_end}
+{p2col:{cmd:web}}{opt url(addresses)} or {opt file(filename)}: the text of pages you list{p_end}
 {p2line}
 {p2colreset}{...}
 
@@ -120,6 +123,8 @@ A Bundestag speech is one turn at the desk or one question from the floor; what 
 interjections are left out. A search, a hashtag or a timeline is a sample the service chooses; say so when you report it.
 A Hacker News search keeps stories and comments whose headline or text holds every word as typed, newest first
 (spelling variants, longer words that start with it, and matches only in the author name or the web address are left out).
+Books and web pages: {opt limit()} is the number of books found by {opt search()} (default 100) or of addresses read (default
+all). Without a date a page is dropped by {opt since()} and {opt until()}.
 {opt since()} and {opt until()} are sent to the service by Hansard, the Federal Register, the Guardian and the New York Times
 (and choose the days read for the European Parliament and Congress); for most other sources posts outside the period are dropped after they arrive, so an old period may need a large {opt limit()}.
 The App Store gives at most 500 reviews per country.
@@ -165,6 +170,66 @@ contributions of a speaker.
 {phang}{bf:Courts and companies.} A CourtListener search returns excerpts, not whole opinions. SEC filings are long; {opt limit()} counts filings, at most 20 at a time.{p_end}
 
 {phang}{bf:Central banks.} The file of a whole year is downloaded from the Bank for International Settlements. Page headings are sometimes left in the text.{p_end}
+
+{marker gutenberg}{...}
+{title:Books from Project Gutenberg}
+
+{phang}{cmd:. gleanly gutenberg, search(wonderland carroll) language(en) clear}{p_end}
+{phang}{cmd:. gleanly gutenberg, book(11 1342) clear}{p_end}
+
+{pstd}
+{opt search()} looks for every word in the title and author of each book and returns one observation per book, without
+text. {opt book()} takes numbers of books (or their addresses on gutenberg.org), at most 100 at a time, and puts the whole
+text of each into {it:text}. The header and the licence that Project Gutenberg adds at the start and end are removed; a
+book in which their marks cannot be found is left out. Notes of transcribers and printers that are part of the book stay.
+
+{pstd}
+Variables besides the usual ones: {it:subjects}, {it:locc} (Library of Congress class), {it:rights}, and {it:category}
+holds the bookshelves. {it:date} is the day the book was released on Project Gutenberg, {bf:not} the year it was first
+published; the catalog does not give that.
+
+{pstd}
+{bf:Copyright.} Public-domain status is that of the law of the {bf:United States}. A book that is free there may be
+under copyright where you are: check the law of your country. A few books on Project Gutenberg are under copyright also in
+the USA; {it:rights} says so once the text is fetched. The name Project Gutenberg is a trademark; its licence governs
+redistribution under that name ({it:https://www.gutenberg.org/policy/license.html}).
+
+{pstd}
+Project Gutenberg does not allow programs to use its website. {cmd:gleanly} therefore reads the catalog file and the texts
+from one of its mirrors, {it:gutenberg.pglaf.org}, waits at least 2 seconds between books and names itself as
+{it:gleanly (Stata; research)}. The catalog (about 6 MB to download on macOS and Linux, 21 MB on Windows) is kept in
+{it:~/.gleanly} and fetched again after 7 days; the mirror can be slow, so the first call may take some minutes. It needs
+{cmd:curl}, and {cmd:gzip} on macOS and Linux. For more than some 100 books a day Project Gutenberg asks you to mirror the
+collection ({it:https://www.gutenberg.org/policy/robot_access.html}).
+
+{marker web}{...}
+{title:Web pages}
+
+{phang}{cmd:. gleanly web, url(https://example.com/ https://www.iana.org/help/example-domains) clear}{p_end}
+{phang}{cmd:. gleanly web, file(addresses.txt) clear}{p_end}
+
+{pstd}
+{cmd:web} reads the pages whose addresses you give, separated by spaces in {opt url()} or one per line in the file of
+{opt file()} (lines that begin with # are skipped). It follows redirects but no links. Each address gives one observation:
+{it:id} is the address as you gave it, {it:url} the one that answered, {it:title}, {it:date} (only if the page says one),
+{it:language} (as the page declares it), {it:status} (the HTTP status) and {it:problem}. A page that cannot be read does not
+stop the rest: it has empty {it:text}, and {it:problem} says why. {opt update} with {opt saving()} asks such pages again.
+
+{pstd}
+Only {it:http} and {it:https} addresses are read. {it:robots.txt} of each site is obeyed (rules for {it:gleanly}, else for
+all; its {it:Crawl-delay} up to 60 seconds); a page is not asked for if that file cannot be read. There is at least 1
+second between requests to one site, or {opt pause()} if that is longer. {cmd:gleanly} names itself as
+{it:gleanly (Stata; research)}, with nothing about you, and sends no cookies or logins.
+
+{pstd}
+The text is that of the page's {it:main} or {it:article} part if it has one, else of the whole page, without scripts,
+menus, footers and similar. This is done by simple rules: menus and notices may remain and parts of the text may be lost,
+so read some pages against the data. Pages that build their text with JavaScript give little or nothing, and PDF files and
+pictures are not read. A page over 20 MB is not read.
+
+{pstd}
+{bf:Your responsibility.} That a page can be fetched does not mean you may collect it. You are responsible for keeping to
+the terms of each site, to copyright, and to data protection law for any personal data in the pages.
 
 {title:Collections you download yourself}
 

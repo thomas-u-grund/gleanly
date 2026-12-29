@@ -41,3 +41,30 @@ footer { margin-top: 50px; color: var(--soft); font-size: 14px; }
   main { padding: 18px 16px 50px; } .hero { display: block; } .hero-slot { width: 100%; height: 110px; } .hero-art { max-width: 100%; }
   h1 { font-size: 25px; } pre.code { padding-top: 34px; }
 }
+.rd td { vertical-align: top; } .rd td p { margin: 0; }
+/* Stata | R: without scripts both are shown */
+html[data-lang="st"] .lang-r, html[data-lang="r"] .lang-st { display: none; }
+.switch { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+.switch button { font: 600 15px inherit; font-family: inherit; background: #fff; color: var(--soft); border: 0; padding: 6px 18px; cursor: pointer; }
+.switch button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.top .switch { margin-left: auto; } .top .menu { margin-left: 12px; }
+.hero-art.lang-st { width: 200px; }
+html:not([data-lang]) .hero-art.lang-r { display: none; }
+
+/* for readers who are new to this */
+.step { border-top: 1px solid var(--line); margin-top: 28px; }
+.num { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-right: 8px; border-radius: 50%; background: var(--button); color: #fff; font-size: 16px; }
+.where { margin: 10px 0 4px; }
+.else { font-size: 15px; border-left: 3px solid var(--line); padding: 2px 12px; margin: 10px 0 18px; } .else ul { margin: 4px 0; padding-left: 20px; } .else li { margin: 4px 0; }
+.note.soon { font-size: 14px; }
+.warn { border: 2px solid #c0392b; border-radius: 10px; background: #fdf0ee; padding: 10px 14px; }
+.small { font-size: 14px; color: var(--soft); }
+.badge { display: inline-block; font-size: 13px; font-weight: 600; border-radius: 20px; padding: 1px 10px; }
+.badge.now { background: #e3f4e4; color: #1e6b2a; } .badge.key { background: #fff0d9; color: #8a5200; } .badge.files { background: #e6eefb; color: #27508f; }
+.badge.untried { background: #eee; color: #555; } .badge.no { background: #fbe3e0; color: #a02d20; }
+.card .badge { display: inline-block; margin-top: 8px; font-size: 13px; } .card b + span { display: block; }
+pre.code { padding-top: 34px; }
+@media (max-width: 800px) { pre.code code { white-space: pre-wrap; overflow-wrap: anywhere; } }
+ul.parts { list-style: none; padding: 0; } ul.parts li { padding: 8px 0; border-bottom: 1px solid var(--line); } ul.parts li > span { display: block; font-size: 15px; }
+details.err summary code { font-weight: 400; }
+details > summary + * { margin-top: 10px; }

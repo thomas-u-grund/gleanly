@@ -1,0 +1,13 @@
+(the mapping from names to pseudonyms is not kept)
+(pseudonymized: names of accounts replaced in  author; links, display names and account ids dropped.
+gleanly: 5 from discourse; 5 rows in the data
+
+     +----------------------------------------------------------------------------+
+     |                date    author   text                                       |
+     |----------------------------------------------------------------------------|
+  1. | 2018-09-10 08:18:05   p000001   Welcome to the Julia Discourse! We are e.. |
+  2. | 2021-06-15 22:11:48   p000003   99 posts were split to a new topic: Iter.. |
+  3. | 2019-10-24 18:24:08   p000002                                              |
+     +----------------------------------------------------------------------------+
+
+file discourse_latest.xlsx saved

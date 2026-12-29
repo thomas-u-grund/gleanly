@@ -1,6 +1,7 @@
 # gleanly
 
-Collect public posts, comments, reviews, speeches, documents, news and research abstracts as data, in Stata and in R.
+Collect public posts, comments, reviews, speeches, documents, news and research abstracts, books of Project Gutenberg and
+the text of web pages you list, as data, in Stata and in R.
 
 | folder | what it is |
 |---|---|

@@ -55,7 +55,7 @@ program define _gly_get, rclass
         if "`platform'" == "`short'" local platform = substr("`long'", 2, .)
     }
     local social bluesky mastodon hackernews lemmy youtube github stackexchange wikipedia
-    local other steam appstore tmdb bundestag hansard riksdag polymarket manifold europarl congress canada austria switzerland norway finland parlamint regulations federalregister ungd manifesto centralbanks petitions guardian nyt gdelt rss openalex crossref arxiv pubmed discourse podcast sec courtlistener
+    local other steam appstore tmdb bundestag hansard riksdag polymarket manifold europarl congress canada austria switzerland norway finland parlamint regulations federalregister ungd manifesto centralbanks petitions guardian nyt gdelt rss openalex crossref arxiv pubmed discourse podcast sec courtlistener gutenberg web
     if !`: list platform in social' & !`: list platform in other' {
         display as error "{p 0 0 2}gleanly: `platform' is neither a subcommand nor a source. The sources are: `social' `other'. See {help gleanly}.{p_end}"
         exit 198
@@ -67,7 +67,7 @@ program define _gly_get, rclass
         SITting(integer 0) SERVer(string) SITE(string) TOKen LOGin LIMit(integer -1) MAXtime(real 0) PAUSe(real 1) ///
         SINCe(string) UNTil(string) NOTEXt PSEUdonymize SEED(integer 20261221) MAPping(string) REPosts SAVing(string) ///
         RESume UPDate NORATElimit NOLOAD LOAD APPend CLEAR LANGuage(string) COUNTry(string) SITTings(integer 1) ///
-        TERm(integer 21) HOUse(string) KEYFile(string) FORM(string) YEAR(integer 0) VERSion(string)]
+        TERm(integer 21) HOUse(string) KEYFile(string) FORM(string) YEAR(integer 0) VERSion(string) BOOK(string) URL(string) FILE(string)]
 
     * ---- what can go together
     if "`saving'" == "" & "`resume'`update'`noload'" != "" {
@@ -123,7 +123,7 @@ program define _gly_get, rclass
             _gly_key mastodon_server, keyfile(`"`keyfile'"')
             local server `"`r(value)'"'
         }
-        foreach o in product movie tv latest party company folder history country house form version {
+        foreach o in product movie tv latest party company folder history country house form version book url file {
             if `"``o''"' != "" {
                 display as error "`o'`=cond(inlist("`o'", "latest"), "", "()")' does not apply to `platform'"
                 exit 198
@@ -199,7 +199,7 @@ program define _gly_get, rclass
             exit 198
         }
         local args limit(`limit') pause(`pause') sitting(`sitting') sittings(`sittings') term(`term') year(`year')
-        foreach o in account thread search hashtag feed community repository history product movie tv party company server site since until language country house keyfile form version {
+        foreach o in account thread search hashtag feed community repository history product movie tv party company server site since until language country house keyfile form version book url file {
             if `"``o''"' != "" local args `"`args' `o'(`"``o''"')"'
         }
         if `"`folder'"' != "" local args `"`args' folder(`"`folder'"')"'
@@ -369,6 +369,8 @@ program define _gly_docjob
             tempfile fresh
             quietly save `"`fresh'"'
             quietly use `"`folder'/posts.dta"', clear
+            * a web page that could not be read before is tried again
+            if "`platform'" == "web" quietly drop if problem != ""
             quietly append using `"`fresh'"'
             _gly_unique
         }

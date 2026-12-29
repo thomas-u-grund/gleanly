@@ -1,0 +1,13 @@
+(the mapping from names to pseudonyms is not kept)
+(pseudonymized: names of accounts replaced in  author; links, display names and account ids dropped.
+gleanly: 3 from podcast; 3 rows in the data
+
+     +----------------------------------------------------------------------------+
+     |                date    author   text                                       |
+     |----------------------------------------------------------------------------|
+  1. | 2026-12-27 11:00:00   p000003   Hello, friends, and welcome back to your.. |
+  2. | 2026-12-27 11:00:00   p000002   My name is p000002.                        |
+  3. | 2026-12-27 11:00:00   p000001   And my name is p000001.                    |
+     +----------------------------------------------------------------------------+
+
+file podcast_feed.xlsx saved

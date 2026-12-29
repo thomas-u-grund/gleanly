@@ -1,6 +1,6 @@
 gleanly: 5 from canada
-                 date            author party                                      short
+                 date            author party                                       text
 1 2026-12-11 13:05:00         The Chair         That includes our interpreters, who are 
 2 2026-12-11 13:05:00 Some hon. members                                      Hear, hear!
 3 2026-12-11 13:00:00         The Chair       Okay, I will consider that approved.\n\nTh
-<<<FILLED>>> platform id author date text url language repost short
+<<<FILLED>>> platform id author date text url language repost

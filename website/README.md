@@ -1,7 +1,10 @@
 # Website (not published)
 
-Static pages, directly servable from this folder. Do not edit the HTML: edit `content.py` (the sources) or `pages.py`
-(everything else) and build.
+Static pages, directly servable from this folder. Do not edit the HTML: edit `content.py` (the sources), `guide.py`
+(start page, "I want to ...", install, source pages, keys, troubleshooting) or `pages.py` (reference pages) and build.
+
+The troubleshooting messages in `guide.py` were copied from real runs; run them again when a message changes in a
+package. Before the repository is made public, promote `develop` to `main`: the install lines take `main`.
 
 ```sh
 python3 website/build.py                 # write the pages and check the links

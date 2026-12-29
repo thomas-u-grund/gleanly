@@ -1,0 +1,12 @@
+Project Gutenberg: 10 books match; texts are fetched with book = number
+Project Gutenberg books are free of copyright in the USA; elsewhere, check the law of your country.
+gleanly: 5 from gutenberg
+     id                    author
+1    11 Carroll, Lewis, 1832-1898
+2   928 Carroll, Lewis, 1832-1898
+3 19002 Carroll, Lewis, 1832-1898
+                                                                                                                                    title
+1                                                                                                        Alice's Adventures in Wonderland
+2                                                                                           Alice's Adventures in Wonderland HTML Edition
+3 Alice's Adventures Under Ground Being a facsimile of the original Ms. book afterwards developed into "Alice's Adventures in Wonderland"
+<<<FILLED>>> platform id author date url language repost title category subjects locc

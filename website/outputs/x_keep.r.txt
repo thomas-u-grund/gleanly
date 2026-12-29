@@ -4,7 +4,7 @@ gleanly: 10 from hackernews
 job in job
   platform hackernews, query search: spreadsheet
   posts 10 in 1 pages
-  state partial, updated 28 Dec 2026 23:21:50
+  state partial, updated 29 Dec 2026 11:05:29
 [1] 10
   page 2: 10 posts, 20 in all
 (gleanly hackernews: 20 posts in job; limit 10 reached)

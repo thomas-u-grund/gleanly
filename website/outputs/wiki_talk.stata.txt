@@ -9,3 +9,5 @@ gleanly: 8 from wikipedia; 8 rows in the data
   2. | 2022-02-22 01:20:00   p000004   If sociology its more abstract rather th.. |
   3. | 2023-11-18 20:53:00   p000005   — Assignment last updated by               |
      +----------------------------------------------------------------------------+
+
+file wiki_talk.xlsx saved

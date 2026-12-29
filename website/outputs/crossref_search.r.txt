@@ -7,4 +7,4 @@ gleanly: 5 from crossref
 1                                        Language, Nationalism, and Populism in Belarus
 2 The Architect of the Cuban State: Fulgencio Batista and Populism in \nCuba, 1937–1940
 3                         Populism and Neo-populism in Latin America, especially Mexico
-<<<FILLED>>> platform id author date text url likes repost title category short
+<<<FILLED>>> platform id author date text url likes repost title category

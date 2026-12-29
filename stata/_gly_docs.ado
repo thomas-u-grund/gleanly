@@ -6,7 +6,7 @@ program define _gly_docs, rclass
         LOCal SERVer(string) LIMit(integer -1) SINce(string) UNTil(string) PAUse(real 1) REPosts PSEUdonymize ///
         APPend CLEAR LOGin LANGuage(string) COUNTry(string) SITTings(integer 1) TERm(integer 21) HOUse(string) ///
         KEYFile(string) FOLder(string) FEED(string) PARty(string) HISTory(string) REPOSitory(string) COMPany(string) ///
-        FORM(string) SITE(string) YEAR(integer 0) VERSion(string)]
+        FORM(string) SITE(string) YEAR(integer 0) VERSion(string) BOOK(string) URL(string) FILE(string)]
 
     local platform = lower("`platform'")
     if "`platform'" == "hn" local platform hackernews
@@ -16,7 +16,7 @@ program define _gly_docs, rclass
         if "`platform'" == "`short'" local platform = substr("`long'", 2, .)
     }
     local platforms steam appstore tmdb bundestag hansard riksdag polymarket manifold
-    local further europarl congress canada austria switzerland norway finland parlamint regulations federalregister ungd manifesto centralbanks petitions guardian nyt gdelt rss openalex crossref arxiv pubmed wikipedia stackexchange github discourse podcast sec courtlistener
+    local further europarl congress canada austria switzerland norway finland parlamint regulations federalregister ungd manifesto centralbanks petitions guardian nyt gdelt rss openalex crossref arxiv pubmed wikipedia stackexchange github discourse podcast sec courtlistener gutenberg web
     local platforms `platforms' `further'
     if !`: list platform in platforms' {
         display as error "the platform is one of: `platforms' (or keys)"
@@ -59,6 +59,8 @@ program define _gly_docs, rclass
     local offered_podcast feed
     local offered_sec company
     local offered_courtlistener search
+    local offered_gutenberg search book
+    local offered_web url file
 
     if `sitting' < 0 | `sittings' < 1 {
         display as error "sitting() and sittings() are positive numbers"
@@ -66,7 +68,7 @@ program define _gly_docs, rclass
     }
     local sittingno = cond(`sitting', "`sitting'", "")
     local what
-    foreach w in account hashtag search thread community public frontpage home product movie tv latest folder feed party history repository company {
+    foreach w in account hashtag search thread community public frontpage home product movie tv latest folder feed party history repository company book url file {
         if `"``w''"' != "" local what `what' `w'
     }
     if "`sittingno'" != "" local what `what' sitting
@@ -103,6 +105,14 @@ program define _gly_docs, rclass
             }
         }
     }
+    * books and web pages have their own reader (_gly_web.ado)
+    if inlist("`platform'", "gutenberg", "web") {
+        _gly_web, platform(`platform') what(`what') value(``what'') limit(`limit') pause(`pause') ///
+            language(`language') since(`sinced') until(`untild')
+        return scalar requests = r(requests)
+        exit
+    }
+
     * a conversation is collected whole; everything else stops at limit()
     local whole = 0
     if `limit' == -1 local limit = cond(inlist("`platform'", "bundestag", "parlamint", "ungd", "manifesto"), 1000000, 100)

@@ -1,4 +1,0 @@
-gleanly mastodon needs one of account(name), thread(status), hashtag(tag), public,
-followers(name), following(name), reposters(status), likers(status), findaccounts(words) or home.
-See help gleanly.
-r(198);

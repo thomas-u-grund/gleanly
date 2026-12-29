@@ -1,0 +1,8 @@
+fetching the catalog of Project Gutenberg (about 6 MB, once a week) ...
+Project Gutenberg books are free of copyright in the USA; elsewhere, check the law of your country.
+gleanly: 1 from gutenberg
+                     author                            title
+1 Carroll, Lewis, 1832-1898 Alice's Adventures in Wonderland
+                                           text
+1 [Illustration]\n\n\n\n\nAlice’s Adventures in
+<<<FILLED>>> platform id author date text url language repost title category subjects locc rights

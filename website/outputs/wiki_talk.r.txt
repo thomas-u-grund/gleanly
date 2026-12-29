@@ -1,6 +1,6 @@
 gleanly: 8 from wikipedia
-                 date  author                                    short
+                 date  author                                     text
 1 2021-12-04 07:41:00 p000004          It should be clearly disscussed
 2 2022-02-22 01:20:00 p000003 If sociology its more abstract rather th
 3 2023-11-18 20:53:00 p000005             — Assignment last updated by
-<<<FILLED>>> platform id author date text replyto repost title short
+<<<FILLED>>> platform id author date text replyto repost title

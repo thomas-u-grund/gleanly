@@ -1,7 +1,7 @@
 Bundestag, term 21, sitting 119
 gleanly: 5 from bundestag
-        date        author party                                    short
+        date        author party                                     text
 1 2026-12-18  Carmen Wegge   SPD Sehr geehrte Frau Präsidentin! Sehr geeh
 2 2026-12-18 Fabian Jacobi   AfD Frau Präsidentin! Meine Damen und Herren
 3 2026-12-18 Fabian Jacobi   AfD – dass also der eingangs geschilderte Ab
-<<<FILLED>>> platform id author date text url language repost party title short
+<<<FILLED>>> platform id author date text url language repost party title

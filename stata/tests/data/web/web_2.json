@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Fallback title</title>
+<meta property="og:title" content="A made-up page &amp; more">
+<meta property="article:published_time" content="2026-03-05T10:00:00+01:00">
+<style>p { color: red }</style><script>var a = "<p>not text</p>";</script></head>
+<body><header><a href="/">Site name</a></header><nav><ul><li>Menu item</li></ul></nav>
+<main><article><header><h1>Headline</h1></header>
+<!-- a comment <p>hidden</p> -->
+<p>First &ldquo;paragraph&rdquo; with a<br>break.</p>
+<p data-x="a>b">Second paragraph, na&iuml;ve caf&#233;.</p>
+<div class="share">Share this</div><aside>Related links</aside></article></main>
+<footer>Footer words</footer></body></html>

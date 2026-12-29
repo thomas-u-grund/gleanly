@@ -7,7 +7,9 @@ gleanly: 10 from mastodon; 10 rows in the data
      +----------------------------------------------------------------------------+
      |                date    author   text                                       |
      |----------------------------------------------------------------------------|
-  1. | 2026-12-28 18:15:05   p000005   New CRAN Repository Policy rev7036 poste.. |
-  2. | 2026-12-28 18:21:55   p000002   ARIMA Pricing: Semi-Parametric Market pr.. |
-  3. | 2026-12-28 19:00:04   p000007   Identify, describe, plot, and remove the.. |
+  1. | 2026-12-28 23:46:59   p000003   [phylotastic] RNeXML 2.4.12  Provides ac.. |
+  2. | 2026-12-29 00:19:07   p000005   Probé en R mi propia convicción de que l.. |
+  3. | 2026-12-29 00:19:08   p000005   EN: Tested whether Bayesian HPO beats ra.. |
      +----------------------------------------------------------------------------+
+
+file mastodon_hashtag.xlsx saved

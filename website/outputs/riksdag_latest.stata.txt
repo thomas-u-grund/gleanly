@@ -24,3 +24,5 @@ gleanly: 3 from riksdag; 3 rows in the data
      |                text                                                      |
      |                Fru talman! Jag förstår att det är nödvä..                |
      +--------------------------------------------------------------------------+
+
+file riksdag_latest.xlsx saved

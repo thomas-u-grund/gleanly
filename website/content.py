@@ -6,20 +6,23 @@
 def E(id, title, r, st, mode="live", mock=None):
     return dict(id=id, title=title, r=r, st=st, mode=mode, mock=mock)
 
-def show_r(cols=("date", "author", "text")):
-    keep = ", ".join('"%s"' % ("short" if c == "text" else c) for c in cols)
-    return 'd$short <- substr(d$text, 1, 40)\nhead(d[, c(%s)], 3)' % keep
+# every example of a source is complete: it collects, shows three rows and saves a file
+def show_r(name, cols):
+    keep = ", ".join("%s = %s" % (c, "substr(d$text, 1, 40)" if c == "text" else "d$" + c) for c in cols)
+    return 'head(data.frame(%s), 3)\nwrite.csv(d, "%s.csv", row.names = FALSE, fileEncoding = "UTF-8")' % (keep, name)
 
-def show_st(cols="date author text"):
-    return "list %s if _n <= 3, string(40)" % cols
+def show_st(name, cols):
+    return 'list %s if _n <= 3, string(40)\nexport excel using "%s.xlsx", firstrow(variables) replace' % (" ".join(cols), name)
 
 def ex(id, title, rargs, stargs, mode="live", cols=None, mock=None):
     cols = cols or ("date", "author", "text")
-    return E(id, title, 'd <- gleanly(%s)\n%s' % (rargs, show_r(cols)),
-             "gleanly %s clear\n%s" % (stargs, show_st(" ".join(cols))), mode, mock)
+    e = E(id, title, 'library(gleanly)\nd <- gleanly(%s)\n%s' % (rargs, show_r(id, cols)),
+          "gleanly %s clear\n%s" % (stargs, show_st(id, cols)), mode, mock)
+    e.update(rargs=rargs, stargs=stargs)
+    return e
 
 GROUPS = ["Social networks and communities", "Reviews and prediction markets", "Parliaments",
-          "Government and politics", "News", "Research, organisations and courts"]
+          "Government and politics", "News", "Research, organisations and courts", "Books and web pages"]
 
 SOURCES = []
 
@@ -69,7 +72,8 @@ S("lemmy", "Lemmy", G, "a post or one comment", "Federated link-sharing communit
   [("community", "posts of a community, as name@server"), ("thread", "a post with its comments"), ("account", "what an account wrote"), ("search", "words"), ("public", "a server's front list (server needed)")],
   terms="Set by each server.", limits="The API mentions rate limits without giving numbers. Use limit and maxtime.", url="https://join-lemmy.org")
 S("youtube", "YouTube", G, "a comment or reply under one video", "Comments of viewers who have an account and chose to comment.",
-  [ex("youtube_thread", "Comments of a video", '"youtube", thread = "https://www.youtube.com/watch?v=jNQXAC9IVRw", limit = 100, pseudonymize = TRUE', "youtube, thread(https://www.youtube.com/watch?v=jNQXAC9IVRw) limit(100) pseudonymize", "mock", mock="mock_yt")],
+  [dict(ex("youtube_thread", "Comments of a video", '"youtube", thread = "https://www.youtube.com/watch?v=jNQXAC9IVRw", limit = 5, pseudonymize = TRUE', "youtube, thread(https://www.youtube.com/watch?v=jNQXAC9IVRw) limit(5) pseudonymize"),
+        nwg=True, no_r="No R output is shown: the site was built with a key that only the Stata package read.")],
   [("thread", "a video, as link or id")],
   key=K("youtube", "Required (free).", ["Go to console.cloud.google.com and sign in with a Google account.", "Create a project (menu at the top, New project).",
         "Open APIs & Services, then Library, search for YouTube Data API v3 and press Enable.", "Open Credentials, then Create credentials, then API key.",
@@ -96,14 +100,14 @@ S("wikipedia", "Wikipedia", G, "a signed comment on a talk page, or a revision",
   notes="A talk page has no record of its comments. Text nobody signed can be counted as part of the next comment; a signature without a time gives no date; archived discussions are not on the page. Compare with the page before you attribute a sentence to anyone. language picks the Wikipedia (default en).",
   url="https://www.wikipedia.org")
 S("discourse", "Discourse forums", G, "one post in a topic", "The software behind many support and community forums.",
-  [ex("discourse_latest", "The latest topics of a forum", '"discourse", latest = TRUE, server = "forum.example.org", limit = 20', "discourse, latest server(forum.example.org) limit(20)", "mock", mock="data:discourse")],
+  [ex("discourse_latest", "The latest topics of a forum", '"discourse", latest = TRUE, server = "discourse.julialang.org", limit = 5, pseudonymize = TRUE', "discourse, latest server(discourse.julialang.org) limit(5) pseudonymize")],
   [("latest", "recent topics of the forum named in server"), ("thread", "one topic (link)")],
   terms="Set by each forum. Some forbid automated access (the terms of meta.discourse.org do, except for search engines). Ask the operator first.",
-  limits="At most 50 pages of a topic.", notes="forum.example.org stands for the forum you have permission to collect. Quotations of others are part of the text.", url="https://www.discourse.org")
+  limits="At most 50 pages of a topic.", notes="The example asks the Julia forum, whose users' posts are under CC BY-SA 4.0 (discourse.julialang.org/tos). Quotations of others are part of the text.", url="https://www.discourse.org")
 S("podcast", "Podcast transcripts", G, "one turn or segment of a transcript", "Transcripts that a podcast feed offers in its podcast:transcript entries.",
-  [ex("podcast_feed", "Transcripts from a feed", '"podcast", feed = "https://example.org/podcast.xml", limit = 2', "podcast, feed(https://example.org/podcast.xml) limit(2)", "mock", mock="data:podcast")],
-  [("feed", "address of the podcast's RSS feed")], terms="The transcripts belong to their publishers.", limits="limit counts episodes.",
-  notes="Most feeds offer no transcripts; then you get an error that says so. Replace the example address.")
+  [ex("podcast_feed", "Transcripts from a feed", '"podcast", feed = "https://feeds.jupiterbroadcasting.com/lup", limit = 3, pseudonymize = TRUE', "podcast, feed(https://feeds.jupiterbroadcasting.com/lup) limit(3) pseudonymize")],
+  [("feed", "address of the podcast's RSS feed")], terms="The transcripts belong to their publishers.", limits="limit is the number of rows (turns or segments) kept; no more episodes than that are read.",
+  notes="Most feeds offer no transcripts; then you get an error that says so. The example reads LINUX Unplugged by Jupiter Broadcasting, which publishes its shows under a Creative Commons licence.")
 
 # ---------------------------------------------------------------- reviews and markets
 G = GROUPS[1]
@@ -243,3 +247,21 @@ S("courtlistener", "CourtListener", G, "an excerpt of a court decision", "US cou
   [ex("court_search", "Decisions with a word", '"courtlistener", search = "privacy", limit = 10', "courtlistener, search(privacy) limit(10)", "mock", cols=("date", "title", "text"), mock="data:courtlistener")],
   [("search", "words")], key=K("courtlistener", "Required (free account).", ["Make an account at courtlistener.com.", "Copy your API token and put it after courtlistener = ."]),
   terms="Read the terms of the Free Law Project.", url="https://www.courtlistener.com")
+
+# ---------------------------------------------------------------- books and web pages
+G = GROUPS[6]
+S("gutenberg", "Project Gutenberg", G, "a book", "Books that are free of copyright in the USA, found by title and author, with their whole text.",
+  [ex("gutenberg_book", "One book", '"gutenberg", book = 11', "gutenberg, book(11)", cols=("author", "title", "text")),
+   ex("gutenberg_search", "Find the number of a book", '"gutenberg", search = "wonderland carroll", language = "en", limit = 5', "gutenberg, search(wonderland carroll) language(en) limit(5)", cols=("id", "author", "title"))],
+  [("search", "words of the title and author: a list of books, without text"), ("book", "numbers of books: their texts, at most 100 at a time")],
+  terms="Public-domain status is that of United States law; check the law of your country. A few books are under copyright: the column rights says so. Read the Project Gutenberg licence before you pass books on under its name.",
+  limits="At least 2 seconds between books, at most 100 books at a time. For more than about 100 a day Project Gutenberg asks you to mirror the collection.",
+  notes="Project Gutenberg does not let programs use its website, so gleanly reads the catalog and the texts from its mirror gutenberg.pglaf.org. The catalog (about 6 MB; 21 MB with Stata on Windows) is kept on your computer and fetched again after a week; the first call may take some minutes. The licence text at the start and end of each book is removed. date is the day of release on Project Gutenberg, not the year of first publication.",
+  url="https://www.gutenberg.org")
+S("web", "Web pages", G, "a web page", "The text of pages whose addresses you give. Links are not followed.",
+  [ex("web_page", "One page", '"web", url = "https://example.com/"', "web, url(https://example.com/)", cols=("status", "title", "text")),
+   ex("web_pages", "Several pages", '"web", url = c("https://example.com/", "https://www.iana.org/help/example-domains")', "web, url(https://example.com/ https://www.iana.org/help/example-domains)", cols=("status", "title", "text"))],
+  [("url", "one or more addresses"), ("file", "a text file with one address on each line")],
+  terms="You are responsible for keeping to the terms of each site, to copyright, and to data protection law for any personal data in the pages.",
+  limits="At least 1 second between requests to one site; robots.txt is obeyed. Pages over 20 MB are not read.",
+  notes="One row per address, also for pages that could not be read: status is what the site answered and problem says why there is no text. Menus, scripts and footers are removed by simple rules, so compare some texts with their pages. Pages that build their text with JavaScript give little; PDF files are not read.")

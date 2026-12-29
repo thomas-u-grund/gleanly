@@ -7,7 +7,9 @@ gleanly: 5 from hackernews; 5 rows in the data
      +----------------------------------------------------------------------------+
      |                date    author   text                                       |
      |----------------------------------------------------------------------------|
-  1. | 2026-12-28 02:32:15   p000002   Anthropic engineer confirms putting a tr.. |
-  2. | 2026-12-28 07:39:31   p000005   US launches airstrikes on Cuba (link)      |
-  3. | 2026-12-28 12:36:17   p000001   Anthropic is stealing researchers' work .. |
+  1. | 2026-12-28 07:39:31   p000005   US launches airstrikes on Cuba (link)      |
+  2. | 2026-12-28 16:52:49   p000003   Claymation with Three.js                   |
+  3. | 2026-12-28 20:16:25   p000001   Linux man-pages are no longer maintained.. |
      +----------------------------------------------------------------------------+
+
+file hn_front.xlsx saved

@@ -1,9 +1,3 @@
-gleanly: 5 from gdelt; 5 rows in the data
-
-     +-----------------------------------------------------------------------------------+
-     |                date         category   title                                      |
-     |-----------------------------------------------------------------------------------|
-  1. | 2026-12-28 21:45:00            Italy   Zichichi , le pietre di Galileo e una mo.. |
-  2. | 2026-12-28 21:45:00           Brazil   Brasil tem quase mil municípios em alert.. |
-  3. | 2026-12-28 21:45:00   Czech Republic   Plzeň díky trefě Merežka sekundu před ko.. |
-     +-----------------------------------------------------------------------------------+
+api.gdeltproject.org did not answer: check the name or address asked for, the key if one is used, an
+a server also refuses when asked too often (try later, or a longer pause())
+r(677);

@@ -1,11 +1,11 @@
   page 1: 20 posts, 20 in all
 (gleanly bluesky: 20 posts in bsky (20 new); limit(20) reached. Load them with gleanly read bsky, cl
 (to get more, run the same command again with resume and a higher limit())
-gleanly: 15 from bluesky; 15 rows in the data
+gleanly: 14 from bluesky; 14 rows in the data
 
   page 1: 40 posts, 40 in all
 (gleanly bluesky: 40 posts in bsky (40 new); limit(40) reached. Load them with gleanly read bsky, cl
 (to get more, run the same command again with resume and a higher limit())
-gleanly: 33 from bluesky; 33 rows in the data
+gleanly: 32 from bluesky; 32 rows in the data
 
 40

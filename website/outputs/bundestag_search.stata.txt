@@ -24,3 +24,5 @@ gleanly: 5 from bundestag; 5 rows in the data
      |    text                                          |
      |    Sehr geehrter Präsident! Liebe Kolleginn..    |
      +--------------------------------------------------+
+
+file bundestag_search.xlsx saved

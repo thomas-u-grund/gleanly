@@ -1,0 +1,5 @@
+gleanly: 2 from web
+  status           title                                      text
+1    200  Example Domain  This domain is for use in documentation 
+2    200 Example Domains Example Domains\nA number of domains such
+<<<FILLED>>> platform id date text url language repost title status

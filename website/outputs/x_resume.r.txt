@@ -1,8 +1,8 @@
   page 1: 20 posts, 20 in all
 (gleanly bluesky: 20 posts in bsky; limit 20 reached)
-gleanly: 15 from bluesky
+gleanly: 14 from bluesky
   page 1: 40 posts, 40 in all
 (gleanly bluesky: 40 posts in bsky; limit 40 reached)
-gleanly: 33 from bluesky
+gleanly: 32 from bluesky
 [1] 40
 <<<FILLED>>> platform id author name date text replyto url likes reposts replies language repost replyto_author quote_of quote_of_author mentions urls quotes author_id

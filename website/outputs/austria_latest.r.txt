@@ -1,6 +1,6 @@
 gleanly: 5 from austria
-        date                author party                                    short
+        date                author party                                     text
 1 2026-12-11 Dr. Alma Zadić, LL.M. Grüne Vielen Dank, Herr Präsident! Sehr geehrt
 2 2026-12-11    Dr. Markus Tschank   FPÖ Danke schön, Herr Präsident! Sehr geehrt
 3 2026-12-11   Mag. Selma Yildirim   SPÖ Danke sehr, Herr Präsident! Hohes Haus! 
-<<<FILLED>>> platform id author date text url language repost party short
+<<<FILLED>>> platform id author date text url language repost party

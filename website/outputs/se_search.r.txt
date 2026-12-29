@@ -1,7 +1,7 @@
   page 1: 5 posts, 5 in all
 gleanly: 5 from stackexchange
-                 date  author                                    short
+                 date  author                                     text
 1 2026-09-29 16:28:24 p000003 Kotlin Analysis API (K2): How to modify 
 2 2026-10-12 00:09:34 p000005 How do I solve an error with a Python sc
 3 2026-11-04 14:35:19 p000004 Optimizing Text Mode calculation: Altern
-<<<FILLED>>> platform id author date text likes replies repost title hashtags short
+<<<FILLED>>> platform id author date text likes replies repost title hashtags

@@ -8,3 +8,5 @@ gleanly: 5 from bundestag; 5 rows in the data
   2. | 2026-12-18 00:00:00   Fabian Jacobi     AfD   Frau Präsidentin! Meine Damen und Herren.. |
   3. | 2026-12-18 00:00:00   Fabian Jacobi     AfD   – dass also der eingangs geschilderte Ab.. |
      +------------------------------------------------------------------------------------------+
+
+file bundestag_latest.xlsx saved

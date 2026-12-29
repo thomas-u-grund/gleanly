@@ -9,17 +9,11 @@ OUT = WEB / "outputs"
 esc = lambda s: html.escape(s, quote=False)
 
 
-def err(id, title, r, st):
-    e = E(id, title, r, st, "live")
-    e["error"] = True
-    return e
-
-
 # examples of the pages that are not about one source
 EXTRA = [
-    E("x_first", "Collect and look",
-      'library(gleanly)\nd <- gleanly("hackernews", search = "spreadsheet", limit = 20, pseudonymize = TRUE)\ndim(d)\nd$short <- substr(d$text, 1, 40)\nhead(d[, c("date", "author", "short")], 3)',
-      'gleanly hackernews, search(spreadsheet) limit(20) pseudonymize clear\ncount\nlist date author text if _n <= 3, string(40)'),
+    E("x_first", "Collect, look, save",
+      'library(gleanly)\nd <- gleanly("hackernews", search = "spreadsheet", limit = 20, pseudonymize = TRUE)\nnrow(d)\nhead(data.frame(date = d$date, author = d$author, text = substr(d$text, 1, 40)), 3)\nwrite.csv(d, "my_first_texts.csv", row.names = FALSE, fileEncoding = "UTF-8")',
+      'gleanly hackernews, search(spreadsheet) limit(20) pseudonymize clear\ncount\nlist date author text if _n <= 3, string(40)\nexport excel using "my_first_texts.xlsx", firstrow(variables) replace'),
     E("x_count", "Count before you read",
       'd <- gleanly("hackernews", search = "spreadsheet", limit = 20, pseudonymize = TRUE)\nsum(grepl("spreadsheet", d$text, ignore.case = TRUE))\nd$type <- ifelse(d$replyto == "", "story", "comment")\ntable(d$type)\nwrite.csv(d, "spreadsheet.csv", row.names = FALSE)',
       'gleanly hackernews, search(spreadsheet) limit(20) pseudonymize clear\ncount if strpos(lower(text), "spreadsheet")\ngenerate type = cond(replyto == "", "story", "comment")\ntabulate type\nexport delimited using spreadsheet.csv, replace'),
@@ -38,23 +32,16 @@ EXTRA = [
     E("x_server", "Look up an account and a server",
       'gly_lookup("mastodon", "Mastodon@mastodon.social")[c("acct", "followers", "posts")]\ngly_instance("mastodon.social")[c("title", "users")]',
       'gleanly lookup mastodon Mastodon@mastodon.social\ngleanly instance mastodon, server(mastodon.social)'),
-    E("x_install", "Install the Stata package", None, 'net install gleanly, from("{REPO}/stata") replace\ngleanly version'),
-    err("e_source", "A source that does not exist", 'library(gleanly)\ngleanly("imdb", movie = "Inception")', 'gleanly imdb, movie(Inception) clear'),
-    err("e_two", "Two things to collect at once", 'library(gleanly)\ngleanly("hackernews", search = "x", account = "y")', 'gleanly hackernews, search(x) account(y) clear'),
-    err("e_offer", "Something this source does not offer", 'library(gleanly)\ngleanly("steam", movie = "Inception")', 'gleanly steam, movie(Inception) clear'),
-    err("e_key", "A key that is not set", 'library(gleanly)\ngleanly("guardian", search = "climate")', 'gleanly guardian, search(climate) clear'),
-    err("e_server", "Mastodon without a server", 'library(gleanly)\ngleanly("mastodon", hashtag = "rstats")', 'gleanly mastodon, hashtag(rstats) clear'),
-    err("e_resume", "Resume where it is not possible", 'library(gleanly)\ngleanly("steam", product = "949230", saving = "job", resume = TRUE)', 'gleanly steam, product(949230) saving(job) resume clear'),
 ]
 BY_ID = {e["id"]: e for e in EXTRA}
 
 # Stata option, R argument, default, meaning
 OPTIONS = [
     ("How much", [
-        ("limit(#)", "limit", "100; all of it for bundestag, parlamint, ungd, manifesto; social conversations are collected whole", "at most this many texts"),
+        ("limit(#)", "limit", "100; all of it for bundestag, parlamint, ungd, manifesto and web; social conversations are collected whole", "at most this many texts"),
         ("since(date), until(date)", "since, until", "none", "only texts of these days (UTC): 2026-03-01 or 1mar2026"),
         ("maxtime(#)", "maxtime", "0 (no limit)", "social networks: stop after this many minutes"),
-        ("pause(#)", "pause", "1", "seconds between requests; do not lower it"),
+        ("pause(#)", "pause", "1", "seconds between requests; do not lower it (books wait at least 2, web pages at least 1)"),
         ("norateLimit", "ratelimit", "wait", "do not wait when a service says few requests are left")]),
     ("What is kept", [
         ("notext", "notext", "off", "drop texts and titles"),
@@ -79,7 +66,7 @@ OPTIONS = [
         ("token (or login)", "token", "off", "Mastodon: send your token"),
         ("frontpage", "frontpage", "", "Hacker News: the front page")]),
     ("Particular sources", [
-        ("language(name)", "language", "Steam english; Switzerland de; Wikipedia en", "language of reviews, debates or the Wikipedia"),
+        ("language(name)", "language", "Steam english; Switzerland de; Wikipedia en", "language of reviews, debates or the Wikipedia; Project Gutenberg: en, de, ..."),
         ("country(code)", "country", "us", "App Store country"),
         ("sittings(#)", "sittings", "1", "how many of the newest sittings"),
         ("sitting(#)", "sitting", "", "Bundestag: one sitting"),
@@ -91,7 +78,7 @@ OPTIONS = [
 ]
 TARGETS = ["account", "author", "thread", "search", "hashtag", "latest", "followers", "following", "reposters", "likers", "quotes",
            "findaccounts", "listmembers", "listposts", "packmembers", "feed", "community", "repository", "history", "product",
-           "movie", "tv", "party", "company", "folder"]
+           "movie", "tv", "party", "company", "folder", "book", "url", "file"]
 
 COLUMNS = [
     ("platform", "the source"), ("id", "identifier of the text"), ("author", "account or speaker"), ("name", "display name or role"),
@@ -106,11 +93,10 @@ SOCIAL = [("replyto_author", "who wrote the text answered"), ("repost_of, repost
 ACCOUNTS = [("platform, author, name", "source and account"), ("date", "when the account was made"), ("text", "the profile text"),
             ("followers, following, statuses", "counts"), ("url, urls, author_id", "addresses and number"), ("from, to, target", "the tie: who follows, likes or reposts whom, and what was asked for")]
 
-NAV = [("Start", [("index.html", "Overview"), ("stata-r.html", "Stata and R"), ("install.html", "Install"), ("start.html", "First collection")]),
-       ("Guides", [("sources.html", "Sources"), ("keys.html", "Keys and logins"), ("limits.html", "Limits and rate limits"),
-                   ("ethics.html", "Terms and data protection"), ("troubleshooting.html", "Troubleshooting")]),
-       ("Reference", [("reference.html", "Commands and functions"), ("options.html", "Options and arguments"), ("data.html", "Columns returned"),
-                      ("licence.html", "Licence")])]
+NAV = [("Start", [("index.html", "Start here"), ("choose.html", "I want to ..."), ("install.html", "Install"), ("start.html", "Next steps")]),
+       ("Help", [("troubleshooting.html", "Troubleshooting"), ("keys.html", "Keys and logins"), ("ethics.html", "Terms and data protection")]),
+       ("Look up", [("sources.html", "All sources"), ("reference.html", "Commands and functions"), ("options.html", "Options and arguments"), ("data.html", "Columns returned"),
+                    ("limits.html", "Limits and rate limits"), ("stata-r.html", "Stata and R compared"), ("licence.html", "Licence")])]
 PAGES = {}
 
 
@@ -134,6 +120,8 @@ def status():
 
 
 def output(ex, lang):
+    if lang == "r" and ex.get("no_r"):
+        return '<p class="note">%s</p>' % ex["no_r"]
     st = status().get("%s.%s" % (ex["id"], lang))
     if not st or ex["mode"] != "live":
         return ""
@@ -152,6 +140,7 @@ def example(ex):
         out.append('<p class="note">No output is shown: this needs a key, a login, a download or permission. The commands were checked against made-up answers, not against the service.</p>')
     for lang, label in (("st", "Stata"), ("r", "R")):
         if ex[lang] is None:
+            out.append('<div class="lang lang-%s"><p class="note">There is no %s version of this example.</p></div>' % (lang, label))
             continue
         shown = ex[lang].replace("{REPO}", "/path/to/gleanly")
         out.append('<div class="lang lang-%s">%s%s</div>' % (lang, block(shown, label), output(ex, "stata" if lang == "st" else "r")))
@@ -162,43 +151,61 @@ def page(name, title, body, toc=True):
     PAGES[name] = (title, body, toc)
 
 
+def by_language(name, body):
+    """Wrap the sections headed Stata or R, so that the switch at the top hides the other one."""
+    if name == "stata-r.html":   # this page compares the two: show both
+        return body.replace('class="lang-st"', 'class="both"').replace('class="lang-r"', 'class="both"')
+    for ids, lang in ((("stata",), "st"), (("r", "rfun"), "r")):
+        for i in ids:
+            body = re.sub(r'(<h2 id="%s">.*?)(?=<h2 |\Z)' % i, lambda m: '<div class="lang-%s">%s</div>' % (lang, m.group(1)), body, flags=re.S)
+    return body
+
+
 def write_page(name, title, body, toc):
     up = "../" * name.count("/")
-    logo_file = WEB / "img" / "logo.svg"
-    logo = ('<img class="logo" src="%simg/logo.svg" alt="">' % up) if logo_file.exists() else '<span class="logo-slot" aria-hidden="true">logo</span><!-- artwork: put img/logo.svg here and rebuild -->'
+    logo = '<img class="logo" src="%simg/logo.png" alt="">' % up
     nav = "".join('<div class="group">%s</div>' % g + "".join('<a href="%s%s"%s>%s</a>' % (up, href, ' class="here"' if href == name else "", t) for href, t in items)
                   for g, items in NAV)
     heads = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', body)
     contents = ('<nav class="toc">On this page: ' + " · ".join('<a href="#%s">%s</a>' % h for h in heads) + "</nav>") if toc and len(heads) > 2 else ""
     if contents:
         body = body.replace('<h2 id="', contents + '<h2 id="', 1)
+    body = by_language(name, body)
+    for i, lang in (("stata", "st"), ("r", "r"), ("rfun", "r")):
+        contents_link = '<a href="#%s">' % i
+        body = body.replace(contents_link, '<a class="lang-%s" href="#%s">' % (lang, i)) if contents else body
     doc = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>%s - gleanly</title><link rel="stylesheet" href="%sstyle.css"></head>
+<title>%s - gleanly</title><link rel="stylesheet" href="%sstyle.css?v=5"><link rel="icon" type="image/png" sizes="32x32" href="%simg/favicon-32.png"><link rel="apple-touch-icon" href="%simg/favicon-180.png">
+<script>(function(){var l=null;try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("gly-lang")}catch(e){}document.documentElement.dataset.lang=l==="r"?"r":"st"})()</script></head>
 <body>
-<header class="top"><a class="brand" href="%sindex.html">%s<span>gleanly</span></a><button class="menu" aria-expanded="false">Menu</button></header>
+<header class="top"><a class="brand" href="%sindex.html">%s<span>gleanly</span></a><div class="switch" role="group" aria-label="Show examples for"><button type="button" data-set="st">Stata</button><button type="button" data-set="r">R</button></div><button class="menu" aria-expanded="false">Menu</button></header>
 <div class="frame"><nav class="side">%s</nav>
 <main>
 %s
 <footer>Thomas U. Grund, RWTH Aachen University. Free software under GPL-3. Not released yet.</footer>
 </main></div>
-<script src="%scopy.js"></script>
+<script src="%scopy.js?v=3"></script>
 </body></html>
-""" % (esc(title), up, up, logo, nav, body, up)
+""" % (esc(title), up, up, up, up, logo, nav, body, up)
     (WEB / name).parent.mkdir(exist_ok=True)
     (WEB / name).write_text(doc)
 
 
 def rd_reference():
     script = r'''
-for (f in sort(list.files(commandArgs(TRUE)[1], full.names = TRUE))) {
+for (f in sort(list.files(commandArgs(TRUE)[1], pattern = "Rd$", full.names = TRUE))) {
   cat("<<<", basename(f), ">>>\n", sep = "")
-  tools::Rd2HTML(f, fragment = TRUE)
+  tools::Rd2HTML(f)
 }'''
     p = subprocess.run(["Rscript", "-e", script, str(REPO / "r" / "man")], capture_output=True, text=True, check=True)
     out = {}
     for part in p.stdout.split("<<<")[1:]:
         name, body = part.split(">>>\n", 1)
+        # a whole page: keep what is inside <main>, without its own title
+        body = re.search(r"<main>(.*)</main>", body, re.S).group(1)
+        body = re.sub(r"<h2[^>]*>.*?</h2>", "", body, count=1, flags=re.S)
+        body = re.sub(r"<table[^>]*>(?:(?!</table>).)*R Documentation.*?</table>", "", body, flags=re.S)
         body = re.sub(r"<a href=\"[^\"]*\">(.*?)</a>", r"\1", body, flags=re.S)
         body = re.sub(r"<(/?)h2", r"<\1h4", body)
         body = re.sub(r"<(/?)h3", r"<\1h4", body)
@@ -208,66 +215,6 @@ for (f in sort(list.files(commandArgs(TRUE)[1], full.names = TRUE))) {
     return out
 
 
-def filled(sid):
-    s = next(x for x in SOURCES if x["id"] == sid)
-    for ex in s["examples"]:
-        f = OUT / ("%s.r.txt" % ex["id"])
-        if ex["mode"] == "live" and f.exists():
-            m = re.search(r"<<<FILLED>>> (.*)", f.read_text())
-            if m:
-                return ex["title"], m.group(1).split()
-    return None
-
-
-def source_pages():
-    for s in SOURCES:
-        b = ['<p class="crumb"><a href="../sources.html">Sources</a> / %s</p><h1>%s</h1>' % (esc(s["name"]), esc(s["name"])),
-             "<p>%s</p>" % esc(s["about"]),
-             table(["Source name", "One row is", "Key or login"], [[code(s["id"]), esc(s["row"]), esc(s["key"]["need"]) if s["key"] else "None"]])]
-        b.append('<h2 id="what">What you can collect</h2><p>Give exactly one of these. In Stata it is an option, <code>thread(...)</code>; in R an argument, <code>thread = ...</code>. Switches are written <code>latest</code> and <code>latest = TRUE</code>.</p>')
-        b.append(table(["What", "Meaning"], [[code(w), esc(m)] for w, m in s["what"]]))
-        b.append('<h2 id="key">Key or login</h2>')
-        if s["key"]:
-            k = s["key"]
-            b.append("<p>%s The entry in the keys file is <code>%s</code>.</p><ol>%s</ol>" % (esc(k["need"]), esc(k["entry"]), "".join("<li>%s</li>" % esc(x) for x in k["steps"])))
-            b.append('<p>Then: <code>gleanly keys</code> (Stata) or <code>gly_keys()</code> (R) opens the file; paste the value after the = sign and save. <a href="../keys.html">More on keys</a>.</p>')
-        else:
-            b.append("<p>None needed.</p>")
-        b.append('<h2 id="examples">Examples</h2>' + "".join(example(e) for e in s["examples"]))
-        f = filled(s["id"])
-        b.append('<h2 id="columns">Columns</h2>')
-        if f:
-            b.append('<p>Every source returns the <a href="../data.html">same columns</a>. In the run of "%s" above, these held values: %s. The others were empty.</p>' % (esc(f[0]), ", ".join(code(c) for c in f[1])))
-        else:
-            b.append('<p>Every source returns the <a href="../data.html">same columns</a>; what a source does not give stays empty.</p>')
-        b.append('<h2 id="limits">Limits and notes</h2><ul>')
-        b.append("<li>Default limit: %s.</li>" % ("none, everything is kept" if s["id"] in ("bundestag", "parlamint", "ungd", "manifesto") else "100 texts"))
-        if s["limits"]:
-            b.append("<li>%s</li>" % esc(s["limits"]))
-        if s["notes"]:
-            b.append("<li>%s</li>" % esc(s["notes"]))
-        b.append('<li>All <a href="../options.html">options and arguments</a>.</li></ul>')
-        b.append('<h2 id="terms">Terms of use and data protection</h2><p>%s</p>' % esc(s["terms"] or "Read the terms of the service before you collect."))
-        b.append('<p>These notes summarise what was read in December 2026. They are not legal advice and terms change%s. See <a href="../ethics.html">terms and data protection</a>.</p>' %
-                 (': read them at <a href="%s">%s</a>' % (s["url"], s["url"].split("//")[1].rstrip("/")) if s["url"] else ""))
-        b.append('<h2 id="errors">If it does not work</h2><p>See <a href="../troubleshooting.html">troubleshooting</a>. A service can change or refuse requests at any time.</p>')
-        page("sources/%s.html" % s["id"], s["name"], "\n".join(b))
-
-
-def key_cell(s):
-    return "none" if not s["key"] else ("optional" if s["key"]["need"].startswith("Optional") else ("some uses" if s["key"]["need"].startswith("Only") else "required"))
-
-
-def live_cell(s):
-    st = status()
-    runs = [st.get("%s.%s" % (e["id"], l)) for e in s["examples"] if e["mode"] == "live" for l in ("r", "stata")]
-    if not runs:
-        return "no"
-    if all(x and x["ok"] for x in runs):
-        return "R and Stata"
-    return "partly" if any(x and x["ok"] for x in runs) else "no"
-
-
 def key_template():
     src = (REPO / "r" / "R" / "keys.R").read_text()
     body = src[src.index("key_template <- c(") + 18:src.index("\n\n#' Keys and logins")].rstrip().rstrip(")")
@@ -275,25 +222,8 @@ def key_template():
 
 
 def build_pages():
-    hero = '<img class="hero-art" src="img/hero.svg" alt="">' if (WEB / "img" / "hero.svg").exists() else '<div class="hero-slot" aria-hidden="true">artwork</div><!-- artwork: put img/hero.svg here and rebuild -->'
-    page("index.html", "Texts from the web as data", """
-<div class="hero"><div><h1>Texts from the web as data, in Stata and in R</h1>
-<p>Posts, comments, reviews, speeches, news and research abstracts from %d sources arrive as one table, with the same column names whatever the source.</p>
-<p><a class="button" href="start.html">Make a first collection</a> <a href="install.html">Install</a> · <a href="sources.html">Sources</a></p></div>%s</div>
-%s
-<h2 id="how">How it works</h2>
-<p>You name a <b>source</b> and exactly <b>one thing</b> to collect from it: an account, a thread, a search, the latest speeches. Options say how much and what to keep.</p>
-<h2 id="next">Where to go</h2>
-<div class="cards">
-<a class="card" href="stata-r.html"><b>Stata or R?</b><span>What the two packages share and where they differ.</span></a>
-<a class="card" href="start.html"><b>First collection</b><span>From installation to a saved file, step by step.</span></a>
-<a class="card" href="sources.html"><b>Sources</b><span>One page for each: what you get, keys, examples, terms.</span></a>
-<a class="card" href="ethics.html"><b>Before you collect</b><span>Terms of use and data protection.</span></a>
-</div>
-<p class="note">gleanly is not released. Its repository is private; install from a copy. It is not affiliated with or endorsed by any of the services it reads.</p>
-""" % (len(SOURCES), hero, '<div class="lang-st">%s</div><div class="lang-r">%s</div>' % (
-        block("gleanly hackernews, search(spreadsheet) limit(20) clear", "Stata"), block('d <- gleanly("hackernews", search = "spreadsheet", limit = 20)', "R"))), False)
-
+    import guide
+    guide.build()
     page("stata-r.html", "Stata and R", """
 <h1>The Stata package and the R package</h1>
 <p>They are two programs with the same job. They share the source names, the column names and the C++ code that reads the answers of most services. You do not need one to use the other.</p>
@@ -312,30 +242,11 @@ def build_pages():
         ["Tried on", "macOS; Windows and Linux plugins compile but have not been run in Stata", "tests run on macOS, Linux and Windows against made-up answers"]]),
         block("gleanly hansard, search(housing) house(commons) limit(50) clear", "Stata"), block('d <- gleanly("hansard", search = "housing", house = "commons", limit = 50)', "R")), False)
 
-    page("install.html", "Install", """
-<h1>Install</h1>
-<p class="note">gleanly is not released and its repository is private, so there is no download address yet. Both packages install from a copy of the repository on your computer. Replace <code>/path/to/gleanly</code> with where that copy is.</p>
-<h2 id="stata">Stata</h2>
-<p>Stata 17 or later.</p>
-%s
-<p>Then <code>help gleanly</code> opens the help file. To update, take a new copy and run <code>net install</code> again. gleanly asks some services through the <code>curl</code> program that comes with macOS, Windows 10 and later, and most Linux systems.</p>
-<p><code>tx install</code>, of the separate text analysis suite tx, also installs gleanly when the two folders lie side by side.</p>
-<h2 id="r">R</h2>
-<p>R 4.1 or later. The package compiles C++ code: on a Mac install the command line tools (<code>xcode-select --install</code> in a terminal), on Windows install Rtools, on Linux a C++ compiler.</p>
-<p>First the packages it uses, once, in R:</p>
-%s
-<p>Then, in a terminal:</p>
-%s
-<p>In R:</p>
-%s
-""" % (example(BY_ID["x_install"]), block('install.packages(c("curl", "jsonlite", "Rcpp"))', "R"), block("R CMD INSTALL /path/to/gleanly/r", "Terminal"), block('library(gleanly)\nhead(gly_sources())\n?gleanly', "R")))
-
-    page("start.html", "First collection", """
-<h1>A first collection</h1>
-<p>Hacker News needs no key and no account. After <a href="install.html">installing</a>, these steps take you from nothing to a file on your disk. What you get on another day will differ.</p>
-<p>Before you start: write down your question. It decides the source, the words and the period. Read <a href="ethics.html">terms and data protection</a>.</p>
-<h2 id="collect">1. Collect and look</h2>
-<p><code>search</code> names what to collect, <code>limit</code> how much, <code>pseudonymize</code> replaces account names. A row is one story or one comment.</p>
+    page("start.html", "Next steps", """
+<h1>Next steps</h1>
+<p>You have <a href="index.html#path">your first table</a>. Here is what you can do next. Write down your question first: it decides the source, the words and the period.</p>
+<h2 id="collect">1. Collect, look, save</h2>
+<p><code>search</code> says which word, <code>limit</code> how many texts, <code>pseudonymize</code> replaces account names by made-up codes. A row is one story or one comment.</p>
 %s
 <h2 id="check">2. Check what you have, and export it</h2>
 <p>Read some rows before you count anything. The search is made by the service: check that the texts contain your word.</p>
@@ -358,27 +269,13 @@ def build_pages():
 
     groups = ""
     for g in GROUPS:
-        groups += '<h2 id="g%d">%s</h2>' % (GROUPS.index(g), g) + table(["Source", "One row is", "Key or login", "Live example"],
-            [['<a href="sources/%s.html">%s</a><br>%s' % (s["id"], esc(s["name"]), code(s["id"])), esc(s["row"]), key_cell(s), live_cell(s)] for s in SOURCES if s["group"] == g])
-    page("sources.html", "Sources", '<h1>Sources</h1><p>%d sources. "Live example" says whether the example on the page was run against the service when this site was built.</p>' % len(SOURCES) +
+        groups += '<h2 id="g%d">%s</h2><ul class="parts">%s</ul>' % (GROUPS.index(g), g, "".join(
+            '<li><a href="sources/%s.html">%s</a><span><span class="badge %s">%s</span> One row is %s.</span></li>'
+            % (s["id"], esc(s["name"]), *guide.badge(s["id"]), esc(s["row"])) for s in SOURCES if s["group"] == g))
+    page("sources.html", "All sources", '<h1>All sources</h1><p>%d sources. Not sure which? <a href="choose.html">I want to ...</a></p>' % len(SOURCES) +
          '<p><label>Filter: <input type="search" id="filter" placeholder="name, parliament, review, ..."></label></p>' + groups +
-         '<p>Short forms: <code>hn</code>, <code>ep</code> (or <code>eu</code>), <code>us</code>, <code>ch</code>, <code>at</code>, <code>no</code>, <code>fi</code>, <code>ca</code>, <code>uk</code>, <code>se</code>, <code>de</code>.</p>' +
+         '<p>Short names that also work: <code>hn</code>, <code>ep</code> (or <code>eu</code>), <code>us</code>, <code>ch</code>, <code>at</code>, <code>no</code>, <code>fi</code>, <code>ca</code>, <code>uk</code>, <code>se</code>, <code>de</code>.</p>' +
          '<h2 id="not">Not offered</h2><p>Amazon product reviews and IMDb (collecting their pages is not allowed; TMDB offers film reviews), Kalshi (no comments in its interface), X, Reddit, TikTok, Facebook and Instagram (access is paid, needs approval or goes through research programmes).</p>')
-    source_pages()
-
-    keyed = [s for s in SOURCES if s["key"]]
-    body = """<h1>Keys and logins</h1>
-<p>Most sources need nothing. For the others, the key comes from the service, and all keys go into one text file that only you can read: <code>~/.gleanly/keys.txt</code> (on Windows in your user folder). Both packages read it.</p>
-<h2 id="file">Make and fill the file</h2>
-<ol><li>Run <code>gleanly keys</code> (Stata) or <code>gly_keys()</code> (R). The file is made and opened.</li><li>Put each value after its <code>=</code> sign. No quotes needed.</li><li>Save, and run the same command again: it names the entries that are filled in, never the values.</li></ol>
-<div class="lang-st">%s</div><div class="lang-r">%s</div>
-<p>Folders whose name starts with a dot are hidden; use the command to open the file. Do not copy it into a project folder or share it. A value can also be given in an environment variable, <code>GLEANLY_</code> and the name in capitals, such as <code>GLEANLY_YOUTUBE</code>. Keys are sent only to their own service and are not written into data or saved folders.</p>
-<p>The file as it is created:</p>%s""" % (block("gleanly keys", "Stata"), block("gly_keys()", "R"), block(key_template(), "keys.txt", "out"))
-    for s in keyed:
-        k = s["key"]
-        body += '<h2 id="%s">%s</h2><p>%s Entry: <code>%s</code>. <a href="sources/%s.html">Source page</a>.</p><ol>%s</ol>' % (
-            s["id"], esc(s["name"]), esc(k["need"]), esc(k["entry"]), s["id"], "".join("<li>%s</li>" % esc(x) for x in k["steps"]))
-    page("keys.html", "Keys and logins", body)
 
     page("limits.html", "Limits and rate limits", """
 <h1>Limits and rate limits</h1>
@@ -406,30 +303,14 @@ def build_pages():
 <ul><li>People who use that service and chose to post: not "the public".</li><li>A search, a hashtag or a front page is a selection by the service's own rules.</li><li>Newest first: a limit gives you the most recent texts.</li><li>Deleted and moderated texts are missing. A few accounts may write much of the text. Some accounts are automated.</li><li>Likes and counts are those of the moment of collection.</li></ul>
 """)
 
-    errs = "".join(example(e) for e in EXTRA if e.get("error"))
-    page("troubleshooting.html", "Troubleshooting", """
-<h1>Troubleshooting</h1>
-<h2 id="messages">Common messages</h2>
-<p>These commands are wrong on purpose. None of them sends a request.</p>
-%s
-<h2 id="more">Other situations</h2>
-%s
-""" % (errs, table(["What you see", "What to do"], [
-        ["<i>host did not answer</i>", "Check the name or address asked for and the connection. A server also refuses when asked too often: try later, or with a longer pause. A status such as 403 means the service refused: do not try to get around it."],
-        ["<i>no posts found</i>", "The search or period may be empty. For sources that are filtered after download, raise limit. For an account that mostly reposts, add reposts."],
-        ["Fewer rows than limit", "Reposts and duplicates are dropped; the service may have no more."],
-        ["<i>no; data in memory would be lost</i> (Stata)", "Add <code>clear</code>, or <code>append</code> to add to the data."],
-        ["<i>already holds a collection</i>", "Add <code>resume</code> or <code>update</code>, or name another folder."],
-        ["<i>the keys file can be read by other users</i>", "Make it readable by you only: <code>chmod 600 ~/.gleanly/keys.txt</code> (Stata: <code>shell chmod 600 ...</code>)."],
-        ["<i>needs your Bluesky login</i>", "Search, hashtag and home on Bluesky need an app password: see <a href=\"keys.html#bluesky\">keys</a>."],
-        ["<i>the plugin ... was not found</i> (Stata)", "Install again. On Windows and Linux the plugins have not been tried in Stata."],
-        ["R: compilation fails on installation", "Install the compiler (see <a href=\"install.html#r\">install</a>) and the Rcpp package."],
-        ["Accented or other characters look wrong in a spreadsheet", "The data are UTF-8; choose UTF-8 when you open the file."]])))
-
     body = "<h1>Columns returned</h1><p>One row is one text. Every source gives these columns; what a source does not give stays empty (empty string, or missing number).</p><h2 id=\"all\">All sources</h2>"
     body += table(["Column", "Meaning"], [[code(a), esc(b)] for a, b in COLUMNS])
     body += '<h2 id="social">Social networks add</h2>' + table(["Column", "Meaning"], [[code(a), esc(b)] for a, b in SOCIAL])
     body += '<h2 id="lists">Lists of accounts</h2><p>followers, following, reposters, likers, findaccounts, listmembers, packmembers give one account per row.</p>' + table(["Column", "Meaning"], [[code(a), esc(b)] for a, b in ACCOUNTS])
+    body += '<h2 id="books">Project Gutenberg adds</h2>' + table(["Column", "Meaning"], [[code(a), esc(b)] for a, b in [
+        ("subjects", "subject headings"), ("locc", "Library of Congress class"), ("rights", "copyright status under US law, once the text is fetched")]])
+    body += '<h2 id="web">Web pages add</h2>' + table(["Column", "Meaning"], [[code(a), esc(b)] for a, b in [
+        ("status", "what the site answered: 200 means fine, 404 not found"), ("problem", "why there is no text")]])
     body += '<h2 id="meta">About the collection</h2><p>R: <code>attr(d, "gleanly")</code> holds <code>platform</code>, <code>requests</code>, <code>state</code> (done or partial), <code>collected</code>, <code>added</code> and <code>folder</code>. Stata: <code>return list</code> shows <code>r(N)</code>, <code>r(n)</code>, <code>r(added)</code>, <code>r(requests)</code>, <code>r(state)</code>, <code>r(platform)</code> and <code>r(folder)</code>.</p>'
     page("data.html", "Columns returned", body)
 
@@ -500,6 +381,7 @@ def check():
                 continue
             n += 1
             f, _, a = r.partition("#")
+            f = f.split("?")[0]
             target = pathlib.Path(name).parent / f if f else pathlib.Path(name)
             target = pathlib.Path(__import__("os").path.normpath(target)).as_posix()
             if target in parsed:

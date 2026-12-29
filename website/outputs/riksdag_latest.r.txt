@@ -4,8 +4,8 @@ gleanly: 3 from riksdag
 1 2026-12-21 Kultur- och demokratiministern Niels Paarup-Petersen (C)     C
 2 2026-12-21                                      Jim Svensk Larm (S)     S
 3 2026-12-21 Kultur- och demokratiministern Niels Paarup-Petersen (C)     C
-                                     short
+                                      text
 1 Fru talman! Jag håller helt med om att v
 2 Fru talman! Jag tackar kulturministern f
 3 Fru talman! Jag förstår att det är nödvä
-<<<FILLED>>> platform id author date text url language repost party title short
+<<<FILLED>>> platform id author date text url language repost party title

@@ -11,3 +11,5 @@ gleanly: 5 from wikipedia; 5 rows in the data
   2. | 2026-11-29 01:24:01   p000001   Alter: pages, title, journal. Add: jstor.. |
   3. | 2026-11-29 23:48:00   p000002   Convert plain-text references to citatio.. |
      +----------------------------------------------------------------------------+
+
+file wiki_history.xlsx saved

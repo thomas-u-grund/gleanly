@@ -9,7 +9,9 @@ gleanly: 20 from hackernews; 20 rows in the data
      +----------------------------------------------------------------------------+
      |                date    author   text                                       |
      |----------------------------------------------------------------------------|
-  1. | 2026-12-26 17:38:01   p000002   Absolutely. Imagine putting the effort a.. |
-  2. | 2026-12-26 18:16:13   p000017   You haven't articulated a "problem" here.. |
-  3. | 2026-12-26 18:46:47   p000005   > Opus 5.6 or Astra 6.3 continue to not .. |
+  1. | 2026-12-26 18:16:13   p000017   You haven't articulated a "problem" here.. |
+  2. | 2026-12-26 18:46:47   p000005   > Opus 5.6 or Astra 6.3 continue to not .. |
+  3. | 2026-12-26 19:10:45   p000014   Ergo flamed out of my own attempt to use.. |
      +----------------------------------------------------------------------------+
+
+file my_first_texts.xlsx saved

@@ -1,617 +1,582 @@
 {
  "appstore_app.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "appstore_app.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "arxiv_search.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "arxiv_search.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "austria_latest.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "austria_latest.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "bis_latest.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "bis_latest.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "bluesky_account.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "bluesky_account.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "bluesky_followers.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "bluesky_followers.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "bluesky_search.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "bluesky_search.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "bundestag_latest.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "bundestag_latest.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "bundestag_search.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "bundestag_search.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "canada_latest.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "canada_latest.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "congress_latest.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "congress_latest.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "court_search.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "court_search.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "crossref_search.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "crossref_search.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "discourse_latest.r": {
-  "date": "28 December 2026",
-  "mode": "mock",
+  "date": "29 December 2026",
+  "mode": "live",
   "ok": true
  },
  "discourse_latest.stata": {
-  "date": "28 December 2026",
-  "mode": "mock",
-  "ok": true
- },
- "e_key.r": {
-  "date": "28 December 2026",
-  "mode": "live",
-  "ok": true
- },
- "e_key.stata": {
-  "date": "28 December 2026",
-  "mode": "live",
-  "ok": true
- },
- "e_offer.r": {
-  "date": "28 December 2026",
-  "mode": "live",
-  "ok": true
- },
- "e_offer.stata": {
-  "date": "28 December 2026",
-  "mode": "live",
-  "ok": true
- },
- "e_resume.r": {
-  "date": "28 December 2026",
-  "mode": "live",
-  "ok": true
- },
- "e_resume.stata": {
-  "date": "28 December 2026",
-  "mode": "live",
-  "ok": true
- },
- "e_server.r": {
-  "date": "28 December 2026",
-  "mode": "live",
-  "ok": true
- },
- "e_server.stata": {
-  "date": "28 December 2026",
-  "mode": "live",
-  "ok": true
- },
- "e_source.r": {
-  "date": "28 December 2026",
-  "mode": "live",
-  "ok": true
- },
- "e_source.stata": {
-  "date": "28 December 2026",
-  "mode": "live",
-  "ok": true
- },
- "e_two.r": {
-  "date": "28 December 2026",
-  "mode": "live",
-  "ok": true
- },
- "e_two.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "europarl_latest.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": false
  },
  "europarl_latest.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": false
  },
  "finland_latest.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "finland_latest.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "fr_search.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "fr_search.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "gdelt_search.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": false
  },
  "gdelt_search.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
-  "ok": true
+  "ok": false
  },
  "github_repo.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "github_repo.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "guardian_search.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "guardian_search.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
+ "gutenberg_book.r": {
+  "date": "29 December 2026",
+  "mode": "live",
+  "ok": true
+ },
+ "gutenberg_book.stata": {
+  "date": "29 December 2026",
+  "mode": "live",
+  "ok": true
+ },
+ "gutenberg_search.r": {
+  "date": "29 December 2026",
+  "mode": "live",
+  "ok": true
+ },
+ "gutenberg_search.stata": {
+  "date": "29 December 2026",
+  "mode": "live",
+  "ok": true
+ },
  "hansard_search.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "hansard_search.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "hn_front.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "hn_front.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "hn_search.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "hn_search.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "lemmy_community.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "lemmy_community.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "manifesto_party.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "manifesto_party.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "manifold_thread.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "manifold_thread.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "mastodon_hashtag.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "mastodon_hashtag.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "mastodon_home.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "mastodon_home.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "norway_latest.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "norway_latest.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "nyt_search.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "nyt_search.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "openalex_search.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "openalex_search.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "parlamint_folder.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "parlamint_folder.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "petitions_search.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "petitions_search.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "podcast_feed.r": {
-  "date": "28 December 2026",
-  "mode": "mock",
+  "date": "29 December 2026",
+  "mode": "live",
   "ok": true
  },
  "podcast_feed.stata": {
-  "date": "28 December 2026",
-  "mode": "mock",
+  "date": "29 December 2026",
+  "mode": "live",
   "ok": true
  },
  "polymarket_thread.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "polymarket_thread.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "pubmed_search.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "pubmed_search.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "regulations_search.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "regulations_search.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "riksdag_latest.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "riksdag_latest.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "rss_feed.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "rss_feed.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "se_search.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "se_search.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "sec_company.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "sec_company.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "steam_app.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "steam_app.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "swiss_latest.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "swiss_latest.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "tmdb_movie.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "tmdb_movie.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "ungd_folder.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
  "ungd_folder.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "mock",
   "ok": true
  },
+ "web_page.r": {
+  "date": "29 December 2026",
+  "mode": "live",
+  "ok": true
+ },
+ "web_page.stata": {
+  "date": "29 December 2026",
+  "mode": "live",
+  "ok": true
+ },
+ "web_pages.r": {
+  "date": "29 December 2026",
+  "mode": "live",
+  "ok": true
+ },
+ "web_pages.stata": {
+  "date": "29 December 2026",
+  "mode": "live",
+  "ok": true
+ },
  "wiki_history.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "wiki_history.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "wiki_talk.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "wiki_talk.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "x_accounts.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "x_accounts.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "x_count.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "x_count.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "x_first.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "x_first.stata": {
-  "date": "28 December 2026",
-  "mode": "live",
-  "ok": true
- },
- "x_install.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "x_keep.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "x_keep.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "x_period.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "x_period.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "x_resume.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "x_resume.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "x_server.r": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
   "ok": true
  },
  "x_server.stata": {
-  "date": "28 December 2026",
+  "date": "29 December 2026",
   "mode": "live",
-  "ok": true
- },
- "youtube_thread.r": {
-  "date": "28 December 2026",
-  "mode": "mock",
-  "ok": true
- },
- "youtube_thread.stata": {
-  "date": "28 December 2026",
-  "mode": "mock",
   "ok": true
  }
 }

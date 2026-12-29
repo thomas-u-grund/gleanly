@@ -7,4 +7,4 @@ gleanly: 5 from arxiv
 1                                                  VOVR: Effective Vision-Only Video Restoration
 2 Syntheto: Optimizing the Utility of Differentially Private Synthetic Text with Pipeline Search
 3                        Trident: A Tri-LLM Architecture for Securing Dynamic Agentic AI Systems
-<<<FILLED>>> platform id author date text url language repost title category short
+<<<FILLED>>> platform id author date text url language repost title category

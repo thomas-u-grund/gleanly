@@ -1,4 +1,4 @@
 account Mastodon@mastodon.social on mastodon.social: id 13179, name Mastodon
-  followers 882685, following 51, posts 575, account made 2016-11-23
+  followers 882715, following 51, posts 575, account made 2016-11-23
 
-server mastodon.social: Mastodon.social, Mastodon 5.0.4, 311361 active users in the last month
+server mastodon.social: Mastodon.social, Mastodon 5.0.4, 309227 active users in the last month

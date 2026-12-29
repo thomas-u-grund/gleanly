@@ -8,6 +8,7 @@ f gleanly.ado
 f _gly_parse.ado
 f _gly_docs.ado
 f _gly_key.ado
+f _gly_web.ado
 f gleanly.sthlp
 f gleanly_thirdparty.txt
 f gleanly_license.txt

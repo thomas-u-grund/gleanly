@@ -63,7 +63,10 @@ gleanly(
   load = TRUE,
   append = NULL,
   ratelimit = TRUE,
-  keyfile = NULL
+  keyfile = NULL,
+  book = NULL,
+  url = NULL,
+  file = NULL
 )
 }
 \arguments{
@@ -164,6 +167,19 @@ resumed, updated and reloaded with \code{\link[=gly_read]{gly_read()}}.}
 are left.}
 
 \item{keyfile}{File of keys and logins, see \code{\link[=gly_keys]{gly_keys()}}.}
+
+\item{book}{For code{gutenberg}: numbers of books (such as code{1342}) or
+their addresses on gutenberg.org; the text of each is fetched. Without it,
+code{search} looks for words in titles and authors and returns the books
+that match, without text. Public-domain status is that of US law.}
+
+\item{url}{For code{web}: the addresses of the pages to read (http or
+https). No links are followed; robots.txt is obeyed; a page that cannot be
+read gives a row with code{status} and code{problem}. You are responsible
+for keeping to the terms of each site and for any personal data.}
+
+\item{file}{For code{web}: a text file with one address on each line, in
+place of code{url}.}
 }
 \value{
 A data frame (\code{NULL}, invisibly, with \code{load = FALSE}).

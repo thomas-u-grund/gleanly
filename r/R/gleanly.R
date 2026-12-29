@@ -84,6 +84,16 @@ short_names <- c(hn = "hackernews", ep = "europarl", eu = "europarl", us = "cong
 #' @param ratelimit \code{FALSE}: do not wait when a platform says no requests
 #'   are left.
 #' @param keyfile File of keys and logins, see [gly_keys()].
+#' @param book For code{gutenberg}: numbers of books (such as code{1342}) or
+#'   their addresses on gutenberg.org; the text of each is fetched. Without it,
+#'   code{search} looks for words in titles and authors and returns the books
+#'   that match, without text. Public-domain status is that of US law.
+#' @param url For code{web}: the addresses of the pages to read (http or
+#'   https). No links are followed; robots.txt is obeyed; a page that cannot be
+#'   read gives a row with code{status} and code{problem}. You are responsible
+#'   for keeping to the terms of each site and for any personal data.
+#' @param file For code{web}: a text file with one address on each line, in
+#'   place of code{url}.
 #' @return A data frame (\code{NULL}, invisibly, with \code{load = FALSE}).
 #'   \code{attr(x, "gleanly")} is a list with \code{platform}, \code{requests},
 #'   \code{state}, \code{collected}, \code{added} and \code{folder}.
@@ -105,7 +115,7 @@ gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search
     language = NULL, country = NULL, year = NULL, version = NULL, form = NULL, token = FALSE, local = FALSE,
     limit = NULL, maxtime = 0, pause = 1, since = NULL, until = NULL, notext = FALSE, pseudonymize = FALSE,
     seed = 20261221, mapping = NULL, reposts = FALSE, saving = NULL, resume = FALSE, update = FALSE, load = TRUE,
-    append = NULL, ratelimit = TRUE, keyfile = NULL) {
+    append = NULL, ratelimit = TRUE, keyfile = NULL, book = NULL, url = NULL, file = NULL) {
   if (!is.character(source) || length(source) != 1) gly_stop("source is one name, see gly_sources().")
   platform <- tolower(source)
   if (platform %in% names(short_names)) platform <- short_names[[platform]]
@@ -134,7 +144,7 @@ gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search
     following = following, reposters = reposters, likers = likers, quotes = quotes, findaccounts = findaccounts,
     listmembers = listmembers, listposts = listposts, packmembers = packmembers, feed = feed, community = community,
     repository = repository, history = history, product = product, movie = movie, tv = tv, party = party,
-    company = company, folder = folder, sitting = sitting)
+    company = company, folder = folder, sitting = sitting, book = book, url = url, file = file)
   targets <- targets[!vapply(targets, is.null, TRUE)]
   for (f in names(flags)[flags]) targets[[f]] <- TRUE
 
@@ -157,7 +167,7 @@ gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search
       targets$community <- targets$repository; targets$repository <- NULL
     }
     if (platform == "mastodon" && !nzchar(server) && (token || home)) server <- get_key("mastodon_server", keyfile)
-    for (o in c("product", "movie", "tv", "latest", "party", "company", "folder", "history", "sitting"))
+    for (o in c("product", "movie", "tv", "latest", "party", "company", "folder", "history", "sitting", "book", "url", "file"))
       if (!is.null(targets[[o]])) gly_stop(o, " does not apply to ", platform)
     for (o in c("country", "house", "form", "version"))
       if (!is.null(get(o))) gly_stop(o, " does not apply to ", platform)
@@ -203,9 +213,11 @@ gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search
     if (sittings < 1 || (!is.null(sitting) && sitting < 1)) gly_stop("sitting and sittings are positive numbers")
     if (!is.null(saving) && !update && file.exists(file.path(dir, "job.txt")))
       gly_stop(dir, " already holds a collection: add update to add what is new, or choose another folder")
-    limit <- limit %||% if (platform %in% c("bundestag", "parlamint", "ungd", "manifesto")) 1e6 else 100
+    limit <- limit %||% if (platform %in% c("bundestag", "parlamint", "ungd", "manifesto", "web")) 1e6 else 100
     value <- if (what == "latest") "" else as.character(targets[[1]])[1]
-    res <- docs_collect(platform, what, value, limit, pause, sitting, sittings, term, house, since, until, language,
+    res <- if (platform == "gutenberg") gutenberg_collect(what, targets[[1]], limit, pause, language)
+      else if (platform == "web") web_collect(what, targets[[1]], limit, pause)
+      else docs_collect(platform, what, value, limit, pause, sitting, sittings, term, house, since, until, language,
                         country, server, form, site, year, version, keyfile)
     d <- res$data; requests <- res$requests
     if (!reposts && what != "thread") d <- d[!d$repost, , drop = FALSE]
@@ -227,7 +239,12 @@ gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search
       dir.create(dir, recursive = TRUE, showWarnings = FALSE)
       kept <- d
       old <- file.path(dir, "posts.rds")
-      if (update && file.exists(old)) kept <- unique_posts(bind_rows(list(readRDS(old), d)) %||% d)
+      if (update && file.exists(old)) {
+        before <- readRDS(old)
+        # a page that could not be read before is tried again
+        if (platform == "web") before <- before[!(before$problem != "" & before$id %in% d$id), , drop = FALSE]
+        kept <- unique_posts(bind_rows(list(before, d)) %||% d)
+      }
       saveRDS(kept, old)
       job_write(dir, list(platform = platform, command = command, kind = "documents", state = "done"))
     }
