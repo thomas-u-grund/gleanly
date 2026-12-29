@@ -47,12 +47,6 @@ def mock_dir(spec, work, stata):
                 z.writestr("speeches.csv", "url,title,description,date,text,author\nu1,A speech,d,2026-03-01,Some words.,A Banker\n")
         else:
             files = {
-                "tmdb": ['{"results":[{"id":603,"title":"A Film"}]}',
-                         '{"page":1,"total_pages":1,"results":[{"id":"r1","author":"lee","author_details":{"rating":7},"content":"Long review","created_at":"2026-01-02T00:00:00.000Z","url":"u"}]}'],
-                "appstore": ['{"feed":{"entry":{"author":{"name":{"label":"kim"}},"updated":{"label":"2026-03-01T20:30:00-07:00"},"im:rating":{"label":"4"},"id":{"label":"8"},"title":{"label":"Fine"},"content":{"label":"Works"},"im:voteSum":{"label":"0"}}}}',
-                             '{"feed":{}}'],
-                "polymarket": ['[{"id":"77","title":"Who wins?","series":[]}]',
-                               '[{"id":"1","body":"no chance","createdAt":"2026-03-01T00:00:00.5Z","profile":{"pseudonym":"Grey-Owl"},"reactionCount":2}]'],
             }[kind]
             for i, text in enumerate(files, 1):
                 (d / ("%s_%d.json" % (kind, i))).write_text(text)

@@ -8,16 +8,6 @@ test_that("reviews are read", {
   expect_equal(nrow(d), 1); expect_equal(d$rating, 1); expect_equal(d$likes, 3); expect_equal(stamp(d$date), "1970-01-02 00:00:00")
   expect_match(asked(2), "AoJ%2Bx%3D%3D", fixed = TRUE)
 
-  made_mock(appstore_1.json = "{\"feed\":{\"entry\":{\"author\":{\"name\":{\"label\":\"kim\"},\"uri\":{\"label\":\"u\"}},\"updated\":{\"label\":\"2026-03-01T20:30:00-07:00\"},\"im:rating\":{\"label\":\"4\"},\"id\":{\"label\":\"8\"},\"title\":{\"label\":\"Fine\"},\"content\":{\"label\":\"Works\"},\"im:voteSum\":{\"label\":\"0\"}}}}",
-            appstore_2.json = "{\"feed\":{}}")
-  d <- get_text("appstore", product = "https://apps.apple.com/de/app/x/id310633997")
-  expect_equal(d$rating, 4); expect_equal(d$title, "Fine"); expect_equal(stamp(d$date), "2026-03-02 03:30:00")
-  expect_match(asked(1), "/de/rss/", fixed = TRUE)
-
-  made_mock(tmdb_1.json = "{\"results\":[{\"id\":603,\"title\":\"The Film\"}]}",
-            tmdb_2.json = "{\"page\":1,\"total_pages\":1,\"results\":[{\"id\":\"r1\",\"author\":\"lee\",\"author_details\":{\"rating\":7.5},\"content\":\"Long review\",\"created_at\":\"2026-01-02T00:00:00.000Z\",\"url\":\"u\"}]}")
-  d <- get_text("tmdb", movie = "the film")
-  expect_equal(d$rating, 7.5); expect_equal(d$title, "The Film")
 })
 
 test_that("Hansard, Riksdag and Bundestag are read", {
@@ -40,11 +30,6 @@ test_that("Hansard, Riksdag and Bundestag are read", {
 })
 
 test_that("prediction markets are read", {
-  made_mock(polymarket_1.json = "[{\"id\":\"77\",\"title\":\"Who wins?\",\"series\":[]}]",
-            polymarket_2.json = "[{\"id\":\"1\",\"body\":\"no chance\",\"createdAt\":\"2026-03-01T00:00:00.5Z\",\"profile\":{\"pseudonym\":\"Grey-Owl\"},\"reactionCount\":2}]")
-  d <- get_text("polymarket", thread = "https://polymarket.com/event/who-wins")
-  expect_equal(d$author, "Grey-Owl"); expect_equal(d$title, "Who wins?"); expect_equal(d$likes, 2)
-  expect_match(asked(2), "parent_entity_id=77", fixed = TRUE)
   made_mock(manifold_1.json = "{\"id\":\"m1\",\"question\":\"Will it?\"}",
             manifold_2.json = "[{\"id\":\"c1\",\"userUsername\":\"max\",\"createdTime\":86400000,\"content\":{\"type\":\"doc\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Yes \"},{\"type\":\"mention\",\"attrs\":{\"label\":\"bo\"}}]},{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"surely\"}]}]}}]")
   d <- get_text("manifold", thread = "https://manifold.markets/sam/will-it")
@@ -53,10 +38,10 @@ test_that("prediction markets are read", {
 
 test_that("what does not go together is refused", {
   use_mock(tempdir())
-  expect_error(gleanly("imdb", movie = "x"), "not a source")
+  expect_error(gleanly("imdb", thread = "x"), "not a source")
   expect_error(gleanly("mastodon", hashtag = "x"), "server")
   expect_error(gleanly("hn", search = "x", account = "y"), "exactly one")
-  expect_error(gleanly("steam", movie = "x"), "does not offer")
+  expect_error(gleanly("steam", thread = "x"), "does not offer")
   expect_error(gleanly("canada", latest = TRUE, maxtime = 3), "maxtime")
   made_mock(hackernews_1.json = "<html>busy</html>")
   expect_error(quiet(gleanly("hn", frontpage = TRUE, pause = 0)), "collection failed")

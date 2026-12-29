@@ -52,19 +52,6 @@ KEYINFO = {
      ("quotaExceeded", "The daily allowance is used up. Try again the next day."),
      ("commentsDisabled", "The video has comments switched off. Choose another video.")],
     ["https://developers.google.com/youtube/v3/getting-started", "https://developers.google.com/youtube/terms/developer-policies", "https://research.youtube/"]),
-"tmdb": I(
-    "A free TMDB account, for non-commercial use.",
-    ["Go to themoviedb.org on a computer (not a phone) and choose Join TMDB. Confirm your e-mail address.",
-     "Sign in, open your account settings, and choose API in the menu on the left.",
-     "Request an API key, fill in the form honestly (personal or educational use) and accept the API terms.",
-     "On the same API page, copy the long API Read Access Token."],
-    [("Cost", "Free for non-commercial use."), ("Limits", "About 40 requests per second."),
-     ("Keeping data", "No longer than 6 months."),
-     ("Attribution", "Name TMDB and state: This product uses the TMDB API but is not endorsed or certified by TMDB.")],
-    [("401 invalid key", "Copy the token again, without spaces."), ("429", "Too many requests. Wait a moment.")],
-    ["https://developer.themoviedb.org/docs/faq", "https://www.themoviedb.org/api-terms-of-use"],
-    "TMDB's API terms forbid using its content with machine learning or artificial intelligence applications, including training. "
-    "That can cover common text analysis methods. Read the terms and ask TMDB in writing before you use these reviews that way."),
 "github": I(
     "A GitHub account. The token is optional; it raises your limit. It needs no permissions at all.",
     ["Sign in at github.com and make sure your e-mail address is verified.",
@@ -106,19 +93,6 @@ KEYINFO = {
     [("Cost", "We saw no fee."), ("Limits", "1,000 requests per hour by default.")],
     [("API_KEY_INVALID or MISSING", "Copy the key again."), ("API_KEY_UNVERIFIED", "Click the link in the e-mail."), ("OVER_RATE_LIMIT", "Wait an hour.")],
     ["https://api.data.gov/signup/", "https://api.data.gov/docs/developer-manual/"]),
-"guardian": I(
-    "An e-mail address. The developer key is free for non-commercial use.",
-    ["Go to open-platform.theguardian.com/access and choose Register developer key.",
-     "Fill in your name, e-mail address (twice), institution, the reason (Academic research) and a short, honest description.",
-     "Accept the terms and conditions and choose Register.",
-     "The key arrives by e-mail."],
-    [("Cost", "Free for non-commercial use."), ("Limits", "1 request per second and 500 per day."),
-     ("Keeping data", "Delete or fetch again at least every 24 hours.")],
-    [("No e-mail arrives", "Check the spam folder and the address you typed."), ("429", "The daily limit is used up.")],
-    ["https://open-platform.theguardian.com/access/", "https://www.theguardian.com/open-platform/terms-and-conditions"],
-    "The Guardian's Open Platform terms (clause 6g) forbid using the API or its content for text and data mining, including finding "
-    "patterns or trends, and for any machine learning or AI purpose; content may be kept for 24 hours only. Do not use a developer key "
-    "for text analysis without written permission from the Guardian."),
 "manifesto": I(
     "A free account of the Manifesto Project.",
     ["Note: on the date above the website said it was unavailable for security reasons, so new accounts could not be made.",

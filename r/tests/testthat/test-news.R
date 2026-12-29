@@ -1,0 +1,10 @@
+test_that("news shows what changed, and what is newer elsewhere", {
+  expect_output(gleanly("news", offline = TRUE), "Removed: guardian")
+  newer <- tempfile()
+  writeLines(c("# x", "", "2099-01-01  version 9", "  New: a source", "", "2026-12-29  version 1.0.0", "  Old line"), newer)
+  withr::local_options(gleanly.news_url = newer)
+  out <- paste(capture.output(gleanly("news")), collapse = "\n")
+  expect_match(out, "Newer than what you have installed:\n2099-01-01  version 9\n  New: a source", fixed = TRUE)
+  expect_false(grepl("Old line", out))
+  expect_error(gleanly("guardian", search = "x"), "no longer offers")
+})

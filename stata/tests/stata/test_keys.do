@@ -17,12 +17,12 @@ gleanly config show
 assert "`r(filled)'" == ""
 _gly_key youtube
 assert "`r(value)'" == ""
-gleanly config set guardian, key(made-up-guardian)
-_gly_key guardian
-assert "`r(value)'" == "made-up-guardian"
+gleanly config set datagov, key(made-up-datagov)
+_gly_key datagov
+assert "`r(value)'" == "made-up-datagov"
 // a file others can read is refused
 shell chmod 644 "`dir'/keys.txt"
-capture noisily _gly_key guardian
+capture noisily _gly_key datagov
 assert _rc == 198
 shell chmod 600 "`dir'/keys.txt"
 
@@ -58,11 +58,11 @@ program define ask
     assert strpos(`"`all'"', `"`want'"')
 end
 local at http://127.0.0.1:`port'
-ask guardian "`at'/search?page=1" made-up "page=1&api-key=made-up"
+ask datagov "`at'/search?page=1" made-up "page=1&api_key=made-up"
 ask courtlistener "`at'/search" made-up "Token made-up"
 ask github "`at'/repos/a/b" made-up "Bearer made-up"
 // a key is not sent anywhere else
-capture noisily mata: _gly_curlfile("cfg.txt", "https://example.com/x", "answer.json", "guardian", "made-up")
+capture noisily mata: _gly_curlfile("cfg.txt", "https://example.com/x", "answer.json", "datagov", "made-up")
 assert _rc
 capture shell curl -s "`at'/stop"
 

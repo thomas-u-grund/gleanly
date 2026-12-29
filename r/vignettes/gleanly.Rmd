@@ -54,7 +54,7 @@ you can read; write the keys there, not into your scripts. It is the same file t
 
 ```{r, eval = FALSE}
 gly_keys()
-d <- gleanly("guardian", search = "housing")
+d <- gleanly("youtube", thread = "jNQXAC9IVRw")
 ```
 
 A key is sent only to its own service and is never stored in your data or in a saved collection.

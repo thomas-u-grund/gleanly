@@ -15,8 +15,8 @@ struct Posts {
 // platform id author name date text replyto url likes reposts replies language repost rating party title.
 // Kinds: bluesky.feed, bluesky.thread, mastodon.list, mastodon.status, mastodon.context, hackernews.search,
 // hackernews.item, lemmy.posts, lemmy.post, lemmy.comments, youtube.threads, youtube.replies, steam.reviews,
-// appstore.reviews, tmdb.search, tmdb.reviews, bluesky.search, hansard.spoken, riksdag.list, riksdag.speech,
-// bundestag.protocol, polymarket.event, polymarket.comments, manifold.market, manifold.comments.
+// bluesky.search, hansard.spoken, riksdag.list, riksdag.speech,
+// bundestag.protocol, manifold.market, manifold.comments.
 // Also map.<platform> (server is then the description of the fields, see mapped.cpp) and the kinds of records.cpp.
 // server is what the answer itself does not say: the Mastodon server, the Steam app, the film's title, the market
 // question, the address of the protocol.

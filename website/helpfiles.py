@@ -117,6 +117,7 @@ def r_help():
 def write_all():
     sthlp()
     r_help()
+    (REPO / "r" / "inst" / "news.txt").write_text((REPO / "stata" / "gleanly_news.txt").read_text())
 
 
 if __name__ == "__main__":

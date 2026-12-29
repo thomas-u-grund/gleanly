@@ -10,6 +10,9 @@ f _gly_docs.ado
 f _gly_key.ado
 f _gly_web.ado
 f _gly_alive.ado
+f _gly_news.ado
+f _gly_report.ado
+F gleanly_news.txt
 f gleanly.sthlp
 f gleanly_sources.sthlp
 f gleanly_thirdparty.txt

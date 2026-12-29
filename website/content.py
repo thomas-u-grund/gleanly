@@ -116,22 +116,6 @@ S("steam", "Steam reviews", G, "a review of a game", "Reviews that players chose
   [("product", "the number in the store address, or the address")],
   terms="The Subscriber Agreement forbids scripts and bots on Steam in general terms; the Web API terms concern keyed use. Neither mentions research. Ask your institution.",
   limits="100 reviews per request.", notes="rating is 1 (recommended) or 0. language sets the language of the reviews (default english; all for every language).", url="https://store.steampowered.com")
-S("appstore", "Apple App Store reviews", G, "a review of an app", "Reviews of one country store at a time.",
-  [ex("appstore_app", "Reviews of an app", '"appstore", product = "https://apps.apple.com/us/app/duolingo/id570060128", limit = 100', "appstore, product(https://apps.apple.com/us/app/duolingo/id570060128) limit(100)", "mock", mock="inline:appstore")],
-  [("product", "link or number of the app")],
-  terms="Apple's Media Services terms forbid automated scraping and limit use to personal, non-commercial purposes. Clarify this with your institution before a study; for that reason this page runs no live example.",
-  limits="At most 500 reviews per country.", notes="country sets the store (two letters, default us). When last tried (December 2026) Apple's feed returned nothing.")
-S("tmdb", "TMDB (films and series)", G, "a review of a film or series", "Reviews by members of The Movie Database; often few per title.",
-  [ex("tmdb_movie", "Reviews of a film", '"tmdb", movie = "Inception", limit = 100, pseudonymize = TRUE', "tmdb, movie(Inception) limit(100) pseudonymize", "mock", cols=("date", "rating", "text"), mock="inline:tmdb")],
-  [("movie, tv", "a title, link or number")],
-  key=K("tmdb", "Required (free, non-commercial).", ["Make an account at themoviedb.org and confirm your email.", "Open your account settings, then API (themoviedb.org/settings/api), and request a key.",
-        "Put the API Read Access Token (the short API key works too) after tmdb = ."]),
-  terms="Non-commercial use only; name TMDB as the source; data may be kept at most 6 months; use in machine learning applications is excluded.", limits="Set by TMDB.", url="https://developer.themoviedb.org")
-S("polymarket", "Polymarket", G, "a comment under an event", "Comments on a real-money prediction market.",
-  [ex("polymarket_thread", "Comments under an event", '"polymarket", thread = "https://polymarket.com/event/next-french-presidential-election", limit = 100, pseudonymize = TRUE', "polymarket, thread(https://polymarket.com/event/next-french-presidential-election) limit(100) pseudonymize", "mock", mock="inline:polymarket")],
-  [("thread", "link of the event")],
-  terms="The Terms of Use forbid robots and scraping tools and have no research exception. Get permission or legal advice before collecting; for that reason this page runs no live example.",
-  limits="100 comments per request.", notes="Comments mention candidates and can reveal political opinions, a special category of data under the GDPR.")
 S("manifold", "Manifold", G, "a comment under a market", "Comments on a prediction market with play money.",
   [ex("manifold_thread", "Comments under a market", '"manifold", thread = "https://manifold.markets/Tyler31/will-us-inflation-be-3-or-more-in-2", limit = 5, pseudonymize = TRUE', "manifold, thread(https://manifold.markets/Tyler31/will-us-inflation-be-3-or-more-in-2) limit(5) pseudonymize")],
   [("thread", "link of the market")],
@@ -157,7 +141,7 @@ parl("riksdag", "Swedish Riksdag", "a speech", "The newest speeches with party, 
   [ex("riksdag_latest", "The newest speeches", '"riksdag", latest = TRUE, limit = 3', "riksdag, latest limit(3)", cols=P)], SIT, limits="One request per speech; at most 1,000.", url="https://data.riksdagen.se")
 parl("europarl", "European Parliament", "a speech in plenary", "Speeches from the Parliament's open data, in the language they were given.",
   [ex("europarl_latest", "The newest sitting", '"europarl", latest = TRUE, limit = 5', "europarl, latest limit(5)", cols=P)], SIT,
-  notes="year, sittings, since and until reach earlier sittings. The chair's words are dropped only when the record names them President.", url="https://data.europarl.europa.eu")
+  notes="Closed for the end-of-year holidays when checked on 29 December 2026; its page says it is available again from 4 January 2027. year, sittings, since and until reach earlier sittings. The chair's words are dropped only when the record names them President.", url="https://data.europarl.europa.eu")
 parl("congress", "US Congressional Record", "a section of the daily record", "The daily record from govinfo.",
   [ex("congress_latest", "The newest day", '"congress", latest = TRUE, limit = 20', "congress, latest limit(20)", "mock", cols=("date", "title", "text"), mock="data:congress")], SIT,
   key=K("datagov", "Required (free).", ["Ask for a key at api.data.gov/signup; it arrives by email.", "Put it after datagov = ."]),
@@ -170,7 +154,7 @@ parl("austria", "Austria", "a speech, or a protocol in one piece", "Nationalrat 
 parl("switzerland", "Switzerland", "a transcript entry", "Both councils, in German, French or Italian.",
   [ex("swiss_latest", "The newest entries", '"switzerland", latest = TRUE, limit = 20', "switzerland, latest limit(20)", "mock", cols=P, mock="data:switzerland")],
   [("latest", "the newest entries"), ("search", "words")],
-  notes="language is de (default), fr or it. When this page was built the service refused the request (status 403), so no output is shown and this source is untried against it.", url="https://ws.parlament.ch")
+  notes="language is de (default), fr or it. Closed for the new year when checked on 29 December 2026 (its page says it is available again in 2027), so no output is shown and this source is untried against it.", url="https://ws.parlament.ch")
 parl("norway", "Norway", "a speech in the Storting", "Meeting records of the current session.",
   [ex("norway_latest", "The newest sitting", '"norway", latest = TRUE, limit = 5', "norway, latest limit(5)", cols=P)], SIT, notes="The current session only.", url="https://data.stortinget.no")
 parl("finland", "Finland", "a speech in the Eduskunta", "Plenary protocols.",
@@ -210,10 +194,6 @@ S("petitions", "UK petitions", G, "a petition", "Petitions to the UK Parliament 
 G = GROUPS[4]
 def news_key(entry, steps):
     return K(entry, "Required (free).", steps)
-S("guardian", "The Guardian", G, "an article", "Articles with their full text.",
-  [ex("guardian_search", "Articles on a subject", '"guardian", search = "climate", limit = 20', "guardian, search(climate) limit(20)", "mock", cols=("date", "category", "title"), mock="data:guardian")],
-  [("latest", "the newest articles"), ("search", "words")], key=news_key("guardian", ["Register at open-platform.theguardian.com.", "Put the key you receive after guardian = ."]),
-  terms="The Open Platform terms forbid text and data mining and any machine learning or AI use, and allow keeping content for 24 hours only. Get written permission from the Guardian before analysing these texts. The articles are under copyright.", limits="Set by the key you get.", notes="The section is in category.", url="https://open-platform.theguardian.com")
 S("gdelt", "GDELT", G, "the headline of a news article", "Headlines from news sites worldwide.",
   [ex("gdelt_search", "Headlines with a word", '"gdelt", search = "climate", limit = 5', "gdelt, search(climate) limit(5)", cols=("date", "category", "title"))],
   [("search", "words")], limits="At most 250 per collection. The service turns away frequent requests; wait and try again.", notes="The source country is in category; text is the headline.", url="https://www.gdeltproject.org")

@@ -2,9 +2,9 @@
 program define _gly_docs, rclass
     version 17.0
     syntax name(name=platform id="platform") [, ACCount(string) HASHtag(string) SEARch(string) THRead(string) ///
-        COMmunity(string) PUBlic FRONTpage HOME PRODuct(string) MOVie(string) TV(string) LATest SITting(integer 0) ///
+        COMmunity(string) PUBlic FRONTpage HOME PRODuct(string) LATest SITting(integer 0) ///
         LOCal SERVer(string) LIMit(integer -1) SINce(string) UNTil(string) PAUse(real 1) REPosts PSEUdonymize ///
-        APPend CLEAR LOGin LANGuage(string) COUNTry(string) SITTings(integer 1) TERm(integer 21) HOUse(string) ///
+        APPend CLEAR LOGin LANGuage(string) SITTings(integer 1) TERm(integer 21) HOUse(string) ///
         KEYFile(string) FOLder(string) FEED(string) PARty(string) HISTory(string) REPOSitory(string) COMPany(string) ///
         FORM(string) SITE(string) YEAR(integer 0) VERSion(string) BOOK(string) URL(string) FILE(string)]
 
@@ -15,20 +15,17 @@ program define _gly_docs, rclass
         gettoken short long : pair, parse(":")
         if "`platform'" == "`short'" local platform = substr("`long'", 2, .)
     }
-    local platforms steam appstore tmdb bundestag hansard riksdag polymarket manifold
-    local further europarl congress canada austria switzerland norway finland parlamint regulations federalregister ungd manifesto centralbanks petitions guardian gdelt rss openalex crossref arxiv pubmed wikipedia stackexchange github discourse podcast sec courtlistener gutenberg web
+    local platforms steam bundestag hansard riksdag manifold
+    local further europarl congress canada austria switzerland norway finland parlamint regulations federalregister ungd manifesto centralbanks petitions gdelt rss openalex crossref arxiv pubmed wikipedia stackexchange github discourse podcast sec courtlistener gutenberg web
     local platforms `platforms' `further'
     if !`: list platform in platforms' {
         display as error "the platform is one of: `platforms' (or keys)"
         exit 198
     }
     local offered_steam product
-    local offered_appstore product
-    local offered_tmdb movie tv
     local offered_bundestag latest search sitting
     local offered_hansard latest search
     local offered_riksdag latest
-    local offered_polymarket thread
     local offered_manifold thread
     local offered_europarl latest
     local offered_congress latest
@@ -44,7 +41,6 @@ program define _gly_docs, rclass
     local offered_manifesto party
     local offered_centralbanks latest
     local offered_petitions latest search
-    local offered_guardian latest search
     local offered_gdelt search
     local offered_rss feed
     local offered_openalex search
@@ -67,7 +63,7 @@ program define _gly_docs, rclass
     }
     local sittingno = cond(`sitting', "`sitting'", "")
     local what
-    foreach w in account hashtag search thread community public frontpage home product movie tv latest folder feed party history repository company book url file {
+    foreach w in account hashtag search thread community public frontpage home product latest folder feed party history repository company book url file {
         if `"``w''"' != "" local what `what' `w'
     }
     if "`sittingno'" != "" local what `what' sitting
@@ -129,7 +125,6 @@ program define _gly_docs, rclass
 
     * ---- what needs a key or a login
     local service
-    if "`platform'" == "tmdb" local service tmdb
 
     * ---- the address of the first request
     local value
@@ -162,34 +157,6 @@ program define _gly_docs, rclass
         local lang = lower(cond(`"`language'"' == "", "english", `"`language'"'))
         local kind steam.reviews
     }
-    else if "`platform'" == "appstore" {
-        local cc = lower(cond("`country'" == "", "us", "`country'"))
-        if regexm(`"`value'"', "apps\.apple\.com/([a-z][a-z])/") & "`country'" == "" local cc = regexs(1)
-        local app = ustrregexra(`"`value'"', "^.*/id([0-9]+).*$", "$1")
-        if !ustrregexm("`app'", "^[0-9]+$") {
-            display as error "product() is the link of an app in the App Store, or its number"
-            exit 198
-        }
-        local first "https://itunes.apple.com/`cc'/rss/customerreviews/page=1/id=`app'/sortby=mostrecent/json"
-        local kind appstore.reviews
-    }
-    else if "`platform'" == "tmdb" {
-        local id = ustrregexra(`"`value'"', "^.*themoviedb\.org/(movie|tv)/([0-9]+).*$", "$2")
-        local server `"`value'"'
-        if !ustrregexm(`"`id'"', "^[0-9]+$") {
-            _gly_doc_page, url("https://api.themoviedb.org/3/search/`what'?query=`value_enc'") kind(tmdb.search) ///
-                append(0) n(`++requests') `common'
-            local id `r(next)'
-            local server `"`r(more1)'"'
-            if "`id'" == "" {
-                display as error "TMDB knows no such title"
-                exit 601
-            }
-        }
-        else local server
-        local first "https://api.themoviedb.org/3/`what'/`id'/reviews?page=1"
-        local kind tmdb.reviews
-    }
     else if "`platform'" == "hansard" {
         local first "https://hansard-api.parliament.uk/search/contributions/Spoken.json?queryParameters.take=100&queryParameters.orderBy=SittingDateDesc"
         if "`what'" == "search" local first "`first'&queryParameters.searchTerm=`value_enc'"
@@ -197,16 +164,6 @@ program define _gly_docs, rclass
         if "`sinced'" != "" local first "`first'&queryParameters.startDate=`: display %tdCCYY-NN-DD `sinced''"
         if "`untild'" != "" local first "`first'&queryParameters.endDate=`: display %tdCCYY-NN-DD `untild''"
         local kind hansard.spoken
-    }
-    else if "`platform'" == "polymarket" {
-        local slug = ustrregexra(`"`value'"', "^.*/event/([^/?#]+).*$", "$1")
-        mata: st_local("slug", _gly_urlencode(st_local("slug")))
-        _gly_doc_page, url("https://gamma-api.polymarket.com/events?slug=`slug'") kind(polymarket.event) ///
-            append(0) n(`++requests') `common'
-        local event `r(next)'
-        local server `"`r(more1)'"'
-        local series `r(more2)'
-        local kind polymarket.comments
     }
     else if "`platform'" == "manifold" {
         local slug = ustrregexra(ustrregexra(`"`value'"', "[?#].*$", ""), "^.*/", "")
@@ -280,27 +237,6 @@ program define _gly_docs, rclass
             local cursor `"`r(next)'"'
         }
     }
-    else if "`platform'" == "polymarket" {
-        local type Event
-        local of `event'
-        local offset 0
-        while 1 {
-            _gly_doc_page, url("https://gamma-api.polymarket.com/comments?parent_entity_type=`type'&parent_entity_id=`of'&limit=100&offset=`offset'&order=createdAt&ascending=false") ///
-                kind(polymarket.comments) server(`"`server'"') append(`appending') n(`++requests') `common'
-            local appending 1
-            local got = r(N)
-            local new = r(new)
-            local total = `total' + `new'
-            * some events have their talk on the series they belong to
-            if !`total' & "`type'" == "Event" & "`series'" != "" {
-                local type Series
-                local of `series'
-                continue
-            }
-            if `got' < 100 | !`new' | `total' >= `limit' | `requests' >= 1000 continue, break
-            local offset = `offset' + 100
-        }
-    }
     else if "`platform'" == "manifold" {
         local pg 0
         while 1 {
@@ -331,15 +267,7 @@ program define _gly_docs, rclass
                 mata: st_local("older", strofreal(_gly_allolder(st_local("page"), `sinced')))
                 if `older' continue, break
             }
-            if "`kind'" == "appstore.reviews" {
-                if `requests' >= 10 continue, break
-                local url = subinstr(`"`first'"', "page=1/", "page=`=`requests' + 1'/", 1)
-            }
-            else if "`kind'" == "tmdb.reviews" {
-                if "`next'" == "" continue, break
-                local url = subinstr(`"`first'"', "page=1", "page=`next'", 1)
-            }
-            else if "`kind'" == "hansard.spoken" {
+            if "`kind'" == "hansard.spoken" {
                 local skip = `skip' + 100
                 if `skip' >= real("`next'") continue, break
                 local url `"`first'&queryParameters.skip=`skip'"'
@@ -374,7 +302,7 @@ program define _gly_docs, rclass
         label variable rating "rating given with a review"
         * some sources group by something other than a party: that goes into category, party stays empty
         quietly generate str1 category = ""
-        if inlist("`platform'", "federalregister", "guardian", "gdelt", "regulations", "pubmed", "openalex", "crossref", "arxiv") | "`platform'" == "courtlistener" {
+        if inlist("`platform'", "federalregister", "gdelt", "regulations", "pubmed", "openalex", "crossref", "arxiv") | "`platform'" == "courtlistener" {
             quietly replace category = party
             quietly replace party = ""
         }
@@ -1024,18 +952,6 @@ program define _gly_doc_further, rclass
             local spec `spec';url=https://petition.parliament.uk/petitions/{id};next=links.next
             local paging link
         }
-        if "`platform'" == "guardian" {
-            local first https://content.guardianapis.com/search?page-size=50&show-fields=bodyText%2Cbyline&order-by=newest
-            if "`what'" == "search" local first `first'&q=`enc'
-            if "`since'" != "" local first `first'&from-date=`from'
-            if "`until'" != "" local first `first'&to-date=`to'
-            local spec items=response.results;id=id;author=fields.byline;date=webPublicationDate;title=webTitle
-            local spec `spec';text=raw:fields.bodyText;url=webUrl;party=sectionName;language==en
-            local paging number
-            local param page
-            local start 1
-            local service guardian
-        }
         if "`platform'" == "gdelt" {
             local first https://api.gdeltproject.org/api/v2/doc/doc?query=`enc'&mode=artlist&format=json&maxrecords=`=min(`limit', 250)'&sort=datedesc
             local spec items=articles;id=url;author=domain;date=seendate;title=title;text=title;url=url;language=language;party=sourcecountry
@@ -1443,29 +1359,21 @@ void _gly_curlfile(string scalar cfg, string scalar url, string scalar dest, str
     body = ""
     if (strpos(key, q) | strpos(key, char(10))) _error("the key is not one line of text")
     if (service == "datagov") home = ("https://api.govinfo.gov/", "https://api.regulations.gov/")
-    else if (service == "guardian") home = "https://content.guardianapis.com/"
     else if (service == "manifesto") home = "https://manifesto-project.wzb.eu/"
     else if (service == "courtlistener") home = "https://www.courtlistener.com/"
     else if (service == "github") home = "https://api.github.com/"
     else if (service == "openalex") home = "https://api.openalex.org/"
     else if (service == "sec") home = ("https://data.sec.gov/", "https://www.sec.gov/")
-    else if (service == "tmdb") home = "https://api.themoviedb.org/"
     else home = "https://"
     // a key goes to the service it belongs to and nowhere else (this computer is accepted, for tests)
     ok = substr(url, 1, 17) == "http://127.0.0.1:"
     for (i = 1; i <= cols(home); i++) if (substr(url, 1, strlen(home[i])) == home[i]) ok = 1
     if (!ok) _error("the " + service + " key is only sent to " + home[1])
     if (service == "datagov" | service == "manifesto") address = address + (strpos(address, "?") ? "&" : "?") + "api_key=" + key
-    if (service == "guardian") address = address + (strpos(address, "?") ? "&" : "?") + "api-key=" + key
     if (service == "openalex") address = address + (strpos(address, "?") ? "&" : "?") + "api_key=" + key
     if (service == "courtlistener") header = "Authorization: Token " + key
     if (service == "github") header = "Authorization: Bearer " + key
     if (service == "sec") agent = "gleanly " + key
-    // TMDB: the long read access token goes into a header, the short (v3) API key into the address
-    if (service == "tmdb") {
-        if (strlen(key) == 32 & ustrregexm(key, "^[0-9a-fA-F]+$")) address = address + (strpos(address, "?") ? "&" : "?") + "api_key=" + key
-        else header = "Authorization: Bearer " + key
-    }
     if (service == "web") body = st_global("GLY_POST")
 
     fh = fopen(cfg, "rw")

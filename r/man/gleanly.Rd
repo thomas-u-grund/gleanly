@@ -29,8 +29,6 @@ gleanly(
   repository = NULL,
   history = NULL,
   product = NULL,
-  movie = NULL,
-  tv = NULL,
   party = NULL,
   company = NULL,
   folder = NULL,
@@ -41,7 +39,6 @@ gleanly(
   server = NULL,
   site = NULL,
   language = NULL,
-  country = NULL,
   year = NULL,
   version = NULL,
   form = NULL,
@@ -66,7 +63,8 @@ gleanly(
   keyfile = NULL,
   book = NULL,
   url = NULL,
-  file = NULL
+  file = NULL,
+  offline = FALSE
 )
 }
 \arguments{
@@ -103,8 +101,6 @@ feed; for \code{rss} and \code{podcast}, \code{feed} is the address.}
 
 \item{product}{A game or app, as a link or number.}
 
-\item{movie, tv}{A title, link or number (TMDB).}
-
 \item{party}{Manifesto Project keys such as \code{"41113_202109"}.}
 
 \item{company}{A ticker or CIK number (SEC).}
@@ -123,8 +119,8 @@ Exchange site.}
 
 \item{site}{Stack Exchange site (same as \code{server}).}
 
-\item{language, country, year, version, form}{Language of reviews and
-parliaments, store country, year, Manifesto corpus version, SEC form.}
+\item{language, year, version, form}{Language of reviews and
+parliaments, year, Manifesto corpus version, SEC form.}
 
 \item{token}{Use the token of your Mastodon account.}
 
@@ -180,6 +176,8 @@ for keeping to the terms of each site and for any personal data.}
 
 \item{file}{For code{web}: a text file with one address on each line, in
 place of code{url}.}
+
+\item{offline}{For \code{gleanly("news")}: do not look online for newer entries.}
 }
 \value{
 A data frame (\code{NULL}, invisibly, with \code{load = FALSE}).
@@ -212,6 +210,14 @@ Posts are personal data, also when they are public. What you may collect and
 analyse depends on the source's terms, data protection law and the ethics
 review of your institution.
 }
+\section{News and reports}{
+
+\code{gleanly("news")} shows which sources were added, changed or removed, and
+looks online for newer entries (nothing is looked up unless you call it).
+\code{gleanly("report")} or \code{gleanly("report", "youtube")} prints the
+versions to put into the report form on the website. Nothing is sent.
+}
+
 \examples{
 # a corpus on your own computer needs no network
 dir <- tempfile(); dir.create(dir)

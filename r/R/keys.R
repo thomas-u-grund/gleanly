@@ -1,6 +1,6 @@
 key_names_plain <- c("bluesky_handle", "mastodon_server", "sec_contact")
-key_names_secret <- c("bluesky_app_password", "mastodon_token", "youtube", "tmdb", "github", "stackexchange",
-  "datagov", "guardian", "manifesto", "courtlistener", "openalex")
+key_names_secret <- c("bluesky_app_password", "mastodon_token", "youtube", "github", "stackexchange",
+  "datagov", "manifesto", "courtlistener", "openalex")
 
 home_dir <- function() {
   h <- Sys.getenv(if (.Platform$OS.type == "windows") "USERPROFILE" else "HOME")
@@ -50,11 +50,11 @@ key_template <- c(
   "bluesky_handle =", "bluesky_app_password =", "",
   "# Mastodon: Preferences, Development, New application (scope read)", "mastodon_server =", "mastodon_token =", "",
   "# YouTube: console.cloud.google.com, YouTube Data API v3, Create credentials, API key", "youtube =", "",
-  "# TMDB: themoviedb.org, account settings, API", "tmdb =", "",
+ 
   "# Optional, for higher limits. GitHub: a token without scopes; Stack Exchange: stackapps.com; OpenAlex",
   "github =", "stackexchange =", "openalex =", "",
   "# US Congressional Record and regulations.gov: api.data.gov/signup", "datagov =", "",
-  "# The Guardian: open-platform.theguardian.com", "guardian =", "",
+ 
   "# Manifesto Project: manifesto-project.wzb.eu, account, API key", "manifesto =", "",
   "# CourtListener: courtlistener.com, account, API token", "courtlistener =", "",
   "# SEC filings: no key, but the SEC wants to know who asks: your name and e-mail", "sec_contact =")
@@ -214,29 +214,6 @@ gly_keys <- function(keyfile = NULL, edit = interactive()) {
 #'
 #' Checked 29 December 2026: <https://stackapps.com/help/api-authentication> <https://api.stackexchange.com/docs/throttle> <https://stackoverflow.com/legal/api-terms-of-use>
 #'
-#' @section TMDB (films and series):
-#' Required (free, non-commercial). A free TMDB account, for non-commercial use.
-#'
-#' **Read this first.** TMDB's API terms forbid using its content with machine learning or artificial intelligence applications, including training. That can cover common text analysis methods. Read the terms and ask TMDB in writing before you use these reviews that way.
-#'
-#' 1. Go to themoviedb.org on a computer (not a phone) and choose Join TMDB. Confirm your e-mail address.
-#' 2. Sign in, open your account settings, and choose API in the menu on the left.
-#' 3. Request an API key, fill in the form honestly (personal or educational use) and accept the API terms.
-#' 4. On the same API page, copy the long API Read Access Token.
-#' 5. Run `gly_keys()`, paste each value after `tmdb =`, save the file, and run `gly_keys()` again: it must name `tmdb`.
-#'
-#' * *Cost:* Free for non-commercial use.
-#' * *Limits:* About 40 requests per second.
-#' * *Keeping data:* No longer than 6 months.
-#' * *Attribution:* Name TMDB and state: This product uses the TMDB API but is not endorsed or certified by TMDB.
-#'
-#' If it does not work:
-#'
-#' * *401 invalid key:* Copy the token again, without spaces.
-#' * *429:* Too many requests. Wait a moment.
-#'
-#' Checked 29 December 2026: <https://developer.themoviedb.org/docs/faq> <https://www.themoviedb.org/api-terms-of-use>
-#'
 #' @section US Congressional Record and regulations.gov:
 #' Required (free). An e-mail address. One key serves both the US Congressional Record and regulations.gov.
 #'
@@ -273,28 +250,6 @@ gly_keys <- function(keyfile = NULL, edit = interactive()) {
 #' * *No answer from the server:* The website may still be unavailable. Data requests: manifesto-communication at wzb.eu.
 #'
 #' Checked 29 December 2026: <https://manifesto-project.wzb.eu/>
-#'
-#' @section The Guardian:
-#' Required (free). An e-mail address. The developer key is free for non-commercial use.
-#'
-#' **Read this first.** The Guardian's Open Platform terms (clause 6g) forbid using the API or its content for text and data mining, including finding patterns or trends, and for any machine learning or AI purpose; content may be kept for 24 hours only. Do not use a developer key for text analysis without written permission from the Guardian.
-#'
-#' 1. Go to open-platform.theguardian.com/access and choose Register developer key.
-#' 2. Fill in your name, e-mail address (twice), institution, the reason (Academic research) and a short, honest description.
-#' 3. Accept the terms and conditions and choose Register.
-#' 4. The key arrives by e-mail.
-#' 5. Run `gly_keys()`, paste each value after `guardian =`, save the file, and run `gly_keys()` again: it must name `guardian`.
-#'
-#' * *Cost:* Free for non-commercial use.
-#' * *Limits:* 1 request per second and 500 per day.
-#' * *Keeping data:* Delete or fetch again at least every 24 hours.
-#'
-#' If it does not work:
-#'
-#' * *No e-mail arrives:* Check the spam folder and the address you typed.
-#' * *429:* The daily limit is used up.
-#'
-#' Checked 29 December 2026: <https://open-platform.theguardian.com/access/> <https://www.theguardian.com/open-platform/terms-and-conditions>
 #'
 #' @section OpenAlex:
 #' Optional. A free OpenAlex account. The key is optional but recommended: without one, little can be fetched per day.

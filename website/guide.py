@@ -4,7 +4,7 @@ import re
 
 from content import SOURCES, GROUPS
 from keyinfo import CHECKED, info
-from pages import BY_ID, block, code, esc, example, key_template, output, page, status, table
+from pages import BY_ID, report_link, block, code, esc, example, key_template, output, page, status, table
 
 OWNER = "thomas-u-grund/gleanly"
 ST_PUBLIC = 'net install gleanly, from("https://raw.githubusercontent.com/%s/main/stata") replace' % OWNER
@@ -165,12 +165,8 @@ def badge(sid):
         return ("files", "you download files first")
     if sid == "centralbanks":
         return ("files", "no key; it downloads a file of a few MB")
-    if sid == "switzerland":
-        return ("untried", "no key, but the service refused us")
-    if sid in ("appstore", "polymarket"):
-        return ("no", "read the terms first: they forbid it")
-    if sid == "guardian":
-        return ("no", "read the terms first: they forbid text analysis")
+    if sid in ("switzerland", "europarl"):
+        return ("untried", "no key; closed over the new year, not yet tried since")
     if sid == "sec":
         return ("key", "needs your name and email, %d steps" % steps_of_key(s))
     if k and k["need"].startswith("Required"):
@@ -194,15 +190,14 @@ WANT = [
     ("account", "What one person, organisation or project writes", [
         ("bluesky", "A Bluesky account"), ("mastodon", "A Mastodon account"), ("github", "Problems and requests of a software project"),
         ("rss", "New items of a website (its feed)"), ("podcast", "What is said in a podcast")]),
-    ("news", "News", [("gdelt", "Headlines from news sites worldwide"), ("rss", "Any news site that offers a feed"),
-        ("guardian", "Full articles of The Guardian (its terms forbid text analysis)")]),
+    ("news", "News", [("gdelt", "Headlines from news sites worldwide"), ("rss", "Any news site that offers a feed")]),
     ("research", "Research abstracts", [("openalex", "Research of all fields"), ("crossref", "Publisher records"), ("arxiv", "Preprints"), ("pubmed", "Medicine and life sciences")]),
-    ("reviews", "Reviews and ratings", [("steam", "Computer games"), ("tmdb", "Films and series"), ("appstore", "Apps")]),
+    ("reviews", "Reviews and ratings", [("steam", "Computer games")]),
     ("official", "Official documents, petitions, courts, companies", [
         ("federalregister", "US rules and notices"), ("petitions", "UK petitions"), ("regulations", "Public comments on US rules"),
         ("courtlistener", "US court decisions"), ("sec", "Reports of US companies"), ("centralbanks", "Central bank speeches"),
         ("manifesto", "Party election programmes")]),
-    ("markets", "Comments on predictions", [("manifold", "Play-money market"), ("polymarket", "Real-money market")]),
+    ("markets", "Comments on predictions", [("manifold", "Play-money market")]),
     ("books", "Books", [("gutenberg", "Older books, free of copyright in the USA")]),
     ("pages", "The text of web pages", [("web", "Pages whose addresses you have")]),
 ]
@@ -210,7 +205,7 @@ ORDER = {"now": 0, "key": 1, "files": 2, "untried": 3, "no": 4}
 
 
 def chooser():
-    body = ('<h1>I want to ...</h1><p>Pick what you are after. Choices marked <span class="badge now">works right away</span> come first: '
+    body = ('<h1>Sources</h1><p>Pick what you want to do, or see <a href="sources.html">all sources in one list</a>. Choices marked <span class="badge now">works right away</span> come first: '
             'they need no <b>key</b>. (A key is a free password that a service gives you so that a program may ask it.)</p>')
     for gid, title, items in WANT:
         rows = sorted(items, key=lambda i: ORDER[badge(i[0])[0]])
@@ -218,7 +213,7 @@ def chooser():
             '<a class="card" href="sources/%s.html"><b>%s</b><span>%s</span><span class="badge %s">%s</span></a>'
             % (sid, esc(label), esc(BY_SOURCE[sid]["name"]), *badge(sid)) for sid, label in rows))
     body += '<p>Not offered: X, Reddit, TikTok, Facebook, Instagram (paid or closed), Amazon and IMDb reviews (collecting is not allowed).</p>'
-    page("choose.html", "I want to ...", body, False)
+    page("choose.html", "Sources", body, False)
 
 
 # ------------------------------------------------------------------ one page for each source
@@ -228,7 +223,7 @@ CHANGE = {
     "search": "your own word or words", "account": "the name of the account you want", "thread": "the link of the page you want (copy it from your browser's address bar)",
     "hashtag": "your hashtag, without the # sign", "repository": "the project, written as owner/name, as in its GitHub address",
     "community": "the community, written as name@server", "product": "the number or the link of the product, from its web address",
-    "history": "the title of the article", "followers": "the account whose followers you want", "movie": "the title of your film",
+    "history": "the title of the article", "followers": "the account whose followers you want",
     "feed": "the address of your feed", "server": "the address of the forum or server", "company": "the ticker (stock symbol) or CIK number of the company",
     "folder": "the folder that holds your downloaded files", "party": "the party and year and month, as the project writes them",
     "site": "another site of Stack Exchange", "house": "commons or lords", "sittings": "how many of the newest sittings", "since": "the first day, written 2026-01-31",
@@ -240,7 +235,7 @@ MEANING = {
     "search": "words to look for", "account": "whose posts", "thread": "which page or conversation", "hashtag": "which hashtag (a topic word marked with #)",
     "latest": "ask for the newest ones", "frontpage": "the stories on the front page now", "home": "your own timeline",
     "repository": "which software project", "community": "which community", "product": "which product", "history": "the changes made to an article",
-    "followers": "who follows the account", "movie": "which film", "feed": "a feed: the list of new items a website offers to programs",
+    "followers": "who follows the account", "feed": "a feed: the list of new items a website offers to programs",
     "server": "which server or forum to ask", "company": "which company", "folder": "where your files are", "party": "which programme",
     "site": "which question-and-answer site", "house": "which chamber", "book": "which book", "url": "which page", "sittings": "how many sittings (meeting days) to read", "since": "no texts older than this",
     "limit": "at most this many texts", "pseudonymize": "replace account names by made-up codes (p000001, ...), which protects people",
@@ -329,7 +324,7 @@ def keys_how(k):
 def source_page(s):
     main = s["examples"][0]
     cls, text = badge(s["id"])
-    b = ['<p class="crumb"><a href="../choose.html">I want to ...</a> / <a href="../sources.html">all sources</a> / %s</p>' % esc(s["name"]),
+    b = ['<p class="crumb"><a href="../choose.html">Sources</a> / %s</p>' % esc(s["name"]),
          "<h1>%s</h1><p><span class=\"badge %s\">%s</span></p>" % (esc(s["name"]), cls, text),
          "<p>%s You get a table; one row is %s.</p>" % (esc(s["about"]), esc(s["row"]))]
     if cls == "no":
@@ -338,8 +333,6 @@ def source_page(s):
     n = 0
     if s["key"] and s["key"]["need"].startswith("Required"):
         b.append('<h2 id="key">First: your key</h2>' + key_steps(s))
-    elif s["id"] == "tmdb":
-        b.append('<p class="warn">%s</p>' % esc(info(s["key"])["warning"]))
     if s["id"] in DOWNLOAD:
         b.append('<h2 id="files">First: get the files</h2><ol>%s</ol><p class="small">We did not download these files ourselves.</p>'
                  % "".join("<li>%s</li>" % esc(x) for x in DOWNLOAD[s["id"]]))
@@ -348,11 +341,11 @@ def source_page(s):
     b.append('<h3>What each part does</h3>' + lang(parts(s, main, "st"), parts(s, main, "r")))
     b.append('<h2 id="result">What you should see</h2>')
     if main["mode"] == "mock":
-        why = {"switzerland": "the service refused our request (status 403). Do not try to get around that",
+        why = {"switzerland": "the service was closed over the new year (its page says it is back in 2027)",
                "centralbanks": "we have not downloaded the file it needs"}.get(s["id"])
         if not why:
             why = "we could not run this without " + ("the downloaded files" if s["id"] in DOWNLOAD else "permission" if cls == "no" else
-                                                      "a key" if s["id"] == "guardian" else "a login" if s["key"] and s["key"]["need"].startswith("Only") else "a key")
+                                                      "a login" if s["key"] and s["key"]["need"].startswith("Only") else "a key")
         b.append('<p class="note">We show no result: %s. The command was checked against made-up answers only.</p>' % why)
     else:
         out_st = output(main, "stata") or '<p class="note">No result to show.</p>'
@@ -365,7 +358,7 @@ def source_page(s):
         "For CSV or Stata's own format:</p>%s" % (name, block('export delimited using "%s.csv", replace\nsave "%s.dta", replace' % (name, name), "Stata")),
         "<p>Type <code>View(d)</code> to see the whole table (RStudio). The file <code>%s.csv</code> is in the folder that <code>getwd()</code> shows. "
         "Excel opens it (Data, From Text/CSV, UTF-8). To keep it for R:</p>%s" % (name, block('saveRDS(d, "%s.rds")' % name, "R"))))
-    if s["id"] in ("guardian", "sec", "parlamint", "ungd", "manifesto"):
+    if s["id"] in ("sec", "parlamint", "ungd", "manifesto"):
         b.append('<p class="small">An Excel cell holds at most 32,766 characters: longer texts are cut there without a warning. Keep the .dta or .rds file too.</p>')
     b.append('<h2 id="terms">Before you use the data</h2><p>%s</p>' % esc(s["terms"] or "Read the terms of the service before you collect."))
     b.append('<p>Texts written by people are personal data. Ask your ethics board or data protection officer first: '
@@ -387,6 +380,7 @@ def source_page(s):
     cols = "<p>Every source gives a table with the <a href=\"../data.html\">same columns</a>; what a source does not give stays empty.</p>"
     b.append(fold("Columns", cols, "columns"))
     b.append('<p>Got a message you did not expect? <a href="../troubleshooting.html">Troubleshooting</a>.</p>')
+    b.append(report_link(s["name"], "../"))
     page("sources/%s.html" % s["id"], s["name"], "\n".join(b), False)
 
 
@@ -401,14 +395,14 @@ ST_ERRORS = [
     ("varlist not allowed", "The comma after the source is missing.", "Write <code>gleanly hackernews, search(...)</code>.", "gleanly hackernews search(spreadsheet) clear"),
     ("gleanly: hackernew is neither a subcommand nor a source.", "The source name is misspelt. The message lists all names.", "Copy the name from the source page.", "gleanly hackernew, search(spreadsheet) clear"),
     ("option serach() not allowed", "An option is misspelt.", "Check the spelling.", "gleanly hackernews, serach(spreadsheet) clear"),
-    ("gleanly mastodon needs one of account(name), thread(status), hashtag(tag), ...", "You did not say what to collect, or said two things. (With Hacker News the message wrongly names mastodon.)", "Give exactly one thing, such as <code>search(word)</code>.", "gleanly hackernews, limit(5) clear"),
-    ("steam does not offer movie() here; it offers: product", "This source cannot collect that.", "Use one of the things the message lists.", "gleanly steam, movie(Inception) clear"),
+    ("gleanly hackernews needs exactly one of account(name), thread(link), search(words) or frontpage.", "You did not say what to collect, or said two things. Each source lists its own choices.", "Give exactly one thing, such as <code>search(word)</code>.", "gleanly hackernews, limit(5) clear"),
+    ("steam does not offer thread() here; it offers: product", "This source cannot collect that.", "Use one of the things the message lists.", "gleanly steam, thread(x) clear"),
     ("option limit() incorrectly specified", "limit needs a number.", "Write <code>limit(100)</code>.", "gleanly hackernews, search(x) limit(ten) clear"),
     ("The request failed (Stata error r(677))", "No connection, the service refuses, or the address holds curly quotes “ ” copied from a word processor.", "Check the connection and type straight quotes, or none. Wait and try again.", "gleanly hackernews, search(“spreadsheet”) clear"),
     ("... did not answer: check the name or address asked for, the key if one is used, and the connection", "No connection, a wrong name or address, a wrong key, or too many requests.", "Check each. Wait some minutes. If the service refuses, do not try to get around it.", "gleanly steam, product(949230) clear"),
     ("no posts found", "The service returned nothing.", "Try another word or period, or a larger limit. Do not use the data still in memory: nothing new was loaded.", "gleanly hackernews, search(qzxqzxqzxvvkk) clear"),
-    ("guardian is not set: type gleanly keys and fill it in", "This source needs a key and none is in your keys file.", '<a href="keys.html">Get and paste the key</a>.', "gleanly guardian, search(climate) clear"),
-    ("The keys file ... can be read by other users (permissions 644).", "Other people on this computer could read your keys (Mac, Linux).", "Run the line the message shows: <code>shell chmod 600</code> and the file name.", "gleanly guardian, search(climate) clear"),
+    ("youtube is not set: type gleanly keys and fill it in", "This source needs a key and none is in your keys file.", '<a href="keys.html">Get and paste the key</a>.', "gleanly youtube, thread(jNQXAC9IVRw) clear"),
+    ("The keys file ... can be read by other users (permissions 644).", "Other people on this computer could read your keys (Mac, Linux).", "Run the line the message shows: <code>shell chmod 600</code> and the file name.", "gleanly youtube, thread(jNQXAC9IVRw) clear"),
     ("gleanly mastodon needs server(host)", "Mastodon is many servers; say which one.", "Add <code>server(mastodon.social)</code>.", "gleanly mastodon, hashtag(rstats) clear"),
     ("search on Bluesky needs your login.", "Bluesky lets only signed-in users search.", '<a href="sources/bluesky.html#key">Make an app password</a>.', "gleanly bluesky, search(climate) clear"),
     ("a collection from steam cannot be resumed", "Only social networks can continue where they stopped.", "Leave out <code>resume</code>.", "gleanly steam, product(949230) saving(job) resume clear"),
@@ -421,7 +415,7 @@ R_ERRORS = [
     ("there is no package called ‘gleanly’", "gleanly is not installed.", 'Do the <a href="index.html#path">installation</a>.', "library(gleanly)"),
     ("HTTP error 404. Not Found", "R could not find the repository.", "It is not public yet. Install from a copy.", 'remotes::install_github("thomas-u-grund/gleanly", subdir = "r")'),
     ("Warning: invalid package ‘r’", "R is not in the folder gleanly-main.", "Set the working directory to gleanly-main; <code>getwd()</code> shows it.", 'install.packages("r", repos = NULL, type = "source")'),
-    ("ERROR: compilation failed for package ‘gleanly’", "The compiler is missing or broken.", 'Install it: see <a href="install.html#need">what you need</a>.', "install.packages(...)"),
+    ("ERROR: compilation failed for package ‘gleanly’", "The compiler is missing or broken.", 'Install it: see <a href="index.html#need">what you need</a>.', "install.packages(...)"),
     ("unexpected symbol", "A comma or bracket is missing.", "Compare your line with the example.", 'd <- gleanly("hackernews" search = "spreadsheet")'),
     ("unexpected input", "Curly quotes “ ” copied from a word processor or web page.", "Replace them with straight quotes.", "d <- gleanly(“hackernews”, search = “spreadsheet”)"),
     ("object 'spreadsheet' not found", "Quotes are missing around a word.", 'Write <code>search = "spreadsheet"</code>.', 'd <- gleanly("hackernews", search = spreadsheet)'),
@@ -429,14 +423,14 @@ R_ERRORS = [
     ("unused argument (serach = \"spreadsheet\")", "An argument is misspelt.", "Check the spelling.", 'd <- gleanly("hackernews", serach = "spreadsheet")'),
     ("gleanly: hackernew is not a source.", "The source name is misspelt. The message lists all names.", "Copy the name from the source page.", 'd <- gleanly("hackernew", search = "spreadsheet")'),
     ("hackernews needs exactly one thing to collect.", "You did not say what to collect, or said two things.", 'Give exactly one, such as <code>search = "word"</code>.', 'd <- gleanly("hackernews", limit = 5)'),
-    ("steam does not offer movie here; it offers: product", "This source cannot collect that.", "Use one of the things the message lists.", 'd <- gleanly("steam", movie = "Inception")'),
+    ("steam does not offer thread here; it offers: product", "This source cannot collect that.", "Use one of the things the message lists.", 'd <- gleanly("steam", thread = "x")'),
     ("non-numeric argument to binary operator", "limit was written as text.", "Write <code>limit = 100</code>, without quotes.", 'd <- gleanly("hackernews", search = "x", limit = "ten")'),
     ("since (1.3.2026) is not a date.", "The date is written in a form gleanly does not read.", "Write <code>\"2026-03-01\"</code>.", 'd <- gleanly("federalregister", search = "water", since = "1.3.2026")'),
     ("gleanly: 0 from hackernews", "The service returned nothing. This is not an error.", "Try another word or period.", 'd <- gleanly("hackernews", search = "qzxqzxqzxvvkk")'),
     ("the request of page 1 to hn.algolia.com failed.", "No connection, or the service refuses.", "Check the connection, wait, try again.", 'd <- gleanly("hackernews", search = "spreadsheet")'),
-    ("... did not answer: check the name or address asked for", "No connection, a wrong name or address, or too many requests. <code>(status 401)</code> means a wrong key.", "Check each. Wait some minutes. If the service refuses, do not try to get around it.", 'd <- gleanly("guardian", search = "climate")'),
-    ("guardian is not set: put it into the keys file (gly_keys()).", "This source needs a key and none is in your keys file.", '<a href="keys.html">Get and paste the key</a>.', 'd <- gleanly("guardian", search = "climate")'),
-    ("the keys file ... can be read by other users.", "Other people on this computer could read your keys (Mac, Linux).", "Run the <code>Sys.chmod</code> line the message shows.", 'd <- gleanly("guardian", search = "climate")'),
+    ("... did not answer: check the name or address asked for", "No connection, a wrong name or address, or too many requests. <code>(status 401)</code> means a wrong key.", "Check each. Wait some minutes. If the service refuses, do not try to get around it.", 'd <- gleanly("youtube", thread = "jNQXAC9IVRw")'),
+    ("youtube is not set: put it into the keys file (gly_keys()).", "This source needs a key and none is in your keys file.", '<a href="keys.html">Get and paste the key</a>.', 'd <- gleanly("youtube", thread = "jNQXAC9IVRw")'),
+    ("the keys file ... can be read by other users.", "Other people on this computer could read your keys (Mac, Linux).", "Run the <code>Sys.chmod</code> line the message shows.", 'd <- gleanly("youtube", thread = "jNQXAC9IVRw")'),
     ('mastodon needs server, for example server = "mastodon.social"', "Mastodon is many servers; say which one.", 'Add <code>server = "mastodon.social"</code>.', 'd <- gleanly("mastodon", hashtag = "rstats")'),
     ("this needs your Bluesky login", "Bluesky lets only signed-in users search.", '<a href="sources/bluesky.html#key">Make an app password</a>.', 'd <- gleanly("bluesky", search = "climate")'),
     ("a collection from steam cannot be resumed", "Only social networks can continue where they stopped.", "Leave out <code>resume</code>.", 'gleanly("steam", product = "949230", saving = "job", resume = TRUE)'),
@@ -455,7 +449,7 @@ def troubleshooting():
          '<p><input type="search" id="errfilter" placeholder="part of the message"></p>'
          + lang(lst(ST_ERRORS, "Stata"), lst(R_ERRORS, "R")) +
          '<p>Stata also prints a number such as <code>r(198);</code> after a message; the words above the number matter. '
-         'Not listed? Note the exact command and message and ask Thomas Grund.</p>', False)
+         'Not listed? Note the exact command and message and report it.</p>' + report_link(), False)
 
 
 # ------------------------------------------------------------------ keys, start page, install
@@ -505,36 +499,27 @@ def start_here():
              'and puts them into a table in <span class="lang-st">Stata</span><span class="lang-r">R</span>: one row for each text, with its date, author and words.</p>'
              '<p>You need no programming experience with web data. You copy a few lines and change a word.</p>'
              '<p class="choose">I work in <span class="switch"><button type="button" data-set="st">Stata</button><button type="button" data-set="r">R</button></span></p>'
-             '<p><a class="button" href="#path">Start: 5 steps</a> <a href="choose.html">I want to ...</a></p></div>'
+             '<p><a class="button" href="#path">Start: 5 steps</a> <a href="choose.html">Choose a source</a></p></div>'
              '<img class="hero-art lang-st" src="img/logo.png" alt=""><img class="hero-art lang-r" src="img/hero.png" alt=""></div>')
     path = ('<h2 id="need">What you need</h2>' + need("")
             + '<h2 id="path">Five steps to your first table</h2>'
-            + step(1, "Install gleanly", '<p>To <b>install</b> is to put the program on your computer. Once.</p>' + install_step(""), "step1")
+            + step(1, "Install gleanly", '<p>To <b>install</b> is to put the program on your computer. Once.</p>' + install_step("")
+                   + fold("Update or remove later", lang("<p>Update: run the install line again. Remove:</p>" + block("ado uninstall gleanly", "Stata"),
+                                                       "<p>Update: run the install line again. Remove:</p>" + block('remove.packages("gleanly")', "R"))), "step1")
             + step(2, "Check that it is there", installed_step(), "step2")
             + step(3, "Get 20 texts", '<p>Hacker News is a discussion site about technology. It needs no key and no account. These lines get 20 posts that hold the word <code>spreadsheet</code>.</p>' + first_steps(), "step3")
             + step(4, "Look at them and find your file", look_save(), "step4")
             + step(5, "Ask your own question",
                    '<p>In the lines of step 3, replace <code>spreadsheet</code> with your word and <code>20</code> with how many texts you want. Run them again.</p>'
                    '<p>Want something else than Hacker News? <a href="choose.html"><b>Choose a source</b></a>.</p>'
-                   '<p class="note">Public does not mean free to use. Before you study what people wrote, read <a href="ethics.html">terms and data protection</a>.</p>', "step5"))
+                   '<p class="note">Public does not mean free to use. Before you study what people wrote, read <a href="ethics.html">terms and data protection</a>.</p>'
+                   '<p>Then: <a href="start.html">next steps</a>.</p>', "step5"))
     foot = '<p class="small">gleanly is not released yet. It is not affiliated with or endorsed by any of the services it reads.</p>'
     page("index.html", "Get texts from the web into a table", intro + path + foot, False)
 
 
-def install_page():
-    page("install.html", "Install",
-         '<h1>Install</h1><h2 id="need">What you need</h2>' + need("i")
-         + '<h2 id="install">Install</h2>' + install_step("i")
-         + '<h2 id="check">Check</h2>' + installed_step()
-         + '<h2 id="update">Update or remove</h2>' + lang(
-             "<p>Update: run the install line again. Remove:</p>" + block("ado uninstall gleanly", "Stata")
-             + "<p>gleanly asks some services through <code>curl</code>, a helper program that comes with macOS, Windows 10 and newer, and most Linux systems.</p>",
-             "<p>Update: run the install line again. Remove:</p>" + block('remove.packages("gleanly")', "R")), False)
-
-
 def build():
     start_here()
-    install_page()
     chooser()
     for s in SOURCES:
         source_page(s)

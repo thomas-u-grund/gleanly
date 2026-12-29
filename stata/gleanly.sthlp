@@ -25,12 +25,9 @@ with a login {opt sea:rch(words)} {opt hash:tag(tag)} {opt home}{p_end}
 {p2col:{help gleanly_sources##stackexchange:stackexchange}}{opt sea:rch(words)} or {opt thr:ead(question)}: the question, its answers and the comments under both{p_end}
 {p2col:{help gleanly_sources##wikipedia:wikipedia}}{opt thr:ead(page)}: its talk page; {opt hist:ory(page)}: its revisions; {opt acc:ount(user)}: the edits of a user{p_end}
 {p2col:{help gleanly_sources##steam:steam}}{opt prod:uct(game)}: reviews{p_end}
-{p2col:{help gleanly_sources##appstore:appstore}}{opt prod:uct(app)}: reviews{p_end}
-{p2col:{help gleanly_sources##tmdb:tmdb}}{opt mov:ie(title)} or {opt tv(title)}: reviews; token{p_end}
 {p2col:{help gleanly_sources##bundestag:bundestag}}{opt lat:est}, {opt sea:rch(words)} or {opt sit:ting(#)}: speeches{p_end}
 {p2col:{help gleanly_sources##hansard:hansard}}{opt lat:est} or {opt sea:rch(words)}: UK Parliament{p_end}
 {p2col:{help gleanly_sources##riksdag:riksdag}}{opt lat:est}: Swedish parliament{p_end}
-{p2col:{help gleanly_sources##polymarket:polymarket}}{opt thr:ead(event)}: comments under a prediction market{p_end}
 {p2col:{help gleanly_sources##manifold:manifold}}{opt thr:ead(market)}: comments under a prediction market{p_end}
 {p2line}
 {p2col:{it:Parliaments}}{p_end}
@@ -50,7 +47,6 @@ with a login {opt sea:rch(words)} {opt hash:tag(tag)} {opt home}{p_end}
 {p2col:{help gleanly_sources##centralbanks:centralbanks}}{opt lat:est}: central bankers' speeches collected by the BIS{p_end}
 {p2col:{help gleanly_sources##petitions:petitions}}{opt lat:est} or {opt sea:rch(words)}: UK Parliament petitions{p_end}
 {p2col:{it:News}}{p_end}
-{p2col:{help gleanly_sources##guardian:guardian}}{opt lat:est} or {opt sea:rch(words)}; key{p_end}
 {p2col:{help gleanly_sources##gdelt:gdelt}}{opt sea:rch(words)}: headlines of news worldwide{p_end}
 {p2col:{help gleanly_sources##rss:rss}}{opt feed(address)}: any RSS or Atom feed{p_end}
 {p2col:{it:Research}}{p_end}
@@ -91,7 +87,6 @@ Hacker News, Lemmy or Stack Exchange is collected whole{p_end}
 {p2col:{opt login}}Mastodon: send your token, for servers that want one{p_end}
 {p2col:{opt rep:osts}}keep what an account shared but did not write{p_end}
 {p2col:{opt lang:uage(name)}}Steam: {cmd:english} (default), {cmd:german}, ..., or {cmd:all}{p_end}
-{p2col:{opt coun:try(code)}}App Store: two letters; default {cmd:us}{p_end}
 {p2col:{opt sitt:ings(#)}}Bundestag: how many of the newest sittings; default 1{p_end}
 {p2col:{opt ter:m(#)}}Bundestag: the electoral term; default 21{p_end}
 {p2col:{opt hou:se(name)}}UK Parliament: {cmd:commons} or {cmd:lords}{p_end}
@@ -127,13 +122,12 @@ A Hacker News search keeps stories and comments whose headline or text holds eve
 (spelling variants, longer words that start with it, and matches only in the author name or the web address are left out).
 Books and web pages: {opt limit()} is the number of books found by {opt search()} (default 100) or of addresses read (default
 all). Without a date a page is dropped by {opt since()} and {opt until()}.
-{opt since()} and {opt until()} are sent to the service by Hansard, the Federal Register and the Guardian
+{opt since()} and {opt until()} are sent to the service by Hansard and the Federal Register
 (and choose the days read for the European Parliament and Congress); for most other sources posts outside the period are dropped after they arrive, so an old period may need a large {opt limit()}.
-The App Store gives at most 500 reviews per country.
 
 {pstd}
 {it:party} is the party or group of a speaker in a parliament or a manifesto. What other sources group by is in {it:category}: the
-document type (Federal Register), the section (Guardian), the journal (PubMed, OpenAlex, Crossref), the
+document type (Federal Register), the journal (PubMed, OpenAlex, Crossref), the
 agency (regulations.gov), the subject class (arXiv), the court (CourtListener) or the source country (GDELT).
 What a source does not give stays empty. For {cmd:hansard}, {it:party} is filled only when the speaker's label ends in
 the abbreviation of a party, such as (Lab) or (CB); it is empty for ministers named by office and often for later
@@ -165,7 +159,7 @@ contributions of a speaker.
 
 {title:What some sources give, and do not}
 
-{phang}{bf:Parliaments.} A sitting is read at a time, newest first. The record of the last few days is often not out yet. The European Parliament's words of the chair are dropped only when the record names them "President". Canada comes through openparliament.ca, which is run by volunteers, not by Parliament. The Swiss service was closed for maintenance when this version was written, so that source has not been tried against it.{p_end}
+{phang}{bf:Parliaments.} A sitting is read at a time, newest first. The record of the last few days is often not out yet. The European Parliament's words of the chair are dropped only when the record names them "President". Canada comes through openparliament.ca, which is run by volunteers, not by Parliament. The services of the European and the Swiss Parliament close over the new year; the Swiss source has not yet been tried against its service.{p_end}
 
 {phang}{bf:News.} GDELT gives headlines only. A feed gives what its publisher puts in it, often a summary. GDELT and OpenAlex turn away frequent requests without a key; wait and try again.{p_end}
 
@@ -254,7 +248,7 @@ seconds gone by. A single slow request prints nothing until the answer is there.
 Type {cmd:gleanly keys} once. It makes the file {it:~/.gleanly/keys.txt}, opens it in the editor
 and lists which entries are filled in. Put each value after its {cmd:=} and save. The plugin reads the file itself, so a
 key never appears in commands, logs or datasets, and each is sent only to its own service. The file is plain text: keep
-it to yourself. An environment variable such as {cmd:GLEANLY_YOUTUBE} or {cmd:GLEANLY_TMDB} takes precedence. Keyed sources are
+it to yourself. An environment variable such as {cmd:GLEANLY_YOUTUBE} takes precedence. Keyed sources are
 asked through the {cmd:curl} program that comes with macOS, Windows 10 and later and most Linux systems.
 
 {pstd}
@@ -264,10 +258,8 @@ How to get each key, step by step, with its cost, limits, terms and what to do w
 {p2col:{help gleanly_sources##bluesky:bluesky}}{cmd:bluesky_handle =, bluesky_app_password =}: only for search, hashtag and home{p_end}
 {p2col:{help gleanly_sources##mastodon:mastodon}}{cmd:mastodon_server =, mastodon_token =}: only for home and servers that ask{p_end}
 {p2col:{help gleanly_sources##youtube:youtube}}{cmd:youtube =}: required{p_end}
-{p2col:{help gleanly_sources##tmdb:tmdb}}{cmd:tmdb =}: required{p_end}
 {p2col:{help gleanly_sources##congress:congress}}{cmd:datagov =}: required{p_end}
 {p2col:{help gleanly_sources##regulations:regulations}}{cmd:datagov =}: required (the same key as congress){p_end}
-{p2col:{help gleanly_sources##guardian:guardian}}{cmd:guardian =}: required; {bf:its terms forbid text analysis}{p_end}
 {p2col:{help gleanly_sources##manifesto:manifesto}}{cmd:manifesto =}: required{p_end}
 {p2col:{help gleanly_sources##courtlistener:courtlistener}}{cmd:courtlistener =}: required{p_end}
 {p2col:{help gleanly_sources##sec:sec}}{cmd:sec_contact =}: required: your name and e-mail, not a key{p_end}
@@ -282,6 +274,8 @@ Each source has its own terms on keeping, sharing and reusing what you collect, 
 {title:Other commands}
 
 {p2colset 5 36 38 2}{...}
+{p2col:{cmd:gleanly news} [{cmd:, offline}]}what was added, changed or removed; also looks online for newer entries{p_end}
+{p2col:{cmd:gleanly report} [{it:source}]}something does not work? shows the details for the report form on the website; sends nothing{p_end}
 {p2col:{cmd:gleanly read} {it:folder}{cmd:, clear}}the posts of a job folder as data; {opt rep:osts}, {opt pseu:donymize} with {opt seed(#)}{p_end}
 {p2col:{cmd:gleanly update} {it:folder}}ask again for what is new{p_end}
 {p2col:{cmd:gleanly status} {it:folder}}what a folder holds{p_end}

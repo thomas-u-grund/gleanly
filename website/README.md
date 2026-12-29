@@ -9,6 +9,9 @@ package. Before the repository is made public, promote `develop` to `main`: the 
 How to get each key is in `keyinfo.py`. The build also writes `stata/gleanly_sources.sthlp` and the key sections of
 `r/R/keys.R` from it (`helpfiles.py`): after changing keys run `roxygen2::roxygenise("r")` too.
 
+Every source added, changed or removed gets a line in `stata/gleanly_news.txt` (shown by `gleanly news` and
+`gleanly("news")`); the build copies it to `r/inst/news.txt`.
+
 ```sh
 python3 website/build.py                 # write the pages and check the links
 python3 website/build.py --run r         # run the R examples (the package must be installed)

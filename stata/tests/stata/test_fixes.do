@@ -46,13 +46,6 @@ assert category == "Rule" & party == ""
 assert strpos("`: variable label category'", "not a party")
 
 // ---- since() and until() go to the service
-global GLY_MOCK "`repo'/tests/data/guardian"
-gleanly guardian, search(x) since(2026-02-01) until(2026-03-31) limit(1) pause(0) clear
-assert strpos("$GLY_LAST1", "&from-date=2026-02-01") & strpos("$GLY_LAST1", "&to-date=2026-03-31")
-gleanly guardian, search(x) until(2026-03-31) limit(1) pause(0) clear
-assert strpos("$GLY_LAST1", "&to-date=2026-03-31") & !strpos("$GLY_LAST1", "from-date")
-gleanly guardian, latest limit(1) pause(0) clear
-assert !strpos("$GLY_LAST1", "to-date")
 global GLY_MOCK "`repo'/tests/data/federalregister"
 gleanly federalregister, latest since(2026-12-01) until(2026-12-31) pause(0) clear
 assert strpos("$GLY_LAST1", "%5Bpublication_date%5D%5Bgte%5D=2026-12-01") & strpos("$GLY_LAST1", "%5Bpublication_date%5D%5Blte%5D=2026-12-31")

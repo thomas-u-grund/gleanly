@@ -431,48 +431,6 @@ Posts posts_to_csv(const std::string& kind, const std::string& in, const std::st
         }
         if (!response.is_object()) throw std::runtime_error("the answer has no reviews");
         if (rows.count) result.next = str(at(response, "cursor"));
-    } else if (kind == "appstore.reviews") {
-        const Json& feed = at(j, "feed");
-        if (!feed.is_object()) throw std::runtime_error("the answer has no reviews");
-        const Json& entry = at(feed, "entry");
-        std::vector<const Json*> entries;
-        if (entry.is_array())
-            for (const Json& e : entry) entries.push_back(&e);
-        else if (entry.is_object()) entries.push_back(&entry);  // a single review is not put in a list
-        const auto label = [](const Json& e, const char* key) { return str(at(at(e, key), "label")); };
-        for (const Json* e : entries) {
-            Post p;
-            p.id = label(*e, "id");
-            if (label(*e, "im:rating").empty()) continue;
-            p.author = str(at(at(at(*e, "author"), "name"), "label"));
-            p.date = shifted(label(*e, "updated"));
-            p.title = label(*e, "title");
-            p.text = label(*e, "content");
-            p.rating = label(*e, "im:rating");
-            p.likes = label(*e, "im:voteSum");
-            p.url = str(at(at(at(*e, "author"), "uri"), "label"));
-            rows.add(p);
-        }
-    } else if (kind == "tmdb.search") {
-        const Json& found = list(j, "results");
-        if (!found.empty()) {
-            result.next = str(at(found.front(), "id"));
-            result.more = str(at(found.front(), "title"));
-            if (result.more.empty()) result.more = str(at(found.front(), "name"));
-        }
-    } else if (kind == "tmdb.reviews") {
-        for (const Json& r : list(j, "results")) {
-            Post p;
-            p.id = str(at(r, "id"));
-            p.author = str(at(r, "author"));
-            p.date = str(at(r, "created_at"));
-            p.text = str(at(r, "content"));
-            p.url = str(at(r, "url"));
-            p.rating = number(at(at(r, "author_details"), "rating"));
-            p.title = server;
-            rows.add(p);
-        }
-        if (integer(at(j, "page")) < integer(at(j, "total_pages"))) result.next = std::to_string(integer(at(j, "page")) + 1);
     } else if (kind == "hansard.spoken") {
         for (const Json& r : list(j, "Results")) {
             Post p;
@@ -510,26 +468,6 @@ Posts posts_to_csv(const std::string& kind, const std::string& in, const std::st
         p.url = "https://data.riksdagen.se/anforande/" + str(at(s, "dok_id")) + "-" + str(at(s, "anforande_nummer"));
         p.language = "sv";
         if (!p.text.empty()) rows.add(p);
-    } else if (kind == "polymarket.event") {
-        if (!j.is_array() || j.empty()) throw std::runtime_error("no such Polymarket event");
-        result.next = str(at(j.front(), "id"));
-        result.more = str(at(j.front(), "title"));
-        const Json& series = at(j.front(), "series");
-        result.more += "\n" + (series.is_array() && !series.empty() ? str(at(series.front(), "id")) : std::string());
-    } else if (kind == "polymarket.comments") {
-        for (const Json& c : list(j, nullptr)) {
-            Post p;
-            p.id = str(at(c, "id"));
-            const Json& profile = at(c, "profile");
-            p.author = str(at(profile, "pseudonym"));
-            if (p.author.empty()) p.author = str(at(c, "userAddress"));
-            p.date = str(at(c, "createdAt"));
-            p.text = str(at(c, "body"));
-            p.replyto = str(at(c, "parentCommentID"));
-            p.likes = number(at(c, "reactionCount"));
-            p.title = server;
-            rows.add(p);
-        }
     } else if (kind == "manifold.market") {
         result.next = str(at(j, "id"));
         if (result.next.empty()) throw std::runtime_error("no such Manifold market");

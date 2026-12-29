@@ -37,6 +37,14 @@ program define gleanly, rclass
         return add
         exit
     }
+    if `"`sub'"' == "news" {
+        _gly_news `rest'
+        exit
+    }
+    if `"`sub'"' == "report" {
+        _gly_report `rest'
+        exit
+    }
     if `"`sub'"' == "keys" {
         _gly_keys `rest'
         exit
@@ -55,18 +63,22 @@ program define _gly_get, rclass
         if "`platform'" == "`short'" local platform = substr("`long'", 2, .)
     }
     local social bluesky mastodon hackernews lemmy youtube github stackexchange wikipedia
-    local other steam appstore tmdb bundestag hansard riksdag polymarket manifold europarl congress canada austria switzerland norway finland parlamint regulations federalregister ungd manifesto centralbanks petitions guardian gdelt rss openalex crossref arxiv pubmed discourse podcast sec courtlistener gutenberg web
+    local other steam bundestag hansard riksdag manifold europarl congress canada austria switzerland norway finland parlamint regulations federalregister ungd manifesto centralbanks petitions gdelt rss openalex crossref arxiv pubmed discourse podcast sec courtlistener gutenberg web
     if !`: list platform in social' & !`: list platform in other' {
+        if inlist("`platform'", "guardian", "tmdb", "appstore", "polymarket", "nyt") {
+            display as error "{p 0 0 2}gleanly no longer offers `platform': see {bf:gleanly news}.{p_end}"
+            exit 198
+        }
         display as error "{p 0 0 2}gleanly: `platform' is neither a subcommand nor a source. The sources are: `social' `other'. See {help gleanly}.{p_end}"
         exit 198
     }
     syntax [, ACCount(string) AUThor(string) THRead(string) SEArch(string) HASHtag(string) PUBlic FRONTpage LOCal HOMe TIMEline ///
         FOLLOWErs(string) FOLLOWIng(string) REPOSTERs(string) LIKers(string) QUOtes(string) FINDaccounts(string) ///
         LISTMembers(string) LISTPosts(string) PACKMembers(string) FEED(string) COMMunity(string) REPOSITory(string) ///
-        HISTory(string) PRODuct(string) MOVie(string) TV(string) LATest PARty(string) COMPany(string) FOLDer(string) ///
+        HISTory(string) PRODuct(string) LATest PARty(string) COMPany(string) FOLDer(string) ///
         SITting(integer 0) SERVer(string) SITE(string) TOKen LOGin LIMit(integer -1) MAXtime(real 0) PAUSe(real 1) ///
         SINCe(string) UNTil(string) NOTEXt PSEUdonymize SEED(integer 20261221) MAPping(string) REPosts SAVing(string) ///
-        RESume UPDate NORATElimit NOLOAD LOAD APPend CLEAR LANGuage(string) COUNTry(string) SITTings(integer 1) ///
+        RESume UPDate NORATElimit NOLOAD LOAD APPend CLEAR LANGuage(string) SITTings(integer 1) ///
         TERm(integer 21) HOUse(string) KEYFile(string) FORM(string) YEAR(integer 0) VERSion(string) BOOK(string) URL(string) FILE(string)]
 
     * ---- what can go together
@@ -126,7 +138,7 @@ program define _gly_get, rclass
             _gly_key mastodon_server, keyfile(`"`keyfile'"')
             local server `"`r(value)'"'
         }
-        foreach o in product movie tv latest party company folder history country house form version book url file {
+        foreach o in product latest party company folder history house form version book url file {
             if `"``o''"' != "" {
                 display as error "`o'`=cond(inlist("`o'", "latest"), "", "()")' does not apply to `platform'"
                 exit 198
@@ -202,7 +214,7 @@ program define _gly_get, rclass
             exit 198
         }
         local args limit(`limit') pause(`pause') sitting(`sitting') sittings(`sittings') term(`term') year(`year')
-        foreach o in account thread search hashtag feed community repository history product movie tv party company server site since until language country house keyfile form version book url file {
+        foreach o in account thread search hashtag feed community repository history product party company server site since until language house keyfile form version book url file {
             if `"``o''"' != "" local args `"`args' `o'(`"``o''"')"'
         }
         if `"`folder'"' != "" local args `"`args' folder(`"`folder'"')"'
@@ -553,7 +565,16 @@ program _gly_collect, rclass
 	}
 	if `nw' != 1 {
 		if "`platform'" == "bluesky" di as err "{p 0 0 2}gleanly bluesky needs one of account(handle), thread(post), hashtag(tag), search(words), followers(handle), following(handle), reposters(post), likers(post), quotes(post), findaccounts(words), listmembers(list), listposts(list), packmembers(pack), feed(feed) or home. See {help gleanly##options:help gleanly}.{p_end}"
-		else di as err "{p 0 0 2}gleanly mastodon needs one of account(name), thread(status), hashtag(tag), public, followers(name), following(name), reposters(status), likers(status), findaccounts(words) or home. See {help gleanly##options:help gleanly}.{p_end}"
+		else if "`platform'" == "mastodon" di as err "{p 0 0 2}gleanly mastodon needs one of account(name), thread(status), hashtag(tag), public, followers(name), following(name), reposters(status), likers(status), findaccounts(words) or home. See {help gleanly##options:help gleanly}.{p_end}"
+		else {
+			if "`platform'" == "hackernews" local needs "account(name), thread(link), search(words) or frontpage"
+			if "`platform'" == "lemmy" local needs "account(name), thread(link), community(name), search(words) or public"
+			if "`platform'" == "wikipedia" local needs "account(user), thread(page) or history(page)"
+			if "`platform'" == "youtube" local needs "thread(video)"
+			if "`platform'" == "github" local needs "repository(owner/name) or thread(link)"
+			if "`platform'" == "stackexchange" local needs "search(words) or thread(question)"
+			di as err "{p 0 0 2}gleanly `platform' needs exactly one of `needs'. See {help gleanly##options:help gleanly}.{p_end}"
+		}
 		exit 198
 	}
 	if "`update'" != "" & "`resume'" != "" {
@@ -1984,7 +2005,7 @@ program _gly_config, rclass
     _gly_cfgpath
     local path `"`r(path)'"'
     local plain bluesky_handle mastodon_server sec_contact
-    local secret bluesky_app_password mastodon_token youtube tmdb github stackexchange datagov guardian manifesto courtlistener openalex
+    local secret bluesky_app_password mastodon_token youtube github stackexchange datagov manifesto courtlistener openalex
     if "`sub'" == "path" {
         display as text "keys file: " as result `"`path'"'
         return local path `"`path'"'
@@ -2001,11 +2022,9 @@ program _gly_config, rclass
             "bluesky_handle =" "bluesky_app_password =" "" ///
             "# Mastodon: Preferences, Development, New application (scope read)" "mastodon_server =" "mastodon_token =" "" ///
             "# YouTube: console.cloud.google.com, YouTube Data API v3, Create credentials, API key" "youtube =" "" ///
-            "# TMDB: themoviedb.org, account settings, API" "tmdb =" "" ///
             "# Optional, for higher limits. GitHub: a token without scopes; Stack Exchange: stackapps.com; OpenAlex" ///
             "github =" "stackexchange =" "openalex =" "" ///
             "# US Congressional Record and regulations.gov: api.data.gov/signup" "datagov =" "" ///
-            "# The Guardian: open-platform.theguardian.com" "guardian =" "" ///
             "# Manifesto Project: manifesto-project.wzb.eu, account, API key" "manifesto =" "" ///
             "# CourtListener: courtlistener.com, account, API token" "courtlistener =" "" ///
             "# SEC filings: no key, but the SEC wants to know who asks: your name and e-mail" "sec_contact =" {

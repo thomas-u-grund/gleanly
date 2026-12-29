@@ -161,34 +161,6 @@ If it does not work:
 Checked 29 December 2026: \url{https://stackapps.com/help/api-authentication} \url{https://api.stackexchange.com/docs/throttle} \url{https://stackoverflow.com/legal/api-terms-of-use}
 }
 
-\section{TMDB (films and series)}{
-
-Required (free, non-commercial). A free TMDB account, for non-commercial use.
-
-\strong{Read this first.} TMDB's API terms forbid using its content with machine learning or artificial intelligence applications, including training. That can cover common text analysis methods. Read the terms and ask TMDB in writing before you use these reviews that way.
-\enumerate{
-\item Go to themoviedb.org on a computer (not a phone) and choose Join TMDB. Confirm your e-mail address.
-\item Sign in, open your account settings, and choose API in the menu on the left.
-\item Request an API key, fill in the form honestly (personal or educational use) and accept the API terms.
-\item On the same API page, copy the long API Read Access Token.
-\item Run \code{gly_keys()}, paste each value after \verb{tmdb =}, save the file, and run \code{gly_keys()} again: it must name \code{tmdb}.
-}
-\itemize{
-\item \emph{Cost:} Free for non-commercial use.
-\item \emph{Limits:} About 40 requests per second.
-\item \emph{Keeping data:} No longer than 6 months.
-\item \emph{Attribution:} Name TMDB and state: This product uses the TMDB API but is not endorsed or certified by TMDB.
-}
-
-If it does not work:
-\itemize{
-\item \emph{401 invalid key:} Copy the token again, without spaces.
-\item \emph{429:} Too many requests. Wait a moment.
-}
-
-Checked 29 December 2026: \url{https://developer.themoviedb.org/docs/faq} \url{https://www.themoviedb.org/api-terms-of-use}
-}
-
 \section{US Congressional Record and regulations.gov}{
 
 Required (free). An e-mail address. One key serves both the US Congressional Record and regulations.gov.
@@ -234,33 +206,6 @@ If it does not work:
 }
 
 Checked 29 December 2026: \url{https://manifesto-project.wzb.eu/}
-}
-
-\section{The Guardian}{
-
-Required (free). An e-mail address. The developer key is free for non-commercial use.
-
-\strong{Read this first.} The Guardian's Open Platform terms (clause 6g) forbid using the API or its content for text and data mining, including finding patterns or trends, and for any machine learning or AI purpose; content may be kept for 24 hours only. Do not use a developer key for text analysis without written permission from the Guardian.
-\enumerate{
-\item Go to open-platform.theguardian.com/access and choose Register developer key.
-\item Fill in your name, e-mail address (twice), institution, the reason (Academic research) and a short, honest description.
-\item Accept the terms and conditions and choose Register.
-\item The key arrives by e-mail.
-\item Run \code{gly_keys()}, paste each value after \verb{guardian =}, save the file, and run \code{gly_keys()} again: it must name \code{guardian}.
-}
-\itemize{
-\item \emph{Cost:} Free for non-commercial use.
-\item \emph{Limits:} 1 request per second and 500 per day.
-\item \emph{Keeping data:} Delete or fetch again at least every 24 hours.
-}
-
-If it does not work:
-\itemize{
-\item \emph{No e-mail arrives:} Check the spam folder and the address you typed.
-\item \emph{429:} The daily limit is used up.
-}
-
-Checked 29 December 2026: \url{https://open-platform.theguardian.com/access/} \url{https://www.theguardian.com/open-platform/terms-and-conditions}
 }
 
 \section{OpenAlex}{

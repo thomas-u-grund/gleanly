@@ -23,9 +23,6 @@ The options that work with every source are in {help gleanly}. Texts written by 
 
 {pstd}{it:Reviews and prediction markets}{p_end}
 {phang2}{help gleanly_sources##steam:Steam reviews}{p_end}
-{phang2}{help gleanly_sources##appstore:Apple App Store reviews}{p_end}
-{phang2}{help gleanly_sources##tmdb:TMDB (films and series)} (Required (free, non-commercial)){p_end}
-{phang2}{help gleanly_sources##polymarket:Polymarket}{p_end}
 {phang2}{help gleanly_sources##manifold:Manifold}{p_end}
 
 {pstd}{it:Parliaments}{p_end}
@@ -50,7 +47,6 @@ The options that work with every source are in {help gleanly}. Texts written by 
 {phang2}{help gleanly_sources##petitions:UK petitions}{p_end}
 
 {pstd}{it:News}{p_end}
-{phang2}{help gleanly_sources##guardian:The Guardian} (Required (free)){p_end}
 {phang2}{help gleanly_sources##gdelt:GDELT}{p_end}
 {phang2}{help gleanly_sources##rss:RSS and Atom feeds}{p_end}
 
@@ -469,94 +465,6 @@ Reviews that players chose to write, newest first. One observation is a review o
 {browse "https://store.steampowered.com"}{p_end}
 
 {hline}
-{marker appstore}{...}
-{title:Apple App Store reviews}
-{pstd}
-Reviews of one country store at a time. One observation is a review of an app.{p_end}
-{pstd}
-{bf:What you can ask for} (give exactly one):{p_end}
-{phang2}{cmd:product}: link or number of the app{p_end}
-
-{pstd}
-{bf:Examples}{p_end}
-{phang2}Reviews of an app:{p_end}
-{phang}{cmd:. gleanly appstore, product(https://apps.apple.com/us/app/duolingo/id570060128) limit(100) clear}{p_end}
-
-{pstd}
-{bf:Limits and things to know.} At most 500 reviews per country. country sets the store (two letters, default us). When last tried (December 2026) Apple's feed returned nothing.{p_end}
-
-{pstd}
-{bf:Terms.} Apple's Media Services terms forbid automated scraping and limit use to personal, non-commercial purposes. Clarify this with your institution before a study; for that reason this page runs no live example.{p_end}
-
-{hline}
-{marker tmdb}{...}
-{title:TMDB (films and series)}
-{pstd}
-Reviews by members of The Movie Database; often few per title. One observation is a review of a film or series.{p_end}
-{pstd}
-{bf:Read this first.} TMDB's API terms forbid using its content with machine learning or artificial intelligence applications, including training. That can cover common text analysis methods. Read the terms and ask TMDB in writing before you use these reviews that way.{p_end}
-{pstd}
-{bf:What you can ask for} (give exactly one):{p_end}
-{phang2}{cmd:movie, tv}: a title, link or number{p_end}
-
-{pstd}
-{bf:Key or login.} Required (free, non-commercial). A free TMDB account, for non-commercial use.{p_end}
-{p 8 12 2}1. Go to themoviedb.org on a computer (not a phone) and choose Join TMDB. Confirm your e-mail address.{p_end}
-{p 8 12 2}2. Sign in, open your account settings, and choose API in the menu on the left.{p_end}
-{p 8 12 2}3. Request an API key, fill in the form honestly (personal or educational use) and accept the API terms.{p_end}
-{p 8 12 2}4. On the same API page, copy the long API Read Access Token.{p_end}
-{p 8 12 2}5. In Stata type {stata gleanly keys}. The keys file opens. Paste each value after the = sign on the line that starts with {cmd:tmdb =}, without quotes. Save and close the file.{p_end}
-{p 8 12 2}6. Type {cmd:gleanly keys} again. The line {it:filled in:} must name {cmd:tmdb}. Only names are shown, never values.{p_end}
-
-{pstd}
-{bf:Cost, limits and rules of the key}{p_end}
-{phang2}{it:Cost}: Free for non-commercial use.{p_end}
-{phang2}{it:Limits}: About 40 requests per second.{p_end}
-{phang2}{it:Keeping data}: No longer than 6 months.{p_end}
-{phang2}{it:Attribution}: Name TMDB and state: This product uses the TMDB API but is not endorsed or certified by TMDB.{p_end}
-
-{pstd}
-{bf:If it does not work}{p_end}
-{phang2}{it:401 invalid key}: Copy the token again, without spaces.{p_end}
-{phang2}{it:429}: Too many requests. Wait a moment.{p_end}
-
-{pstd}
-Checked 29 December 2026. Screens and names of buttons change. Sources: {browse "https://developer.themoviedb.org/docs/faq"} {browse "https://www.themoviedb.org/api-terms-of-use"}{p_end}
-
-{pstd}
-{bf:Examples}{p_end}
-{phang2}Reviews of a film:{p_end}
-{phang}{cmd:. gleanly tmdb, movie(Inception) limit(100) pseudonymize clear}{p_end}
-
-{pstd}
-{bf:Limits and things to know.} Set by TMDB.{p_end}
-
-{pstd}
-{bf:Terms.} Non-commercial use only; name TMDB as the source; data may be kept at most 6 months; use in machine learning applications is excluded.{p_end}
-{pstd}
-{browse "https://developer.themoviedb.org"}{p_end}
-
-{hline}
-{marker polymarket}{...}
-{title:Polymarket}
-{pstd}
-Comments on a real-money prediction market. One observation is a comment under an event.{p_end}
-{pstd}
-{bf:What you can ask for} (give exactly one):{p_end}
-{phang2}{cmd:thread}: link of the event{p_end}
-
-{pstd}
-{bf:Examples}{p_end}
-{phang2}Comments under an event:{p_end}
-{phang}{cmd:. gleanly polymarket, thread(https://polymarket.com/event/next-french-presidential-election) limit(100) pseudonymize clear}{p_end}
-
-{pstd}
-{bf:Limits and things to know.} 100 comments per request. Comments mention candidates and can reveal political opinions, a special category of data under the GDPR.{p_end}
-
-{pstd}
-{bf:Terms.} The Terms of Use forbid robots and scraping tools and have no research exception. Get permission or legal advice before collecting; for that reason this page runs no live example.{p_end}
-
-{hline}
 {marker manifold}{...}
 {title:Manifold}
 {pstd}
@@ -664,7 +572,7 @@ Speeches from the Parliament's open data, in the language they were given. One o
 {phang}{cmd:. gleanly europarl, latest limit(5) clear}{p_end}
 
 {pstd}
-{bf:Limits and things to know.} year, sittings, since and until reach earlier sittings. The chair's words are dropped only when the record names them President.{p_end}
+{bf:Limits and things to know.} Closed for the end-of-year holidays when checked on 29 December 2026; its page says it is available again from 4 January 2027. year, sittings, since and until reach earlier sittings. The chair's words are dropped only when the record names them President.{p_end}
 
 {pstd}
 {bf:Terms.} Read the terms of the service before you collect.{p_end}
@@ -775,7 +683,7 @@ Both councils, in German, French or Italian. One observation is a transcript ent
 {phang}{cmd:. gleanly switzerland, latest limit(20) clear}{p_end}
 
 {pstd}
-{bf:Limits and things to know.} language is de (default), fr or it. When this page was built the service refused the request (status 403), so no output is shown and this source is untried against it.{p_end}
+{bf:Limits and things to know.} language is de (default), fr or it. Closed for the new year when checked on 29 December 2026 (its page says it is available again in 2027), so no output is shown and this source is untried against it.{p_end}
 
 {pstd}
 {bf:Terms.} Read the terms of the service before you collect.{p_end}
@@ -1024,54 +932,6 @@ Petitions to the UK Parliament with their number of signatures. One observation 
 {bf:Terms.} See the Open Government Licence.{p_end}
 {pstd}
 {browse "https://petition.parliament.uk"}{p_end}
-
-{hline}
-{marker guardian}{...}
-{title:The Guardian}
-{pstd}
-Articles with their full text. One observation is an article.{p_end}
-{pstd}
-{bf:Read this first.} The Guardian's Open Platform terms (clause 6g) forbid using the API or its content for text and data mining, including finding patterns or trends, and for any machine learning or AI purpose; content may be kept for 24 hours only. Do not use a developer key for text analysis without written permission from the Guardian.{p_end}
-{pstd}
-{bf:What you can ask for} (give exactly one):{p_end}
-{phang2}{cmd:latest}: the newest articles{p_end}
-{phang2}{cmd:search}: words{p_end}
-
-{pstd}
-{bf:Key or login.} Required (free). An e-mail address. The developer key is free for non-commercial use.{p_end}
-{p 8 12 2}1. Go to open-platform.theguardian.com/access and choose Register developer key.{p_end}
-{p 8 12 2}2. Fill in your name, e-mail address (twice), institution, the reason (Academic research) and a short, honest description.{p_end}
-{p 8 12 2}3. Accept the terms and conditions and choose Register.{p_end}
-{p 8 12 2}4. The key arrives by e-mail.{p_end}
-{p 8 12 2}5. In Stata type {stata gleanly keys}. The keys file opens. Paste each value after the = sign on the line that starts with {cmd:guardian =}, without quotes. Save and close the file.{p_end}
-{p 8 12 2}6. Type {cmd:gleanly keys} again. The line {it:filled in:} must name {cmd:guardian}. Only names are shown, never values.{p_end}
-
-{pstd}
-{bf:Cost, limits and rules of the key}{p_end}
-{phang2}{it:Cost}: Free for non-commercial use.{p_end}
-{phang2}{it:Limits}: 1 request per second and 500 per day.{p_end}
-{phang2}{it:Keeping data}: Delete or fetch again at least every 24 hours.{p_end}
-
-{pstd}
-{bf:If it does not work}{p_end}
-{phang2}{it:No e-mail arrives}: Check the spam folder and the address you typed.{p_end}
-{phang2}{it:429}: The daily limit is used up.{p_end}
-
-{pstd}
-Checked 29 December 2026. Screens and names of buttons change. Sources: {browse "https://open-platform.theguardian.com/access/"} {browse "https://www.theguardian.com/open-platform/terms-and-conditions"}{p_end}
-
-{pstd}
-{bf:Examples}{p_end}
-{phang2}Articles on a subject:{p_end}
-{phang}{cmd:. gleanly guardian, search(climate) limit(20) clear}{p_end}
-
-{pstd}
-{bf:Limits and things to know.} Set by the key you get. The section is in category.{p_end}
-
-{pstd}
-{bf:Terms.} The Open Platform terms forbid text and data mining and any machine learning or AI use, and allow keeping content for 24 hours only. Get written permission from the Guardian before analysing these texts. The articles are under copyright.{p_end}
-{pstd}
-{browse "https://open-platform.theguardian.com"}{p_end}
 
 {hline}
 {marker gdelt}{...}

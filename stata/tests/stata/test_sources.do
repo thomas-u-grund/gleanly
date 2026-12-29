@@ -66,17 +66,6 @@ gleanly steam, product(https://store.steampowered.com/app/413150/Stardew_Valley/
 assert _N == 1 & rating == 1 & date == clock("1970-01-02 00:00:00", "YMDhms") & likes == 3
 assert strpos("$GLY_LAST2", "AoJ%2Bx%3D%3D")
 
-w "`mock'/appstore_1.json" `"{"feed":{"entry":{"author":{"name":{"label":"kim"},"uri":{"label":"u"}},"updated":{"label":"2026-03-01T20:30:00-07:00"},"im:rating":{"label":"4"},"id":{"label":"8"},"title":{"label":"Fine"},"content":{"label":"Works"},"im:voteSum":{"label":"0"}}}}"'
-w "`mock'/appstore_2.json" `"{"feed":{}}"'
-gleanly appstore, product(https://apps.apple.com/de/app/x/id310633997) pause(0) clear
-assert _N == 1 & rating == 4 & title == "Fine" & date == clock("2026-03-02 03:30:00", "YMDhms")
-assert strpos("$GLY_LAST1", "/de/rss/")
-
-w "`mock'/tmdb_1.json" `"{"results":[{"id":603,"title":"The Film"}]}"'
-w "`mock'/tmdb_2.json" `"{"page":1,"total_pages":1,"results":[{"id":"r1","author":"lee","author_details":{"rating":7.5},"content":"Long review","created_at":"2026-01-02T00:00:00.000Z","url":"u"}]}"'
-gleanly tmdb, movie(the film) pause(0) clear
-assert _N == 1 & rating == 7.5 & title == "The Film"
-
 // ---- parliaments
 w "`mock'/hansard_1.json" `"{"TotalResultCount":1,"Results":[{"ContributionExtId":"E1","MemberName":"Ann Lee","AttributedTo":"Ann Lee (Leeds) (Lab)","ContributionTextFull":"Housing &amp; homes","SittingDate":"2026-12-17T00:00:00","DebateSection":"Plan","House":"Commons"}]}"'
 gleanly hansard, search(housing) house(commons) pause(0) clear
@@ -101,19 +90,13 @@ assert title[1] == "Tagesordnungspunkt 1" & date[1] == clock("2026-07-10 00:00:0
 assert strpos("$GLY_LAST1", "/btp/21/21090.xml")
 
 // ---- prediction markets
-w "`mock'/polymarket_1.json" `"[{"id":"77","title":"Who wins?","series":[]}]"'
-w "`mock'/polymarket_2.json" `"[{"id":"1","body":"no chance","createdAt":"2026-03-01T00:00:00.5Z","profile":{"pseudonym":"Grey-Owl"},"reactionCount":2}]"'
-gleanly polymarket, thread(https://polymarket.com/event/who-wins) pause(0) clear
-assert _N == 1 & author == "Grey-Owl" & title == "Who wins?" & likes == 2
-assert strpos("$GLY_LAST2", "parent_entity_id=77")
-
 w "`mock'/manifold_1.json" `"{"id":"m1","question":"Will it?"}"'
 w "`mock'/manifold_2.json" `"[{"id":"c1","userUsername":"max","createdTime":86400000,"content":{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Yes "},{"type":"mention","attrs":{"label":"bo"}}]},{"type":"paragraph","content":[{"type":"text","text":"surely"}]}]}}]"'
 gleanly manifold, thread(https://manifold.markets/sam/will-it) pause(0) clear
 assert _N == 1 & text == "Yes @bo" + char(10) + "surely" & title == "Will it?"
 
 // ---- what is refused
-capture noisily gleanly imdb, movie(x) clear
+capture noisily gleanly imdb, thread(x) clear
 assert _rc == 198
 capture noisily gleanly mastodon, hashtag(x) clear
 assert _rc == 198

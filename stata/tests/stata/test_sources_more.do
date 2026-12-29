@@ -20,11 +20,6 @@ global GLY_MOCK "`repo'/tests/data/canada"
 gleanly canada, latest pause(0) clear
 assert _N == 1 & text[1] == "Hello & welcome." & url[1] == "https://openparliament.ca/debates/x/1/"
 
-// guardian
-global GLY_MOCK "`repo'/tests/data/guardian"
-gleanly guardian, latest limit(1) pause(0) clear
-assert author[1] == "Sam Writer" & title[1] == "A headline" & text[1] == "Body of the article." & category[1] == "World" & party[1] == ""
-
 // manifesto
 global GLY_MOCK "`repo'/tests/data/manifesto"
 gleanly manifesto, party(41113_202109) pause(0) clear

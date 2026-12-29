@@ -1,4 +1,5 @@
 """The pages. build.py runs the examples; this turns content.py and the saved outputs into HTML."""
+from urllib.parse import quote
 import html, json, pathlib, re, subprocess, sys
 
 from content import SOURCES, GROUPS, E
@@ -56,7 +57,8 @@ OPTIONS = [
         ("resume", "resume", "off", "social networks: continue a stopped collection"),
         ("update", "update", "off", "fetch what is new into the folder"),
         ("noload", "load = FALSE", "load", "keep in the folder only"),
-        ("keyfile(file)", "keyfile", "~/.gleanly/keys.txt", "another file of keys")]),
+        ("keyfile(file)", "keyfile", "~/.gleanly/keys.txt", "another file of keys"),
+        ("offline (of gleanly news)", "offline", "off", "show the installed list only; do not look online")]),
     ("Social networks", [
         ("server(host)", "server", "from the link or name", "Mastodon, Lemmy, Discourse: the server to ask"),
         ("site(name)", "site (or server)", "stackoverflow", "Stack Exchange: the site"),
@@ -67,7 +69,6 @@ OPTIONS = [
         ("frontpage", "frontpage", "", "Hacker News: the front page")]),
     ("Particular sources", [
         ("language(name)", "language", "Steam english; Switzerland de; Wikipedia en", "language of reviews, debates or the Wikipedia; Project Gutenberg: en, de, ..."),
-        ("country(code)", "country", "us", "App Store country"),
         ("sittings(#)", "sittings", "1", "how many of the newest sittings"),
         ("sitting(#)", "sitting", "", "Bundestag: one sitting"),
         ("term(#)", "term", "21", "Bundestag, Austria: parliamentary term"),
@@ -78,7 +79,7 @@ OPTIONS = [
 ]
 TARGETS = ["account", "author", "thread", "search", "hashtag", "latest", "followers", "following", "reposters", "likers", "quotes",
            "findaccounts", "listmembers", "listposts", "packmembers", "feed", "community", "repository", "history", "product",
-           "movie", "tv", "party", "company", "folder", "book", "url", "file"]
+           "party", "company", "folder", "book", "url", "file"]
 
 COLUMNS = [
     ("platform", "the source"), ("id", "identifier of the text"), ("author", "account or speaker"), ("name", "display name or role"),
@@ -93,10 +94,9 @@ SOCIAL = [("replyto_author", "who wrote the text answered"), ("repost_of, repost
 ACCOUNTS = [("platform, author, name", "source and account"), ("date", "when the account was made"), ("text", "the profile text"),
             ("followers, following, statuses", "counts"), ("url, urls, author_id", "addresses and number"), ("from, to, target", "the tie: who follows, likes or reposts whom, and what was asked for")]
 
-NAV = [("Start", [("index.html", "Start here"), ("choose.html", "I want to ..."), ("install.html", "Install"), ("start.html", "Next steps")]),
-       ("Help", [("troubleshooting.html", "Troubleshooting"), ("keys.html", "Keys and logins"), ("ethics.html", "Terms and data protection")]),
-       ("Look up", [("sources.html", "All sources"), ("reference.html", "Commands and functions"), ("options.html", "Options and arguments"), ("data.html", "Columns returned"),
-                    ("limits.html", "Limits and rate limits"), ("stata-r.html", "Stata and R compared"), ("licence.html", "Licence")])]
+NAV = [("", [("index.html", "Start here"), ("choose.html", "Sources"), ("keys.html", "Keys and logins"),
+             ("troubleshooting.html", "Troubleshooting"), ("ethics.html", "Terms and data protection"), ("news.html", "What's new"), ("about.html", "About and contact")]),
+       ("Reference", [("reference.html", "Commands"), ("options.html", "Options"), ("data.html", "Columns"), ("limits.html", "Limits")])]
 PAGES = {}
 
 
@@ -147,6 +147,36 @@ def example(ex):
     return "\n".join(out)
 
 
+FORM_KEY = ""   # the access key from web3forms.com (made to be public); the form sends nothing while this is empty
+KEEP = "three years"   # how long Web3Forms keeps a submission; change it here if you change it in its settings
+
+
+def report_link(source=None, up=""):
+    """A button to the report form, with the source already filled in."""
+    return '<p><a class="button" href="%sreport.html%s">%s</a></p><p class="small">No account is needed.</p>' % (
+        up, "?source=" + quote(source) if source else "", "Report that this source is broken" if source else "Report a problem")
+
+
+def report_form():
+    off = "" if FORM_KEY else '<p class="warn"><b>The form is not switched on yet.</b> It will send once gleanly is published.</p>'
+    field = lambda label, inner: '<p><label><b>%s</b><br>%s</label></p>' % (label, inner)
+    wide = 'style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px"'
+    return ('<h1>Report a problem</h1><p>Something does not work, or a service changed its rules? Say what happened. No account is needed.</p>' + off +
+            '<form action="https://api.web3forms.com/submit" method="POST">'
+            '<input type="hidden" name="access_key" value="%s"><input type="hidden" name="subject" value="gleanly: report">'
+            '<input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">' % FORM_KEY
+            + field("Which source? (leave empty if it is not about one)", '<input type="text" name="source" id="source" %s>' % wide)
+            + field("The command you typed (never a key or password)", '<textarea name="command" rows="3" %s></textarea>' % wide)
+            + field("The full message you got, or what is wrong", '<textarea name="message" rows="7" required %s></textarea>' % wide)
+            + field('Stata or R, its version, and Windows, Mac or Linux (<code>gleanly report</code>, or <code>gleanly("report")</code> in R, prints this)',
+                    '<input type="text" name="software" %s>' % wide)
+            + field("Your email, only if you want an answer", '<input type="email" name="email" %s>' % wide)
+            + '<p><button type="submit" style="border:0;cursor:pointer;background:var(--button);color:#fff;padding:10px 18px;border-radius:8px;font:600 16px inherit"%s>Send</button></p></form>' % ("" if FORM_KEY else " disabled")
+            + '<p class="small">What you write goes through <a href="https://web3forms.com">Web3Forms</a>, a form service, which emails it to the author of gleanly. '
+              'Web3Forms keeps what was sent, with your internet address and browser type, for %s. It is used only to deal with your report. Do not send keys, passwords or collected texts.</p>' % KEEP
+            + '<script>(function(){var s=new URLSearchParams(location.search).get("source");if(s)document.getElementById("source").value=s})()</script>')
+
+
 def page(name, title, body, toc=True):
     PAGES[name] = (title, body, toc)
 
@@ -164,7 +194,7 @@ def by_language(name, body):
 def write_page(name, title, body, toc):
     up = "../" * name.count("/")
     logo = '<img class="logo" src="%simg/logo.png" alt="">' % up
-    nav = "".join('<div class="group">%s</div>' % g + "".join('<a href="%s%s"%s>%s</a>' % (up, href, ' class="here"' if href == name else "", t) for href, t in items)
+    nav = "".join(('<div class="group">%s</div>' % g if g else "") + "".join('<a href="%s%s"%s>%s</a>' % (up, href, ' class="here"' if href == name else "", t) for href, t in items)
                   for g, items in NAV)
     heads = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', body)
     contents = ('<nav class="toc">On this page: ' + " · ".join('<a href="#%s">%s</a>' % h for h in heads) + "</nav>") if toc and len(heads) > 2 else ""
@@ -183,11 +213,11 @@ def write_page(name, title, body, toc):
 <div class="frame"><nav class="side">%s</nav>
 <main>
 %s
-<footer>Thomas U. Grund, RWTH Aachen University. Free software under GPL-3. Not released yet.</footer>
+<footer>Thomas U. Grund, RWTH Aachen University. Free software under <a href="%slicence.html">GPL-3</a>. Not released yet.</footer>
 </main></div>
 <script src="%scopy.js?v=3"></script>
 </body></html>
-""" % (esc(title), up, up, up, up, logo, nav, body, up)
+""" % (esc(title), up, up, up, up, logo, nav, body, up, up)
     (WEB / name).parent.mkdir(exist_ok=True)
     (WEB / name).write_text(doc)
 
@@ -274,10 +304,10 @@ def build_pages():
         groups += '<h2 id="g%d">%s</h2><ul class="parts">%s</ul>' % (GROUPS.index(g), g, "".join(
             '<li><a href="sources/%s.html">%s</a><span><span class="badge %s">%s</span> One row is %s.</span></li>'
             % (s["id"], esc(s["name"]), *guide.badge(s["id"]), esc(s["row"])) for s in SOURCES if s["group"] == g))
-    page("sources.html", "All sources", '<h1>All sources</h1><p>%d sources. Not sure which? <a href="choose.html">I want to ...</a></p>' % len(SOURCES) +
+    page("sources.html", "All sources", '<h1>All sources</h1><p>%d sources. Not sure which? <a href="choose.html">Choose by what you want to do</a></p>' % len(SOURCES) +
          '<p><label>Filter: <input type="search" id="filter" placeholder="name, parliament, review, ..."></label></p>' + groups +
          '<p>Short names that also work: <code>hn</code>, <code>ep</code> (or <code>eu</code>), <code>us</code>, <code>ch</code>, <code>at</code>, <code>no</code>, <code>fi</code>, <code>ca</code>, <code>uk</code>, <code>se</code>, <code>de</code>.</p>' +
-         '<h2 id="not">Not offered</h2><p>Amazon product reviews and IMDb (collecting their pages is not allowed; TMDB offers film reviews), Kalshi (no comments in its interface), X, Reddit, TikTok, Facebook and Instagram (access is paid, needs approval or goes through research programmes).</p>')
+         '<h2 id="not">Not offered</h2><p>The Guardian, TMDB, the Apple App Store and Polymarket (their terms do not allow this use), the New York Times (its public interfaces closed), Amazon product reviews and IMDb (collecting their pages is not allowed), Kalshi (no comments in its interface), X, Reddit, TikTok, Facebook and Instagram (access is paid, needs approval or goes through research programmes).</p>')
 
     page("limits.html", "Limits and rate limits", """
 <h1>Limits and rate limits</h1>
@@ -287,8 +317,31 @@ def build_pages():
 %s
 <p>These figures were read in December 2026 and change. gleanly waits when a service says that few requests are left. Do not work around a limit: a refused request means stop, or try later.</p>
 <h2 id="old">Going back in time</h2>
-<p><code>latest</code> starts from the newest. Hansard, the Federal Register and the Guardian are given <code>since</code> and <code>until</code>; for the European Parliament and Congress they choose the days read; for most other sources older texts are dropped after they arrive.</p>
+<p><code>latest</code> starts from the newest. Hansard and the Federal Register are given <code>since</code> and <code>until</code>; for the European Parliament and Congress they choose the days read; for most other sources older texts are dropped after they arrive.</p>
 """ % table(["Source", "Limit"], [['<a href="sources/%s.html">%s</a>' % (s["id"], esc(s["name"])), esc(s["limits"])] for s in SOURCES if s["limits"]]))
+
+    news = (REPO / "stata" / "gleanly_news.txt").read_text()
+    news = "\n".join(x for x in news.splitlines() if not x.startswith("#")).strip()
+    page("news.html", "What's new", "<h1>What's new</h1><p>Services change their rules and interfaces. This lists what was added, changed or removed, newest first. "
+         "To see it from your computer, and whether there is something newer:</p>"
+         + '<div class="lang-st">%s</div><div class="lang-r">%s</div>' % (block("gleanly news", "Stata"), block('gleanly("news")', "R")) + block(news, "", "out"), False)
+
+    page("report.html", "Report a problem", report_form(), False)
+
+    page("about.html", "About and contact", """
+<h1>About and contact</h1>
+<p>gleanly collects texts from public interfaces (posts, comments, reviews, speeches, documents and abstracts) into a table in Stata or R, for research.
+It is written by Thomas U. Grund, RWTH Aachen University.</p>
+<h2 id="report">Report a problem or a broken source</h2>
+<p>Services change their interfaces and rules. If a source stops working, or its terms have changed, please say so.</p>
+""" + report_link() + """
+<h2 id="cite">Cite</h2>
+<p>Grund, Thomas U. gleanly, version 1.0.0 (not yet released).</p>
+<h2 id="independent">Independent</h2>
+<p>gleanly is not affiliated with or endorsed by any of the services it reads. You are responsible for keeping to their terms, to copyright and to data protection law.</p>
+<p>gleanly sends nothing to its author: requests go from your computer to the service you ask. The author gets only what you choose to send with the report form.</p>
+<p>Free software under <a href="licence.html">GPL-3</a>.</p>
+""", False)
 
     page("ethics.html", "Terms and data protection", """
 <h1>Terms of use and data protection</h1>
@@ -327,12 +380,12 @@ def build_pages():
         ("gleanly status folder", "what a folder holds"), ("gleanly lookup platform name [, server(host) token]", "the profile of one account (bluesky, mastodon)"),
         ("gleanly instance mastodon, server(host) [trends activity]", "facts about a Mastodon server"), ("gleanly login bluesky", "a Bluesky session for this Stata session"),
         ("gleanly logout", "end that session"), ("gleanly attributes", "one observation per account, from the posts in memory"), ("gleanly version", "the version"),
-        ("help gleanly", "the help file"), ("help gleanly_sources", "every source: its key and examples")]
-    body = '<h1>Commands and functions</h1><h2 id="stata">Stata</h2>' + table(["Command", "What it does"], [[code(a), esc(b)] for a, b in stata_cmds])
+        ("gleanly news [, offline]", "what was added, changed or removed"), ("gleanly report [source]", "the details to put into the report form"), ("help gleanly", "the help file"), ("help gleanly_sources", "every source: its key and examples")]
+    body = '<h1>Commands and functions</h1><p><a href="stata-r.html">Stata and R compared</a>.</p><h2 id="stata">Stata</h2>' + table(["Command", "What it does"], [[code(a), esc(b)] for a, b in stata_cmds])
     body += '<p>The options are listed under <a href="options.html">options and arguments</a>.</p>'
     body += '<h3 id="x_server_h">Examples of lookup and instance</h3>' + example(BY_ID["x_server"])
     body += '<h2 id="rfun">R</h2>' + table(["Function", "What it does"], [['<a href="#f_%s">%s</a>' % (n, code(n + "()")), esc(d)] for n, d in [
-        ("gleanly", "collect"), ("gly_sources", "the sources and their keys"), ("gly_keys", "make and open the keys file"), ("gly_read", "read a saved folder; also gly_status and gly_update"),
+        ("gleanly", 'collect; also gleanly("news") and gleanly("report")'), ("gly_sources", "the sources and their keys"), ("gly_keys", "make and open the keys file"), ("gly_read", "read a saved folder; also gly_status and gly_update"),
         ("gly_lookup", "look up an account"), ("gly_instance", "facts about a Mastodon server"), ("gly_attributes", "one row per account"), ("gly_pseudonymize", "replace names"),
         ("gly_logout", "end the Bluesky session")]])
     for name in ["gleanly", "gly_sources", "gly_keys", "gly_read", "gly_lookup", "gly_instance", "gly_attributes", "gly_pseudonymize", "gly_logout"]:

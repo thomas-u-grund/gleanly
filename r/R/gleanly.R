@@ -46,7 +46,6 @@ short_names <- c(hn = "hackernews", ep = "europarl", eu = "europarl", us = "cong
 #' @param repository A GitHub repository.
 #' @param history A Wikipedia page, for its revisions.
 #' @param product A game or app, as a link or number.
-#' @param movie,tv A title, link or number (TMDB).
 #' @param party Manifesto Project keys such as \code{"41113_202109"}.
 #' @param company A ticker or CIK number (SEC).
 #' @param folder A folder of files (\code{parlamint}, \code{ungd}).
@@ -57,8 +56,8 @@ short_names <- c(hn = "hackernews", ep = "europarl", eu = "europarl", us = "cong
 #' @param server Server of Mastodon, Lemmy, Discourse or Wikipedia; Stack
 #'   Exchange site.
 #' @param site Stack Exchange site (same as \code{server}).
-#' @param language,country,year,version,form Language of reviews and
-#'   parliaments, store country, year, Manifesto corpus version, SEC form.
+#' @param language,year,version,form Language of reviews and
+#'   parliaments, year, Manifesto corpus version, SEC form.
 #' @param token Use the token of your Mastodon account.
 #' @param local Mastodon and Lemmy public timeline: only this server.
 #' @param limit Stop at this many (default 100; conversations are collected
@@ -94,6 +93,12 @@ short_names <- c(hn = "hackernews", ep = "europarl", eu = "europarl", us = "cong
 #'   for keeping to the terms of each site and for any personal data.
 #' @param file For code{web}: a text file with one address on each line, in
 #'   place of code{url}.
+#' @param offline For \code{gleanly("news")}: do not look online for newer entries.
+#' @section News and reports:
+#' \code{gleanly("news")} shows which sources were added, changed or removed, and
+#' looks online for newer entries (nothing is looked up unless you call it).
+#' \code{gleanly("report")} or \code{gleanly("report", "youtube")} prints the
+#' versions to put into the report form on the website. Nothing is sent.
 #' @return A data frame (\code{NULL}, invisibly, with \code{load = FALSE}).
 #'   \code{attr(x, "gleanly")} is a list with \code{platform}, \code{requests},
 #'   \code{state}, \code{collected}, \code{added} and \code{folder}.
@@ -110,15 +115,19 @@ short_names <- c(hn = "hackernews", ep = "europarl", eu = "europarl", us = "cong
 gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search = NULL, hashtag = NULL, public = FALSE,
     frontpage = FALSE, home = FALSE, latest = FALSE, followers = NULL, following = NULL, reposters = NULL, likers = NULL,
     quotes = NULL, findaccounts = NULL, listmembers = NULL, listposts = NULL, packmembers = NULL, feed = NULL,
-    community = NULL, repository = NULL, history = NULL, product = NULL, movie = NULL, tv = NULL, party = NULL,
+    community = NULL, repository = NULL, history = NULL, product = NULL, party = NULL,
     company = NULL, folder = NULL, sitting = NULL, sittings = 1, term = 21, house = NULL, server = NULL, site = NULL,
-    language = NULL, country = NULL, year = NULL, version = NULL, form = NULL, token = FALSE, local = FALSE,
+    language = NULL, year = NULL, version = NULL, form = NULL, token = FALSE, local = FALSE,
     limit = NULL, maxtime = 0, pause = 1, since = NULL, until = NULL, notext = FALSE, pseudonymize = FALSE,
     seed = 20261221, mapping = NULL, reposts = FALSE, saving = NULL, resume = FALSE, update = FALSE, load = TRUE,
-    append = NULL, ratelimit = TRUE, keyfile = NULL, book = NULL, url = NULL, file = NULL) {
+    append = NULL, ratelimit = TRUE, keyfile = NULL, book = NULL, url = NULL, file = NULL, offline = FALSE) {
   if (!is.character(source) || length(source) != 1) gly_stop("source is one name, see gly_sources().")
   platform <- tolower(source)
+  # not sources: the two that Stata writes as "gleanly news" and "gleanly report"
+  if (platform == "news") return(invisible(gly_news(online = !offline)))
+  if (platform == "report") return(invisible(gly_report(account)))
   if (platform %in% names(short_names)) platform <- short_names[[platform]]
+  if (platform %in% c("guardian", "tmdb", "appstore", "polymarket", "nyt")) gly_stop("gleanly no longer offers ", platform, ": see gleanly(\"news\").")
   if (!platform %in% all_sources) gly_stop(platform, " is not a source. The sources are: ", paste(all_sources, collapse = " "), ".")
 
   if (!is.null(account) && !is.null(author)) gly_stop("account and author are the same: use one.")
@@ -128,6 +137,9 @@ gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search
   if (!is.null(append) && !all(c("platform", "author", "text") %in% names(append)))
     gly_stop("append adds to data collected with gleanly, which this is not.")
   if (resume && update) gly_stop("update and resume are different: resume continues a stopped job, update fetches what is new.")
+  number <- function(x) is.numeric(x) && length(x) == 1 && !is.na(x)
+  if ((!is.null(limit) && !number(limit)) || !number(pause) || !number(maxtime))
+    gly_stop("limit, pause and maxtime are numbers, for example limit = 10 (without quotation marks).")
   if ((!is.null(limit) && limit < 1) || pause < 0 || maxtime < 0) gly_stop("limit must be 1 or more; pause and maxtime cannot be negative.")
   since <- parse_day(since, "since"); until <- parse_day(until, "until")
   if (!is.null(since) && !is.null(until) && since > until) gly_stop("since is later than until.")
@@ -146,7 +158,7 @@ gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search
   targets <- list(account = account, thread = thread, search = search, hashtag = hashtag, followers = followers,
     following = following, reposters = reposters, likers = likers, quotes = quotes, findaccounts = findaccounts,
     listmembers = listmembers, listposts = listposts, packmembers = packmembers, feed = feed, community = community,
-    repository = repository, history = history, product = product, movie = movie, tv = tv, party = party,
+    repository = repository, history = history, product = product, party = party,
     company = company, folder = folder, sitting = sitting, book = book, url = url, file = file)
   targets <- targets[!vapply(targets, is.null, TRUE)]
   for (f in names(flags)[flags]) targets[[f]] <- TRUE
@@ -170,9 +182,9 @@ gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search
       targets$community <- targets$repository; targets$repository <- NULL
     }
     if (platform == "mastodon" && !nzchar(server) && (token || home)) server <- get_key("mastodon_server", keyfile)
-    for (o in c("product", "movie", "tv", "latest", "party", "company", "folder", "history", "sitting", "book", "url", "file"))
+    for (o in c("product", "latest", "party", "company", "folder", "history", "sitting", "book", "url", "file"))
       if (!is.null(targets[[o]])) gly_stop(o, " does not apply to ", platform)
-    for (o in c("country", "house", "form", "version"))
+    for (o in c("house", "form", "version"))
       if (!is.null(get(o))) gly_stop(o, " does not apply to ", platform)
     limit <- limit %||% if (!is.null(thread)) 1e6 else 100
     if (temp_job) on.exit(unlink(dir, recursive = TRUE))

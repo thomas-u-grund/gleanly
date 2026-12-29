@@ -11,7 +11,7 @@ gly_sources <- function() {
     hackernews = c("account search thread frontpage", ""), lemmy = c("community thread account search public", ""),
     youtube = c("thread", "youtube"), github = c("repository thread", "github (optional)"),
     stackexchange = c("search thread", "stackexchange (optional)"), wikipedia = c("thread history account", ""))
-  keys <- c(tmdb = "tmdb", congress = "datagov", regulations = "datagov", manifesto = "manifesto", guardian = "guardian",
+  keys <- c(congress = "datagov", regulations = "datagov", manifesto = "manifesto",
             openalex = "openalex (optional)", sec = "sec_contact", courtlistener = "courtlistener")
   others <- setdiff(all_sources, names(social))
   data.frame(source = c(names(social), others),

@@ -1,17 +1,16 @@
 # Reviews, speeches, documents, news, research (stata/_gly_docs.ado). The answers are read by the same C++ code as in
 # the Stata package (src/), which writes rows to a CSV file.
 
-review_sources <- c("steam", "appstore", "tmdb", "bundestag", "hansard", "riksdag", "polymarket", "manifold")
+review_sources <- c("steam", "bundestag", "hansard", "riksdag", "manifold")
 further_sources <- c("europarl", "congress", "canada", "austria", "switzerland", "norway", "finland", "parlamint",
-  "regulations", "federalregister", "ungd", "manifesto", "centralbanks", "petitions", "guardian", "gdelt", "rss",
+  "regulations", "federalregister", "ungd", "manifesto", "centralbanks", "petitions", "gdelt", "rss",
   "openalex", "crossref", "arxiv", "pubmed", "discourse", "podcast", "sec", "courtlistener", "gutenberg", "web")
 
-offered <- list(steam = "product", appstore = "product", tmdb = c("movie", "tv"),
-  bundestag = c("latest", "search", "sitting"), hansard = c("latest", "search"), riksdag = "latest",
-  polymarket = "thread", manifold = "thread", europarl = "latest", congress = "latest", canada = "latest",
+offered <- list(steam = "product", bundestag = c("latest", "search", "sitting"), hansard = c("latest", "search"), riksdag = "latest",
+  manifold = "thread", europarl = "latest", congress = "latest", canada = "latest",
   austria = "latest", switzerland = c("latest", "search"), norway = "latest", finland = "latest", parlamint = "folder",
   regulations = "search", federalregister = c("latest", "search"), ungd = "folder", manifesto = "party",
-  centralbanks = "latest", petitions = c("latest", "search"), guardian = c("latest", "search"),
+  centralbanks = "latest", petitions = c("latest", "search"),
   gdelt = "search", rss = "feed", openalex = "search", crossref = "search", arxiv = "search", pubmed = "search",
   wikipedia = "thread", discourse = c("latest", "thread"), podcast = "feed", sec = "company", courtlistener = "search",
   gutenberg = c("search", "book"), web = c("url", "file"))
@@ -20,7 +19,7 @@ doc_columns <- c("platform", "id", "author", "name", "date", "text", "replyto", 
   "language", "repost", "rating", "party", "title")
 
 # the sources that group by something other than a party: that goes into category
-category_sources <- c("federalregister", "guardian", "gdelt", "regulations", "pubmed", "openalex", "crossref",
+category_sources <- c("federalregister", "gdelt", "regulations", "pubmed", "openalex", "crossref",
                       "arxiv", "courtlistener")
 
 read_doc_csv <- function(csv) {
@@ -387,13 +386,6 @@ docs_collect <- function(platform, what, value, limit, pause, sitting, sittings,
       if (what == "search") first <- paste0(first, "&q=", enc)
       spec <- "items=data;id=id;date=attributes.created_at;title=attributes.action;likes=attributes.signature_count;text=attributes.action+attributes.background+attributes.additional_details;language==en;url=https://petition.parliament.uk/petitions/{id};next=links.next"
       paging <- "link"
-    } else if (platform == "guardian") {
-      first <- "https://content.guardianapis.com/search?page-size=50&show-fields=bodyText%2Cbyline&order-by=newest"
-      if (what == "search") first <- paste0(first, "&q=", enc)
-      if (!is.null(since)) first <- paste0(first, "&from-date=", from)
-      if (!is.null(until)) first <- paste0(first, "&to-date=", to)
-      spec <- "items=response.results;id=id;author=fields.byline;date=webPublicationDate;title=webTitle;text=raw:fields.bodyText;url=webUrl;party=sectionName;language==en"
-      paging <- "number"; param <- "page"; start <- 1; service <- "guardian"
     } else if (platform == "gdelt") {
       first <- paste0("https://api.gdeltproject.org/api/v2/doc/doc?query=", enc, "&mode=artlist&format=json&maxrecords=", min(limit, 250), "&sort=datedesc")
       spec <- "items=articles;id=url;author=domain;date=seendate;title=title;text=title;url=url;language=language;party=sourcecountry"
@@ -422,18 +414,17 @@ docs_collect <- function(platform, what, value, limit, pause, sitting, sittings,
     }
     doc_pages(s, first, paste0("map.", platform), spec, paging, param, start, limit, service)
   } else {
-    docs_reviews(s, platform, what, value, enc, limit, sitting, sittings, term, house, since, until, language, country)
+    docs_reviews(s, platform, what, value, enc, limit, sitting, sittings, term, house, since, until, language)
   }
   list(data = shape_docs(read_doc_csv(csv), platform), requests = s$n)
 }
 
 # reviews, the parliaments of Germany, the United Kingdom and Sweden, prediction markets
-docs_reviews <- function(s, platform, what, value, enc, limit, sitting, sittings, term, house, since, until, language, country) {
-  service <- if (platform == "tmdb") "tmdb" else ""
+docs_reviews <- function(s, platform, what, value, enc, limit, sitting, sittings, term, house, since, until, language) {
   take <- function(total) total >= limit
   append <- FALSE; total <- 0
   page <- function(url, kind, server = "") {
-    r <- doc_page(s, url, kind, server = server, append = append, service = service)
+    r <- doc_page(s, url, kind, server = server, append = append)
     append <<- TRUE
     r
   }
@@ -448,20 +439,6 @@ docs_reviews <- function(s, platform, what, value, enc, limit, sitting, sittings
       total <- total + r$new
       if (!r$new || take(total) || !nzchar(r$nxt) || r$nxt == cursor || s$n >= 1000) break
       cursor <- r$nxt
-    }
-  } else if (platform == "polymarket") {
-    slug <- url_enc(sub("^.*/event/([^/?#]+).*$", "\\1", value))
-    e <- doc_page(s, paste0("https://gamma-api.polymarket.com/events?slug=", slug), "polymarket.event")
-    name <- e$more[1]; series <- if (length(e$more) > 1) e$more[2] else ""
-    type <- "Event"; of <- e$nxt; offset <- 0
-    repeat {
-      r <- page(paste0("https://gamma-api.polymarket.com/comments?parent_entity_type=", type, "&parent_entity_id=", of,
-                       "&limit=100&offset=", offset, "&order=createdAt&ascending=false"), "polymarket.comments", name)
-      total <- total + r$new
-      # some events have their talk on the series they belong to
-      if (!total && type == "Event" && !is.na(series) && nzchar(series)) { type <- "Series"; of <- series; next }
-      if (r$N < 100 || !r$new || take(total) || s$n >= 1000) break
-      offset <- offset + 100
     }
   } else if (platform == "manifold") {
     slug <- url_enc(sub("^.*/", "", sub("[?#].*$", "", value)))
@@ -500,31 +477,12 @@ docs_reviews <- function(s, platform, what, value, enc, limit, sitting, sittings
     gly_say("Bundestag, term ", term, if (from == to) paste0(", sitting ", to) else paste0(", sittings ", from, " to ", to))
   } else {
     server <- ""
-    if (platform == "appstore") {
-      cc <- tolower(if (is.null(country)) "us" else country)
-      if (is.null(country) && length(m <- re_first("apps\\.apple\\.com/([a-z][a-z])/", value))) cc <- m[2]
-      app <- sub("^.*/id([0-9]+).*$", "\\1", value)
-      if (!grepl("^[0-9]+$", app)) gly_stop("product is the link of an app in the App Store, or its number")
-      first <- paste0("https://itunes.apple.com/", cc, "/rss/customerreviews/page=1/id=", app, "/sortby=mostrecent/json")
-      kind <- "appstore.reviews"
-    } else if (platform == "tmdb") {
-      id <- sub("^.*themoviedb\\.org/(movie|tv)/([0-9]+).*$", "\\2", value)
-      server <- value
-      if (!grepl("^[0-9]+$", id)) {
-        r <- doc_page(s, paste0("https://api.themoviedb.org/3/search/", what, "?query=", enc), "tmdb.search", service = service)
-        id <- r$nxt; server <- r$more[1]
-        if (!nzchar(id)) gly_stop("TMDB knows no such title")
-      } else server <- ""
-      first <- paste0("https://api.themoviedb.org/3/", what, "/", id, "/reviews?page=1")
-      kind <- "tmdb.reviews"
-    } else {
       first <- "https://hansard-api.parliament.uk/search/contributions/Spoken.json?queryParameters.take=100&queryParameters.orderBy=SittingDateDesc"
       if (what == "search") first <- paste0(first, "&queryParameters.searchTerm=", enc)
       if (house != "") first <- paste0(first, "&queryParameters.house=", house)
       if (!is.null(since)) first <- paste0(first, "&queryParameters.startDate=", format(since))
       if (!is.null(until)) first <- paste0(first, "&queryParameters.endDate=", format(until))
       kind <- "hansard.spoken"
-    }
     url <- first; skip <- 0; requests <- 0
     repeat {
       r <- page(url, kind, server)
@@ -533,18 +491,10 @@ docs_reviews <- function(s, platform, what, value, enc, limit, sitting, sittings
       if (!r$new || take(total) || s$n >= 1000) break
       # newest first: stop once a whole page is older than since
       if (!is.null(since) && all_older(s$page, since)) break
-      if (kind == "appstore.reviews") {
-        if (s$n >= 10) break
-        url <- sub("page=1/", paste0("page=", s$n + 1, "/"), first, fixed = TRUE)
-      } else if (kind == "tmdb.reviews") {
-        if (!nzchar(r$nxt)) break
-        url <- sub("page=1", paste0("page=", r$nxt), first, fixed = TRUE)
-      } else {
-        skip <- skip + 100
-        hits <- suppressWarnings(as.numeric(r$nxt))
-        if (!is.na(hits) && skip >= hits) break
-        url <- paste0(first, "&queryParameters.skip=", skip)
-      }
+      skip <- skip + 100
+      hits <- suppressWarnings(as.numeric(r$nxt))
+      if (!is.na(hits) && skip >= hits) break
+      url <- paste0(first, "&queryParameters.skip=", skip)
     }
   }
   invisible(NULL)

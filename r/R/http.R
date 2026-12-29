@@ -1,12 +1,10 @@
 # where a key may be sent, and how. A key goes to the service it belongs to and nowhere else.
 key_homes <- list(
   datagov = c("https://api.govinfo.gov/", "https://api.regulations.gov/"),
-  guardian = "https://content.guardianapis.com/",
   manifesto = "https://manifesto-project.wzb.eu/",
   courtlistener = "https://www.courtlistener.com/",
   github = "https://api.github.com/",
   openalex = "https://api.openalex.org/",
-  tmdb = "https://api.themoviedb.org/",
   sec = c("https://data.sec.gov/", "https://www.sec.gov/"),
   youtube = "https://www.googleapis.com/",
   stackexchange = "https://api.stackexchange.com/")
@@ -44,16 +42,10 @@ with_key <- function(url, service, key) {
     gly_stop("the ", service, " key is only sent to ", home[1])
   add <- function(u, q) paste0(u, if (grepl("?", u, fixed = TRUE)) "&" else "?", q)
   if (service %in% c("datagov", "manifesto", "openalex")) url <- add(url, paste0("api_key=", url_enc(key)))
-  if (service == "guardian") url <- add(url, paste0("api-key=", url_enc(key)))
   if (service == "stackexchange") url <- add(url, paste0("key=", url_enc(key)))
   if (service == "courtlistener") headers["Authorization"] <- paste("Token", key)
   if (service %in% c("github", "bearer")) headers["Authorization"] <- paste("Bearer", key)
   if (service == "youtube") headers["x-goog-api-key"] <- key
-  if (service == "tmdb") {
-    # a v3 API key goes into the address, a read access token into the header
-    if (grepl("^[0-9a-f]{32}$", key)) url <- add(url, paste0("api_key=", key))
-    else headers["Authorization"] <- paste("Bearer", key)
-  }
   if (service == "sec") agent <- paste("gleanly", key)
   list(url = url, headers = headers, agent = agent)
 }
