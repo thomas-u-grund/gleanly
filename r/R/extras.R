@@ -12,7 +12,7 @@ gly_sources <- function() {
     youtube = c("thread", "youtube"), github = c("repository thread", "github (optional)"),
     stackexchange = c("search thread", "stackexchange (optional)"), wikipedia = c("thread history account", ""))
   keys <- c(tmdb = "tmdb", congress = "datagov", regulations = "datagov", manifesto = "manifesto", guardian = "guardian",
-            nyt = "nyt", openalex = "openalex (optional)", sec = "sec_contact", courtlistener = "courtlistener")
+            openalex = "openalex (optional)", sec = "sec_contact", courtlistener = "courtlistener")
   others <- setdiff(all_sources, names(social))
   data.frame(source = c(names(social), others),
     what = c(vapply(social, function(x) x[1], ""), vapply(offered[others], paste, "", collapse = " ")),

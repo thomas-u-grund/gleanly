@@ -214,10 +214,6 @@ S("guardian", "The Guardian", G, "an article", "Articles with their full text.",
   [ex("guardian_search", "Articles on a subject", '"guardian", search = "climate", limit = 20', "guardian, search(climate) limit(20)", "mock", cols=("date", "category", "title"), mock="data:guardian")],
   [("latest", "the newest articles"), ("search", "words")], key=news_key("guardian", ["Register at open-platform.theguardian.com.", "Put the key you receive after guardian = ."]),
   terms="Read the Open Platform terms. The articles are under copyright.", limits="Set by the key you get.", notes="The section is in category.", url="https://open-platform.theguardian.com")
-S("nyt", "New York Times", G, "an article: headline, summary and opening lines", "Not the full article.",
-  [ex("nyt_search", "Articles on a subject", '"nyt", search = "climate", limit = 10', "nyt, search(climate) limit(10)", "mock", cols=("date", "category", "title"), mock="data:nyt")],
-  [("search", "words")], key=news_key("nyt", ["Register at developer.nytimes.com and make an app.", "Switch on the Article Search API for it.", "Put the key after nyt = ."]),
-  terms="Read the developer terms. The texts are under copyright.", limits="gleanly waits 12 seconds between requests.", url="https://developer.nytimes.com")
 S("gdelt", "GDELT", G, "the headline of a news article", "Headlines from news sites worldwide.",
   [ex("gdelt_search", "Headlines with a word", '"gdelt", search = "climate", limit = 5', "gdelt, search(climate) limit(5)", cols=("date", "category", "title"))],
   [("search", "words")], limits="At most 250 per collection. The service turns away frequent requests; wait and try again.", notes="The source country is in category; text is the headline.", url="https://www.gdeltproject.org")

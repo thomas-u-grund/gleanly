@@ -2,7 +2,6 @@
 key_homes <- list(
   datagov = c("https://api.govinfo.gov/", "https://api.regulations.gov/"),
   guardian = "https://content.guardianapis.com/",
-  nyt = "https://api.nytimes.com/",
   manifesto = "https://manifesto-project.wzb.eu/",
   courtlistener = "https://www.courtlistener.com/",
   github = "https://api.github.com/",
@@ -45,7 +44,7 @@ with_key <- function(url, service, key) {
     gly_stop("the ", service, " key is only sent to ", home[1])
   add <- function(u, q) paste0(u, if (grepl("?", u, fixed = TRUE)) "&" else "?", q)
   if (service %in% c("datagov", "manifesto", "openalex")) url <- add(url, paste0("api_key=", url_enc(key)))
-  if (service %in% c("guardian", "nyt")) url <- add(url, paste0("api-key=", url_enc(key)))
+  if (service == "guardian") url <- add(url, paste0("api-key=", url_enc(key)))
   if (service == "stackexchange") url <- add(url, paste0("key=", url_enc(key)))
   if (service == "courtlistener") headers["Authorization"] <- paste("Token", key)
   if (service %in% c("github", "bearer")) headers["Authorization"] <- paste("Bearer", key)
@@ -88,6 +87,7 @@ fetch_to <- function(url, dest, n, platform, service = "", key = "", post = NULL
     res <- http_once(req$url, req$headers, post = post, secret = secret, agent = req$agent)
     # worth another try: no connection, "too many requests", trouble at the server
     if (res$ok || !(res$status == 0 || res$status == 429 || res$status >= 500) || try == tries) break
+    gly_alive(platform, paste0("no answer yet; waiting ", 5 * 4^(try - 1), " s, then attempt ", try + 1, " of ", tries))
     Sys.sleep(5 * 4^(try - 1))
   }
   if (res$ok) writeBin(res$body, dest)

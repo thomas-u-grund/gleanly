@@ -25,11 +25,6 @@ global GLY_MOCK "`repo'/tests/data/guardian"
 gleanly guardian, latest limit(1) pause(0) clear
 assert author[1] == "Sam Writer" & title[1] == "A headline" & text[1] == "Body of the article." & category[1] == "World" & party[1] == ""
 
-// nyt
-global GLY_MOCK "`repo'/tests/data/nyt"
-gleanly nyt, search(x) limit(1) pause(0) clear
-assert title[1] == "Head" & strpos(text[1], "Short.") & strpos(text[1], "Lead.")
-
 // manifesto
 global GLY_MOCK "`repo'/tests/data/manifesto"
 gleanly manifesto, party(41113_202109) pause(0) clear

@@ -55,7 +55,7 @@ program define _gly_get, rclass
         if "`platform'" == "`short'" local platform = substr("`long'", 2, .)
     }
     local social bluesky mastodon hackernews lemmy youtube github stackexchange wikipedia
-    local other steam appstore tmdb bundestag hansard riksdag polymarket manifold europarl congress canada austria switzerland norway finland parlamint regulations federalregister ungd manifesto centralbanks petitions guardian nyt gdelt rss openalex crossref arxiv pubmed discourse podcast sec courtlistener gutenberg web
+    local other steam appstore tmdb bundestag hansard riksdag polymarket manifold europarl congress canada austria switzerland norway finland parlamint regulations federalregister ungd manifesto centralbanks petitions guardian gdelt rss openalex crossref arxiv pubmed discourse podcast sec courtlistener gutenberg web
     if !`: list platform in social' & !`: list platform in other' {
         display as error "{p 0 0 2}gleanly: `platform' is neither a subcommand nor a source. The sources are: `social' `other'. See {help gleanly}.{p_end}"
         exit 198
@@ -93,6 +93,9 @@ program define _gly_get, rclass
             exit 4
         }
     }
+
+    global GLY_T0 = clock("`c(current_date)' `c(current_time)'", "DMYhms")
+    _gly_alive `platform' "started; a line follows for each step"
 
     * ---- who reads it
     local reader = cond(`: list platform in social', "social", "other")
@@ -513,7 +516,10 @@ program _gly_fetch, rclass
 		local rc = _rc
 		if `rc' == 0 continue, break
 		// the platform does not answer, or says "too many requests": wait longer each time
-		if `try' < 4 sleep `=5000 * 4^(`try' - 1)'
+		if `try' < 4 {
+			_gly_alive `platform' "no answer yet; waiting `=5 * 4^(`try' - 1)' s, then attempt `=`try' + 1' of 4"
+			sleep `=5000 * 4^(`try' - 1)'
+		}
 	}
 	return scalar rc = `rc'
 end
@@ -1978,7 +1984,7 @@ program _gly_config, rclass
     _gly_cfgpath
     local path `"`r(path)'"'
     local plain bluesky_handle mastodon_server sec_contact
-    local secret bluesky_app_password mastodon_token youtube tmdb github stackexchange datagov guardian nyt manifesto courtlistener openalex
+    local secret bluesky_app_password mastodon_token youtube tmdb github stackexchange datagov guardian manifesto courtlistener openalex
     if "`sub'" == "path" {
         display as text "keys file: " as result `"`path'"'
         return local path `"`path'"'
@@ -1999,7 +2005,7 @@ program _gly_config, rclass
             "# Optional, for higher limits. GitHub: a token without scopes; Stack Exchange: stackapps.com; OpenAlex" ///
             "github =" "stackexchange =" "openalex =" "" ///
             "# US Congressional Record and regulations.gov: api.data.gov/signup" "datagov =" "" ///
-            "# The Guardian: open-platform.theguardian.com" "guardian =" "" "# New York Times: developer.nytimes.com" "nyt =" "" ///
+            "# The Guardian: open-platform.theguardian.com" "guardian =" "" ///
             "# Manifesto Project: manifesto-project.wzb.eu, account, API key" "manifesto =" "" ///
             "# CourtListener: courtlistener.com, account, API token" "courtlistener =" "" ///
             "# SEC filings: no key, but the SEC wants to know who asks: your name and e-mail" "sec_contact =" {

@@ -16,7 +16,7 @@ program define _gly_docs, rclass
         if "`platform'" == "`short'" local platform = substr("`long'", 2, .)
     }
     local platforms steam appstore tmdb bundestag hansard riksdag polymarket manifold
-    local further europarl congress canada austria switzerland norway finland parlamint regulations federalregister ungd manifesto centralbanks petitions guardian nyt gdelt rss openalex crossref arxiv pubmed wikipedia stackexchange github discourse podcast sec courtlistener gutenberg web
+    local further europarl congress canada austria switzerland norway finland parlamint regulations federalregister ungd manifesto centralbanks petitions guardian gdelt rss openalex crossref arxiv pubmed wikipedia stackexchange github discourse podcast sec courtlistener gutenberg web
     local platforms `platforms' `further'
     if !`: list platform in platforms' {
         display as error "the platform is one of: `platforms' (or keys)"
@@ -45,7 +45,6 @@ program define _gly_docs, rclass
     local offered_centralbanks latest
     local offered_petitions latest search
     local offered_guardian latest search
-    local offered_nyt search
     local offered_gdelt search
     local offered_rss feed
     local offered_openalex search
@@ -375,7 +374,7 @@ program define _gly_docs, rclass
         label variable rating "rating given with a review"
         * some sources group by something other than a party: that goes into category, party stays empty
         quietly generate str1 category = ""
-        if inlist("`platform'", "federalregister", "guardian", "nyt", "gdelt", "regulations", "pubmed", "openalex", "crossref", "arxiv") | "`platform'" == "courtlistener" {
+        if inlist("`platform'", "federalregister", "guardian", "gdelt", "regulations", "pubmed", "openalex", "crossref", "arxiv") | "`platform'" == "courtlistener" {
             quietly replace category = party
             quietly replace party = ""
         }
@@ -412,6 +411,7 @@ end
 * One request. The global GLY_MOCK names a folder of saved answers (platform_1.json, ...) used by the tests.
 program define _gly_doc_get
     args url dest platform n service keyfile
+    _gly_alive `platform' "request `n' ..."
     if `"$GLY_MOCK"' != "" {
         global GLY_LAST`n' : copy local url
         quietly copy `"$GLY_MOCK/`platform'_`n'.json"' `"`dest'"', replace
@@ -1036,18 +1036,6 @@ program define _gly_doc_further, rclass
             local start 1
             local service guardian
         }
-        if "`platform'" == "nyt" {
-            local first https://api.nytimes.com/svc/search/v2/articlesearch.json?sort=newest&q=`enc'
-            if "`since'" != "" local first `first'&begin_date=`=subinstr("`from'", "-", "", .)'
-            if "`until'" != "" local first `first'&end_date=`=subinstr("`to'", "-", "", .)'
-            local spec items=response.docs;id=_id;author=byline.original;date=pub_date;title=headline.main
-            local spec `spec';text=headline.main+abstract+lead_paragraph;url=web_url;party=section_name;language==en
-            local paging number
-            local param page
-            local start 0
-            local service nyt
-            local common platform(`platform') page(`page') csv(`csv') pause(`=max(`pause', 12)') keyfile(`"`keyfile'"')
-        }
         if "`platform'" == "gdelt" {
             local first https://api.gdeltproject.org/api/v2/doc/doc?query=`enc'&mode=artlist&format=json&maxrecords=`=min(`limit', 250)'&sort=datedesc
             local spec items=articles;id=url;author=domain;date=seendate;title=title;text=title;url=url;language=language;party=sourcecountry
@@ -1456,7 +1444,6 @@ void _gly_curlfile(string scalar cfg, string scalar url, string scalar dest, str
     if (strpos(key, q) | strpos(key, char(10))) _error("the key is not one line of text")
     if (service == "datagov") home = ("https://api.govinfo.gov/", "https://api.regulations.gov/")
     else if (service == "guardian") home = "https://content.guardianapis.com/"
-    else if (service == "nyt") home = "https://api.nytimes.com/"
     else if (service == "manifesto") home = "https://manifesto-project.wzb.eu/"
     else if (service == "courtlistener") home = "https://www.courtlistener.com/"
     else if (service == "github") home = "https://api.github.com/"
@@ -1469,7 +1456,7 @@ void _gly_curlfile(string scalar cfg, string scalar url, string scalar dest, str
     for (i = 1; i <= cols(home); i++) if (substr(url, 1, strlen(home[i])) == home[i]) ok = 1
     if (!ok) _error("the " + service + " key is only sent to " + home[1])
     if (service == "datagov" | service == "manifesto") address = address + (strpos(address, "?") ? "&" : "?") + "api_key=" + key
-    if (service == "guardian" | service == "nyt") address = address + (strpos(address, "?") ? "&" : "?") + "api-key=" + key
+    if (service == "guardian") address = address + (strpos(address, "?") ? "&" : "?") + "api-key=" + key
     if (service == "openalex") address = address + (strpos(address, "?") ? "&" : "?") + "api_key=" + key
     if (service == "courtlistener") header = "Authorization: Token " + key
     if (service == "github") header = "Authorization: Bearer " + key

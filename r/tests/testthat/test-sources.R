@@ -30,8 +30,6 @@ test_that("government, news and research are read", {
   d <- one("guardian", latest = TRUE, limit = 1)
   expect_equal(d$author[1], "Sam Writer"); expect_equal(d$title[1], "A headline")
   expect_equal(d$text[1], "Body of the article."); expect_equal(d$category[1], "World"); expect_equal(d$party[1], "")
-  d <- one("nyt", search = "x", limit = 1)
-  expect_equal(d$title[1], "Head"); expect_match(d$text[1], "Short."); expect_match(d$text[1], "Lead.")
   d <- one("manifesto", party = "41113_202109")
   expect_equal(d$text, "First sentence.\nSecond sentence."); expect_equal(d$id, "41113_202109")
   d <- one("courtlistener", search = "x", limit = 1)

@@ -1,6 +1,12 @@
 
 gly_stop <- function(...) stop("gleanly: ", ..., call. = FALSE)
 gly_say <- function(...) message(...)
+
+# one line that says gleanly is still at work, and for how long
+gly_alive <- function(platform, what) {
+  t0 <- gly_env$t0
+  gly_say("  gleanly ", platform, ": ", what, if (!is.null(t0)) paste0(" (", round(now_seconds() - t0), " s so far)"))
+}
 nz <- function(x) !is.null(x) && length(x) == 1 && !is.na(x) && nzchar(x)
 or_empty <- function(x) if (is.null(x) || !length(x) || is.na(x[1])) "" else as.character(x[1])
 `%||%` <- function(a, b) if (is.null(a)) b else a

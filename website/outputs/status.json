@@ -309,16 +309,6 @@
   "mode": "live",
   "ok": true
  },
- "nyt_search.r": {
-  "date": "29 December 2026",
-  "mode": "mock",
-  "ok": true
- },
- "nyt_search.stata": {
-  "date": "29 December 2026",
-  "mode": "mock",
-  "ok": true
- },
  "openalex_search.r": {
   "date": "29 December 2026",
   "mode": "live",

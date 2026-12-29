@@ -3,7 +3,7 @@
 
 review_sources <- c("steam", "appstore", "tmdb", "bundestag", "hansard", "riksdag", "polymarket", "manifold")
 further_sources <- c("europarl", "congress", "canada", "austria", "switzerland", "norway", "finland", "parlamint",
-  "regulations", "federalregister", "ungd", "manifesto", "centralbanks", "petitions", "guardian", "nyt", "gdelt", "rss",
+  "regulations", "federalregister", "ungd", "manifesto", "centralbanks", "petitions", "guardian", "gdelt", "rss",
   "openalex", "crossref", "arxiv", "pubmed", "discourse", "podcast", "sec", "courtlistener", "gutenberg", "web")
 
 offered <- list(steam = "product", appstore = "product", tmdb = c("movie", "tv"),
@@ -11,7 +11,7 @@ offered <- list(steam = "product", appstore = "product", tmdb = c("movie", "tv")
   polymarket = "thread", manifold = "thread", europarl = "latest", congress = "latest", canada = "latest",
   austria = "latest", switzerland = c("latest", "search"), norway = "latest", finland = "latest", parlamint = "folder",
   regulations = "search", federalregister = c("latest", "search"), ungd = "folder", manifesto = "party",
-  centralbanks = "latest", petitions = c("latest", "search"), guardian = c("latest", "search"), nyt = "search",
+  centralbanks = "latest", petitions = c("latest", "search"), guardian = c("latest", "search"),
   gdelt = "search", rss = "feed", openalex = "search", crossref = "search", arxiv = "search", pubmed = "search",
   wikipedia = "thread", discourse = c("latest", "thread"), podcast = "feed", sec = "company", courtlistener = "search",
   gutenberg = c("search", "book"), web = c("url", "file"))
@@ -20,7 +20,7 @@ doc_columns <- c("platform", "id", "author", "name", "date", "text", "replyto", 
   "language", "repost", "rating", "party", "title")
 
 # the sources that group by something other than a party: that goes into category
-category_sources <- c("federalregister", "guardian", "nyt", "gdelt", "regulations", "pubmed", "openalex", "crossref",
+category_sources <- c("federalregister", "guardian", "gdelt", "regulations", "pubmed", "openalex", "crossref",
                       "arxiv", "courtlistener")
 
 read_doc_csv <- function(csv) {
@@ -56,6 +56,7 @@ doc_session <- function(platform, pause, keyfile) {
 
 doc_get <- function(s, url, service = "", post = NULL, dest = s$page) {
   s$n <- s$n + 1L
+  gly_alive(s$platform, paste0("request ", s$n, " ..."))
   key <- ""
   if (nzchar(service) && service != "web" && is.null(mock_dir())) {
     name <- if (service == "sec") "sec_contact" else service
@@ -393,13 +394,6 @@ docs_collect <- function(platform, what, value, limit, pause, sitting, sittings,
       if (!is.null(until)) first <- paste0(first, "&to-date=", to)
       spec <- "items=response.results;id=id;author=fields.byline;date=webPublicationDate;title=webTitle;text=raw:fields.bodyText;url=webUrl;party=sectionName;language==en"
       paging <- "number"; param <- "page"; start <- 1; service <- "guardian"
-    } else if (platform == "nyt") {
-      first <- paste0("https://api.nytimes.com/svc/search/v2/articlesearch.json?sort=newest&q=", enc)
-      if (!is.null(since)) first <- paste0(first, "&begin_date=", gsub("-", "", from))
-      if (!is.null(until)) first <- paste0(first, "&end_date=", gsub("-", "", to))
-      spec <- "items=response.docs;id=_id;author=byline.original;date=pub_date;title=headline.main;text=headline.main+abstract+lead_paragraph;url=web_url;party=section_name;language==en"
-      paging <- "number"; param <- "page"; start <- 0; service <- "nyt"
-      if (is.null(mock_dir())) s$pause <- max(pause, 12)
     } else if (platform == "gdelt") {
       first <- paste0("https://api.gdeltproject.org/api/v2/doc/doc?query=", enc, "&mode=artlist&format=json&maxrecords=", min(limit, 250), "&sort=datedesc")
       spec <- "items=articles;id=url;author=domain;date=seendate;title=title;text=title;url=url;language=language;party=sourcecountry"

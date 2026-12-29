@@ -1,6 +1,6 @@
 key_names_plain <- c("bluesky_handle", "mastodon_server", "sec_contact")
 key_names_secret <- c("bluesky_app_password", "mastodon_token", "youtube", "tmdb", "github", "stackexchange",
-  "datagov", "guardian", "nyt", "manifesto", "courtlistener", "openalex")
+  "datagov", "guardian", "manifesto", "courtlistener", "openalex")
 
 home_dir <- function() {
   h <- Sys.getenv(if (.Platform$OS.type == "windows") "USERPROFILE" else "HOME")
@@ -54,7 +54,7 @@ key_template <- c(
   "# Optional, for higher limits. GitHub: a token without scopes; Stack Exchange: stackapps.com; OpenAlex",
   "github =", "stackexchange =", "openalex =", "",
   "# US Congressional Record and regulations.gov: api.data.gov/signup", "datagov =", "",
-  "# The Guardian: open-platform.theguardian.com", "guardian =", "", "# New York Times: developer.nytimes.com", "nyt =", "",
+  "# The Guardian: open-platform.theguardian.com", "guardian =", "",
   "# Manifesto Project: manifesto-project.wzb.eu, account, API key", "manifesto =", "",
   "# CourtListener: courtlistener.com, account, API token", "courtlistener =", "",
   "# SEC filings: no key, but the SEC wants to know who asks: your name and e-mail", "sec_contact =")

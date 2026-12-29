@@ -81,6 +81,7 @@ end
 * r(status) is 0 when there was no complete answer. The global GLY_MOCK makes it read saved files, for the tests.
 program define _gly_web_get, rclass
     args url dest platform n accept
+    _gly_alive `platform' "fetching ..."
     tempfile hdr
     if `"$GLY_MOCK"' != "" {
         global GLY_LAST`n' : copy local url

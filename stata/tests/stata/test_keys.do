@@ -27,7 +27,7 @@ assert _rc == 198
 shell chmod 600 "`dir'/keys.txt"
 
 // a missing key is said before anything is asked
-capture noisily gleanly nyt, search(x) clear
+capture noisily gleanly manifesto, party(41320_202109) clear
 assert _rc == 601
 
 capture erase "`dir'/port.txt"

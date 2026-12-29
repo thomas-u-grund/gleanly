@@ -139,6 +139,9 @@ gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search
     thread <- history; history <- NULL; social <- TRUE
   }
 
+  gly_env$t0 <- now_seconds()
+  gly_alive(platform, "started; a line follows for each step")
+
   flags <- c(public = public, frontpage = frontpage, home = home, latest = latest)
   targets <- list(account = account, thread = thread, search = search, hashtag = hashtag, followers = followers,
     following = following, reposters = reposters, likers = likers, quotes = quotes, findaccounts = findaccounts,

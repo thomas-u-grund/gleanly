@@ -192,7 +192,7 @@ WANT = [
         ("bluesky", "A Bluesky account"), ("mastodon", "A Mastodon account"), ("github", "Problems and requests of a software project"),
         ("rss", "New items of a website (its feed)"), ("podcast", "What is said in a podcast")]),
     ("news", "News", [("gdelt", "Headlines from news sites worldwide"), ("rss", "Any news site that offers a feed"),
-        ("guardian", "Full articles of The Guardian"), ("nyt", "New York Times headlines and summaries")]),
+        ("guardian", "Full articles of The Guardian")]),
     ("research", "Research abstracts", [("openalex", "Research of all fields"), ("crossref", "Publisher records"), ("arxiv", "Preprints"), ("pubmed", "Medicine and life sciences")]),
     ("reviews", "Reviews and ratings", [("steam", "Computer games"), ("tmdb", "Films and series"), ("appstore", "Apps")]),
     ("official", "Official documents, petitions, courts, companies", [

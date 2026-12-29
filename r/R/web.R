@@ -9,6 +9,7 @@ gutenberg_home <- "https://gutenberg.pglaf.org/cache/epub"
 web_get <- function(s, url, accept, max_bytes = 20e6, seconds = 120) {
   s$n <- s$n + 1L
   gly_env$urls[[as.character(s$n)]] <- url
+  gly_alive(s$platform, "fetching ...")
   mock <- mock_dir()
   if (!is.null(mock)) {
     f <- file.path(mock, sprintf("%s_%s.json", s$platform, s$n))

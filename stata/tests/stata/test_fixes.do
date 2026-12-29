@@ -56,9 +56,6 @@ assert !strpos("$GLY_LAST1", "to-date")
 global GLY_MOCK "`repo'/tests/data/federalregister"
 gleanly federalregister, latest since(2026-12-01) until(2026-12-31) pause(0) clear
 assert strpos("$GLY_LAST1", "%5Bpublication_date%5D%5Bgte%5D=2026-12-01") & strpos("$GLY_LAST1", "%5Bpublication_date%5D%5Blte%5D=2026-12-31")
-global GLY_MOCK "`repo'/tests/data/nyt"
-gleanly nyt, search(x) since(2000-01-01) until(2030-12-31) limit(1) pause(0) clear
-assert strpos("$GLY_LAST1", "&begin_date=20000101&end_date=20301231")
 
 global GLY_MOCK
 display "PASS test_fixes"

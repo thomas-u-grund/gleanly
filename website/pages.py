@@ -285,7 +285,7 @@ def build_pages():
 %s
 <p>These figures were read in December 2026 and change. gleanly waits when a service says that few requests are left. Do not work around a limit: a refused request means stop, or try later.</p>
 <h2 id="old">Going back in time</h2>
-<p><code>latest</code> starts from the newest. Hansard, the Federal Register, the Guardian and the New York Times are given <code>since</code> and <code>until</code>; for the European Parliament and Congress they choose the days read; for most other sources older texts are dropped after they arrive.</p>
+<p><code>latest</code> starts from the newest. Hansard, the Federal Register and the Guardian are given <code>since</code> and <code>until</code>; for the European Parliament and Congress they choose the days read; for most other sources older texts are dropped after they arrive.</p>
 """ % table(["Source", "Limit"], [['<a href="sources/%s.html">%s</a>' % (s["id"], esc(s["name"])), esc(s["limits"])] for s in SOURCES if s["limits"]]))
 
     page("ethics.html", "Terms and data protection", """

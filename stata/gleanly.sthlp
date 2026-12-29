@@ -51,7 +51,6 @@ with a login {opt sea:rch(words)} {opt hash:tag(tag)} {opt home}{p_end}
 {p2col:{cmd:petitions}}{opt lat:est} or {opt sea:rch(words)}: UK Parliament petitions{p_end}
 {p2col:{it:News}}{p_end}
 {p2col:{cmd:guardian}}{opt lat:est} or {opt sea:rch(words)}; key{p_end}
-{p2col:{cmd:nyt}}{opt sea:rch(words)}: headlines and opening lines; key{p_end}
 {p2col:{cmd:gdelt}}{opt sea:rch(words)}: headlines of news worldwide{p_end}
 {p2col:{cmd:rss}}{opt feed(address)}: any RSS or Atom feed{p_end}
 {p2col:{it:Research}}{p_end}
@@ -125,13 +124,13 @@ A Hacker News search keeps stories and comments whose headline or text holds eve
 (spelling variants, longer words that start with it, and matches only in the author name or the web address are left out).
 Books and web pages: {opt limit()} is the number of books found by {opt search()} (default 100) or of addresses read (default
 all). Without a date a page is dropped by {opt since()} and {opt until()}.
-{opt since()} and {opt until()} are sent to the service by Hansard, the Federal Register, the Guardian and the New York Times
+{opt since()} and {opt until()} are sent to the service by Hansard, the Federal Register and the Guardian
 (and choose the days read for the European Parliament and Congress); for most other sources posts outside the period are dropped after they arrive, so an old period may need a large {opt limit()}.
 The App Store gives at most 500 reviews per country.
 
 {pstd}
 {it:party} is the party or group of a speaker in a parliament or a manifesto. What other sources group by is in {it:category}: the
-document type (Federal Register), the section (Guardian, New York Times), the journal (PubMed, OpenAlex, Crossref), the
+document type (Federal Register), the section (Guardian), the journal (PubMed, OpenAlex, Crossref), the
 agency (regulations.gov), the subject class (arXiv), the court (CourtListener) or the source country (GDELT).
 What a source does not give stays empty. For {cmd:hansard}, {it:party} is filled only when the speaker's label ends in
 the abbreviation of a party, such as (Lab) or (CB); it is empty for ministers named by office and often for later
@@ -165,7 +164,7 @@ contributions of a speaker.
 
 {phang}{bf:Parliaments.} A sitting is read at a time, newest first. The record of the last few days is often not out yet. The European Parliament's words of the chair are dropped only when the record names them "President". Canada comes through openparliament.ca, which is run by volunteers, not by Parliament. The Swiss service was closed for maintenance when this version was written, so that source has not been tried against it.{p_end}
 
-{phang}{bf:News.} The New York Times gives headlines, summaries and opening lines, not articles. GDELT gives headlines only. A feed gives what its publisher puts in it, often a summary. GDELT and OpenAlex turn away frequent requests without a key; wait and try again.{p_end}
+{phang}{bf:News.} GDELT gives headlines only. A feed gives what its publisher puts in it, often a summary. GDELT and OpenAlex turn away frequent requests without a key; wait and try again.{p_end}
 
 {phang}{bf:Courts and companies.} A CourtListener search returns excerpts, not whole opinions. SEC filings are long; {opt limit()} counts filings, at most 20 at a time.{p_end}
 
@@ -240,6 +239,12 @@ the terms of each site, to copyright, and to data protection law for any persona
 {pstd}
 Both are read whole; use {opt since()}, {opt until()} and {opt limit()} to take a part.
 
+{title:While it works}
+
+{pstd}
+{cmd:gleanly} says that it has started, then prints a line for each request or page, and when it has to wait, with the
+seconds gone by. A single slow request prints nothing until the answer is there. {cmd:quietly} turns the lines off.
+
 {title:Keys and logins}
 
 {pstd}
@@ -268,7 +273,7 @@ machine learning applications is excluded.{p_end}
 
 {phang}{bf:US Congress and regulations.gov} ({cmd:datagov =}): ask for a key at {it:https://api.data.gov/signup}; it arrives by e-mail.{p_end}
 
-{phang}{bf:The Guardian} ({cmd:guardian =}): register at {it:https://open-platform.theguardian.com}. {bf:New York Times} ({cmd:nyt =}): make an app at {it:https://developer.nytimes.com} and switch on the Article Search API; {cmd:gleanly} waits 12 seconds between requests to stay within its limit.{p_end}
+{phang}{bf:The Guardian} ({cmd:guardian =}): register at {it:https://open-platform.theguardian.com}.{p_end}
 
 {phang}{bf:Manifesto Project} ({cmd:manifesto =}): make an account at {it:https://manifesto-project.wzb.eu}; the key is on your account page. The keys of texts, such as 41320_202109 (party, year and month), are listed in its dataset.{p_end}
 
