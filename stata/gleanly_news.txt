@@ -1,7 +1,7 @@
 # What changed in gleanly: sources added, changed or removed. Newest first.
 # An entry starts with its date (year-month-day); gleanly news uses the dates to tell what is new.
 
-2026-12-29  version 1.0.0 (not yet released)
+2026-12-29  version 1.0.0 (first public version)
   Removed: guardian. Its terms forbid text and data mining and machine learning.
   Removed: tmdb. Its terms forbid use with machine learning or AI applications.
   Removed: appstore. Apple's terms forbid automated collection.

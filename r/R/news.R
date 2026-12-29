@@ -13,7 +13,7 @@ gly_news <- function(online = TRUE) {
     url <- getOption("gleanly.news_url", "https://raw.githubusercontent.com/thomas-u-grund/gleanly/main/stata/gleanly_news.txt")
     there <- tryCatch(suppressWarnings(readLines(url, warn = FALSE, encoding = "UTF-8")), error = function(e) NULL)
     if (is.null(there)) {
-      shown <- c(shown, "Could not look online for newer entries (no connection, or the repository is not public yet).")
+      shown <- c(shown, "Could not look online for newer entries (no connection).")
     } else if (newest(there) > newest(mine)) {
       shown <- c(shown, "Newer than what you have installed:", entries(there, newest(mine)), "To update, run the install line again.")
     } else {

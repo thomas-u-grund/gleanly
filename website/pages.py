@@ -170,7 +170,7 @@ def report_link(source=None, up=""):
 
 
 def report_form():
-    off = "" if FORM_KEY else '<p class="warn"><b>The form is not switched on yet.</b> It will send once gleanly is published.</p>'
+    off = "" if FORM_KEY else '<p class="warn"><b>The form is not switched on yet.</b> Until it is, please <a href="https://github.com/thomas-u-grund/gleanly/issues">open an issue on GitHub</a>.</p>'
     field = lambda label, inner: '<p><label><b>%s</b><br>%s</label></p>' % (label, inner)
     wide = 'style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px"'
     return ('<h1>Report a problem</h1><p>Something does not work, or a service changed its rules? Say what happened. No account is needed.</p>' + off +
@@ -225,7 +225,7 @@ def write_page(name, title, body, toc):
 <div class="frame"><nav class="side">%s</nav>
 <main>
 %s
-<footer>Thomas U. Grund, RWTH Aachen University. Free software under <a href="%slicence.html">GPL-3</a>. Not released yet.</footer>
+<footer>Thomas U. Grund, RWTH Aachen University. Free software under <a href="%slicence.html">GPL-3</a>.</footer>
 </main></div>
 <script src="%scopy.js?v=3"></script>
 </body></html>
@@ -283,7 +283,7 @@ def build_pages():
         ["Keys file", "<code>~/.gleanly/keys.txt</code>", "the same file"],
         ["Saved folders", "cannot be read by R", "cannot be read by Stata"],
         ["Pseudonyms", "own numbering", "own numbering: the two do not match"],
-        ["Tried on", "macOS; Windows and Linux plugins compile but have not been run in Stata", "tests run on macOS, Linux and Windows against made-up answers"]]),
+        ["Tried on", "macOS, Windows and Linux; keyed sources not yet tried on Windows and Linux", "tests run on macOS, Linux and Windows against made-up answers"]]),
         block("gleanly hansard, search(housing) house(commons) limit(50) clear", "Stata"), block('d <- gleanly("hansard", search = "housing", house = "commons", limit = 50)', "R")), False)
 
     step_ = lambda h, sid, text, ex: '<h2 id="%s">%s</h2><p>%s</p>%s' % (sid, h, text, example(BY_ID[ex]) if ex else "")
@@ -373,7 +373,7 @@ It is written by Thomas U. Grund, RWTH Aachen University.</p>
 <p>Services change their interfaces and rules. If a source stops working, or its terms have changed, please say so.</p>
 """ + report_link() + """
 <h2 id="cite">Cite</h2>
-<p>Grund, Thomas U. gleanly, version 1.0.0 (not yet released).</p>
+<p>Grund, Thomas U. gleanly, version 1.0.0. https://github.com/thomas-u-grund/gleanly</p>
 <h2 id="independent">Independent</h2>
 <p>gleanly is not affiliated with or endorsed by any of the services it reads. You are responsible for keeping to their terms, to copyright and to data protection law.</p>
 <p>gleanly sends nothing to its author: requests go from your computer to the service you ask. The author gets only what you choose to send with the report form.</p>
@@ -435,7 +435,7 @@ It is written by Thomas U. Grund, RWTH Aachen University.</p>
 <h1>Licence</h1>
 <p>gleanly is free software under the GNU General Public License, version 3 or later. The Stata package carries an additional permission to combine it with Stata (<code>COPYING.exception</code>). Third-party code keeps its own licence: the JSON library by Niels Lohmann (MIT) and StataCorp's plugin interface files (<code>stata/gleanly_thirdparty.txt</code>).</p>
 <p>The licence covers the software, not the texts you collect: those stay under the terms of their sources and the rights of their authors.</p>
-<p>To cite: Grund, Thomas U. gleanly, version 1.0.0 (not yet released).</p>
+<p>To cite: Grund, Thomas U. gleanly, version 1.0.0. https://github.com/thomas-u-grund/gleanly</p>
 """)
 
 

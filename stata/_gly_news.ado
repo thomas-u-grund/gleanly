@@ -12,7 +12,7 @@ program define _gly_news
     capture quietly copy `"`url'"' `"`online'"', replace
     display ""
     if _rc {
-        display as text "Could not look online for newer entries (no connection, or the repository is not public yet)."
+        display as text "Could not look online for newer entries (no connection)."
         exit
     }
     mata: st_local("have", _gly_news_date(st_local("mine")))

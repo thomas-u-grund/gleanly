@@ -1,5 +1,8 @@
 # gleanly
 
+**Documentation: https://thomas-u-grund.github.io/gleanly/**
+Start there: it takes you from installing to your first table, in Stata or in R.
+
 Collect public posts, comments, reviews, speeches, documents, news and research abstracts, books of Project Gutenberg and
 the text of web pages you list, as data, in Stata and in R.
 
@@ -7,7 +10,7 @@ the text of web pages you list, as data, in Stata and in R.
 |---|---|
 | `stata/` | the Stata package (Stata 17 or later), with its C and C++ sources and tests |
 | `r/` | the R package (R 4.1 or later) |
-| `website/` | the documentation pages |
+| `website/` | the [documentation website](https://thomas-u-grund.github.io/gleanly/) |
 | `tools/` | keeping the R package's copies of shared files in step |
 
 ```stata
@@ -17,7 +20,7 @@ help gleanly
 ```
 
 ```sh
-R CMD INSTALL r
+Rscript -e 'remotes::install_github("thomas-u-grund/gleanly", subdir = "r")'
 ```
 
 ```r
@@ -31,8 +34,9 @@ collections are not interchangeable between them, and the pseudonym numbering di
 
 ## Status (1.0.0)
 
-Not released yet. The tests run offline on made-up answers. The Stata package has been tested
-on macOS; its Windows and Linux plugins compile but have not been run in Stata.
+Version 1.0.0, the first public version. The tests run offline on made-up answers. The Stata package has been run on macOS,
+Windows and Linux (the sources that need a key only on macOS). Services change: if a source stops working, see the
+report page of the documentation.
 
 Every source and how to get its key: `help gleanly_sources` in Stata, `?gly_keys` in R. What was added, changed or
 removed: `gleanly news`, or `gleanly("news")` in R.

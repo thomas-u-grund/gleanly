@@ -1565,7 +1565,7 @@ export excel using "web_pages.xlsx", firstrow(variables) replace</code></pre></d
 d &lt;- gleanly("web", url = c("https://example.com/", "https://www.iana.org/help/example-domains"))
 head(data.frame(status = d$status, title = d$title, text = substr(d$text, 1, 40)), 3)
 write.csv(d, "web_pages.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> At least 1 second between requests to one site; robots.txt is obeyed. Pages over 20 MB are not read. One row per address, also for pages that could not be read: status is what the site answered and problem says why there is no text. Menus, scripts and footers are removed by simple rules, so compare some texts with their pages. Pages that build their text with JavaScript give little; PDF files are not read.</p><p><b>Terms:</b> You are responsible for keeping to the terms of each site, to copyright, and to data protection law for any personal data in the pages.</p></details>
-<footer>Thomas U. Grund, RWTH Aachen University. Free software under <a href="licence.html">GPL-3</a>. Not released yet.</footer>
+<footer>Thomas U. Grund, RWTH Aachen University. Free software under <a href="licence.html">GPL-3</a>.</footer>
 </main></div>
 <script src="copy.js?v=3"></script>
 </body></html>

@@ -7,7 +7,7 @@ from keyinfo import CHECKED, info
 from pages import BY_ID, report_link, block, code, esc, example, key_template, output, page, status, table
 
 OWNER = "thomas-u-grund/gleanly"
-PUBLIC = False   # set True on release day: "Start here" then shows the one-line install
+PUBLIC = True   # False: "Start here" shows how to install from a downloaded copy instead
 ST_PUBLIC = 'net install gleanly, from("https://raw.githubusercontent.com/%s/main/stata") replace' % OWNER
 R_PUBLIC = 'install.packages("remotes")\nremotes::install_github("%s", subdir = "r")' % OWNER
 BY_SOURCE = {s["id"]: s for s in SOURCES}
@@ -380,7 +380,7 @@ def source_page(s):
 # (message as printed, what it means, what to do, the command that produced it)
 ST_ERRORS = [
     ("command gleanly is unrecognized", "gleanly is not installed.", 'Do the <a href="index.html#path">installation</a>.', "gleanly hackernews, search(spreadsheet) clear"),
-    ("file https://raw.githubusercontent.com/thomas-u-grund/gleanly/main/stata/stata.toc not found", "Stata could not reach the download address.", "The repository is not public yet, or you are offline. Install from a copy.", ST_PUBLIC),
+    ("file https://raw.githubusercontent.com/thomas-u-grund/gleanly/main/stata/stata.toc not found", "Stata could not reach the download address.", "You are offline, or a firewall blocks GitHub. Try again later.", ST_PUBLIC),
     (".../stata/stata.toc not found", "Stata is not in the folder gleanly-main.", "Menu File, Change working directory, choose gleanly-main. Type <code>pwd</code> to check.", FROM_HERE),
     ("no; data in memory would be lost (use the option clear, or append)", "Stata holds data you have not saved.", "Save your data first, then add <code>clear</code> to the command.", "gleanly hackernews, search(spreadsheet)"),
     ("varlist not allowed", "The comma after the source is missing.", "Write <code>gleanly hackernews, search(...)</code>.", "gleanly hackernews search(spreadsheet) clear"),
@@ -404,7 +404,7 @@ ST_ERRORS = [
 R_ERRORS = [
     ('could not find function "gleanly"', "gleanly is not switched on.", "Run <code>library(gleanly)</code> first.", 'd <- gleanly("hackernews", search = "spreadsheet")'),
     ("there is no package called ‘gleanly’", "gleanly is not installed.", 'Do the <a href="index.html#path">installation</a>.', "library(gleanly)"),
-    ("HTTP error 404. Not Found", "R could not find the repository.", "It is not public yet. Install from a copy.", 'remotes::install_github("thomas-u-grund/gleanly", subdir = "r")'),
+    ("HTTP error 404. Not Found", "R could not find the repository.", "Check the spelling of the line and your connection, and run it again.", 'remotes::install_github("thomas-u-grund/gleanly", subdir = "r")'),
     ("Warning: invalid package ‘r’", "R is not in the folder gleanly-main.", "Set the working directory to gleanly-main; <code>getwd()</code> shows it.", 'install.packages("r", repos = NULL, type = "source")'),
     ("ERROR: compilation failed for package ‘gleanly’", "The compiler is missing or broken.", 'Install it: see <a href="index.html#need">what you need</a>.', "install.packages(...)"),
     ("unexpected symbol", "A comma or bracket is missing.", "Compare your line with the example.", 'd <- gleanly("hackernews" search = "spreadsheet")'),
@@ -511,7 +511,7 @@ def start_here():
             + '<h2 id="next">Next</h2><ul><li><a href="choose.html"><b>Choose a source</b></a>: parliaments, reviews, news, research, social networks.</li>'
               '<li><a href="larger.html"><b>Collect hundreds or thousands</b></a>, and carry on after a break.</li>'
               '<li><a href="start.html">Check, keep and count</a> what you collected.</li></ul>')
-    foot = '<p class="small">gleanly is not released yet. It is not affiliated with or endorsed by any of the services it reads.</p>'
+    foot = '<p class="small">gleanly is not affiliated with or endorsed by any of the services it reads.</p>'
     page("index.html", "Get texts from the web into a table", intro + path + foot, False)
 
 

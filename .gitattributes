@@ -1,0 +1,7 @@
+# so that GitHub names the repository by what it is: a Stata and an R package
+stata/native/third_party/**  linguist-vendored
+r/src/include/json.hpp       linguist-vendored
+# copies of the shared C++ readers in the R package (tools/sync-from-stata.sh)
+r/src/*.cpp                  linguist-generated
+r/src/include/**             linguist-generated
+website/**                   linguist-documentation

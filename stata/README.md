@@ -15,8 +15,8 @@ here with the commands below. The R package is in `../r`.
 
 ## Status (1.0.0)
 
-Not released. Tested on macOS (StataNow and Stata 17) against made-up answers; no live service is called by the tests.
-The plugins for Windows and Linux compile, but have not been run in Stata there.
+Version 1.0.0. Documentation: https://thomas-u-grund.github.io/gleanly/
+Run on macOS, Windows and Linux; the tests use made-up answers and call no live service.
 
 ## Build and test
 
