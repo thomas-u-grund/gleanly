@@ -7,11 +7,11 @@ the text of web pages you list, as data, in Stata and in R.
 |---|---|
 | `stata/` | the Stata package (Stata 17 or later), with its C and C++ sources and tests |
 | `r/` | the R package (R 4.1 or later) |
-| `website/` | the project page (not published) |
+| `website/` | the documentation pages |
 | `tools/` | keeping the R package's copies of shared files in step |
 
 ```stata
-net install gleanly, from("<this repository>/stata") replace
+net install gleanly, from("https://raw.githubusercontent.com/thomas-u-grund/gleanly/main/stata") replace
 gleanly hackernews, search(stata) limit(100) clear
 help gleanly
 ```
@@ -31,8 +31,11 @@ collections are not interchangeable between them, and the pseudonym numbering di
 
 ## Status (1.0.0)
 
-Not released; this repository is private. The tests run offline on made-up answers. The Stata package has been tested
+Not released yet. The tests run offline on made-up answers. The Stata package has been tested
 on macOS; its Windows and Linux plugins compile but have not been run in Stata.
+
+Every source and how to get its key: `help gleanly_sources` in Stata, `?gly_keys` in R. What was added, changed or
+removed: `gleanly news`, or `gleanly("news")` in R.
 
 ## Developing
 

@@ -150,8 +150,9 @@ conversations).}
 \item{saving}{A folder in which the collection is kept, so that it can be
 resumed, updated and reloaded with \code{\link[=gly_read]{gly_read()}}.}
 
-\item{resume}{\code{TRUE}: continue a stopped collection in \code{saving}
-(social networks).}
+\item{resume}{\code{TRUE}: continue a collection in \code{saving} that broke
+off. Social networks go on from the last page; other sources reuse the
+answers already kept and fetch the rest.}
 
 \item{update}{\code{TRUE}: fetch what is new into \code{saving}.}
 

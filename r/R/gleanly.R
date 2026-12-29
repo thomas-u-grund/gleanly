@@ -75,8 +75,9 @@ short_names <- c(hn = "hackernews", ep = "europarl", eu = "europarl", us = "cong
 #'   conversations).
 #' @param saving A folder in which the collection is kept, so that it can be
 #'   resumed, updated and reloaded with [gly_read()].
-#' @param resume \code{TRUE}: continue a stopped collection in \code{saving}
-#'   (social networks).
+#' @param resume \code{TRUE}: continue a collection in \code{saving} that broke
+#'   off. Social networks go on from the last page; other sources reuse the
+#'   answers already kept and fetch the rest.
 #' @param update \code{TRUE}: fetch what is new into \code{saving}.
 #' @param load \code{FALSE}: keep the collection in \code{saving} only.
 #' @param append A data frame from an earlier collection to add the new rows to.
@@ -204,13 +205,15 @@ gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search
     if (load) {
       if (length(page_files(dir))) {
         d <- read_social_job(dir)
-        if (!reposts && is.null(thread) && "repost" %in% names(d)) d <- d[!d$repost, , drop = FALSE]
+        if (!reposts && is.null(thread) && "repost" %in% names(d)) {
+          if (any(d$repost)) gly_say("(", sum(d$repost), " reposts left out: add reposts = TRUE to keep them)")
+          d <- d[!d$repost, , drop = FALSE]
+        }
       } else d <- shape_social(rows_frame(list()), platform)
       rownames(d) <- NULL
     }
     added <- res$n
   } else {
-    if (resume) gly_stop("a collection from ", platform, " cannot be resumed: run it again, or add update to keep what is there.")
     for (o in c("followers", "following", "reposters", "likers", "quotes", "findaccounts", "listmembers", "listposts", "packmembers"))
       if (!is.null(targets[[o]])) gly_stop(o, " does not apply to ", platform)
     if (token) gly_stop("token does not apply to ", platform)
@@ -226,8 +229,28 @@ gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search
       if (platform == "hansard" && !house %in% c("Commons", "Lords")) gly_stop("house is commons or lords")
     }
     if (sittings < 1 || (!is.null(sitting) && sitting < 1)) gly_stop("sitting and sittings are positive numbers")
-    if (!is.null(saving) && !update && file.exists(file.path(dir, "job.txt")))
+    cache <- file.path(dir, "answers")
+    unfinished <- !temp_job && length(list.files(cache)) > 0
+    complete <- !temp_job && !unfinished && file.exists(file.path(dir, "job.txt"))
+    if (complete && resume) {
+      gly_say("(the collection in ", dir, " is complete; nothing to resume)")
+      return(gly_read(dir, notext = notext, pseudonymize = pseudonymize, seed = seed, mapping = mapping))
+    }
+    if (unfinished && !resume && !update)
+      gly_stop(dir, " holds a collection that was not finished: add resume = TRUE, or choose another folder")
+    if (complete && !update)
       gly_stop(dir, " already holds a collection: add update to add what is new, or choose another folder")
+    if (!temp_job) {
+      if (update) unlink(cache, recursive = TRUE)   # an update asks again
+      dir.create(cache, recursive = TRUE, showWarnings = FALSE)
+      gly_env$cache <- cache
+      finished <- FALSE
+      on.exit({
+        gly_env$cache <- NULL
+        if (!finished && length(list.files(cache)))
+          gly_say("(what had arrived is kept in ", dir, ": run the same command with resume = TRUE)")
+      }, add = TRUE)
+    }
     limit <- limit %||% if (platform %in% c("bundestag", "parlamint", "ungd", "manifesto", "web")) 1e6 else 100
     value <- if (what == "latest") "" else as.character(targets[[1]])[1]
     res <- if (platform == "gutenberg") gutenberg_collect(what, targets[[1]], limit, pause, language)
@@ -262,6 +285,8 @@ gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search
       }
       saveRDS(kept, old)
       job_write(dir, list(platform = platform, command = command, kind = "documents", state = "done"))
+      unlink(cache, recursive = TRUE)
+      finished <- TRUE
     }
     if (!load) d <- NULL
   }

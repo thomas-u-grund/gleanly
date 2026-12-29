@@ -192,17 +192,17 @@ program define _gly_get, rclass
                 if `"`saving'"' == "" _gly_erase `"`folder'"'
                 if "`reposts'" == "" & `"`thread'"' == "" {
                     capture confirm variable repost
-                    if !_rc quietly drop if repost == 1
+                    if !_rc {
+                        quietly count if repost == 1
+                        if r(N) display as text "(" r(N) " reposts left out: add {bf:reposts} to keep them)"
+                        quietly drop if repost == 1
+                    }
                 }
                 local n = _N
             }
         }
     }
     else {
-        if "`resume'" != "" {
-            display as error "a collection from `platform' cannot be resumed: run it again, or add update to keep what is there"
-            exit 198
-        }
         foreach o in author followers following reposters likers quotes findaccounts listmembers listposts packmembers timeline token noratelimit {
             if `"``o''"' != "" {
                 display as error "`o' does not apply to `platform'"
@@ -218,8 +218,53 @@ program define _gly_get, rclass
             if `"``o''"' != "" local args `"`args' `o'(`"``o''"')"'
         }
         if `"`folder'"' != "" local args `"`args' folder(`"`folder'"')"'
+        global GLY_CACHE
+        local complete 0
+        if `"`saving'"' != "" {
+            local answers : copy local saving
+            local answers `"`answers'/answers"'
+            local pending
+            capture local pending : dir `"`answers'"' files "*"
+            capture confirm file `"`saving'/job.txt"'
+            local hasjob = !_rc
+            if `hasjob' & `"`pending'"' == "" & "`resume'" != "" local complete 1
+            else if `"`pending'"' != "" & "`resume'`update'" == "" {
+                display as error `"`saving' holds a collection that was not finished: add resume, or choose another folder"'
+                exit 110
+            }
+            else if `hasjob' & `"`pending'"' == "" & "`update'" == "" {
+                display as error `"`saving' already holds a collection: add update to add what is new, or choose another folder"'
+                exit 110
+            }
+            * an update asks again
+            if "`update'" != "" _gly_forget `"`answers'"'
+        }
+        if `complete' {
+            display as text `"(the collection in `saving' is complete; nothing to resume)"'
+            if "`noload'" == "" quietly use `"`saving'/posts.dta"', clear
+            local pages 0
+            local state done
+            local n = _N
+            local folder `"`saving'"'
+        }
+        else {
+        if `"`saving'"' != "" {
+            capture mkdir `"`saving'"'
+            capture mkdir `"`answers'"'
+            global GLY_CACHE `"`answers'"'
+        }
         if "`noload'" != "" preserve
-        _gly_docs `platform', `args' `public' `frontpage' `local' `home' `latest' `login'
+        capture noisily _gly_docs `platform', `args' `public' `frontpage' `local' `home' `latest' `login'
+        local rc = _rc
+        global GLY_CACHE
+        if `rc' {
+            if `"`saving'"' != "" {
+                local pending : dir `"`answers'"' files "*"
+                if `"`pending'"' != "" display as text `"(what had arrived is kept in `saving': run the same command with {bf:resume})"'
+                else capture rmdir `"`answers'"'
+            }
+            exit `rc'
+        }
         local pages = r(requests)
         if "`reposts'" == "" & `"`thread'"' == "" quietly drop if repost == 1
         local state done
@@ -229,9 +274,11 @@ program define _gly_get, rclass
         local n = _N
         local folder `"`saving'"'
         if `"`saving'"' != "" {
-            _gly_docjob `"`saving'"', platform(`platform') command(`"`platform' `0'"') `update'
+            _gly_docjob `"`saving'"', platform(`platform') command(`"`platform' `0'"') `update' `resume'
+            _gly_forget `"`answers'"'
         }
         if "`noload'" != "" restore
+        }
     }
 
     * ---- into the data
@@ -367,13 +414,24 @@ program define _gly_erase
     }
 end
 
+* the answers kept for resume are not needed once a collection is complete
+program define _gly_forget
+    args folder
+    local files
+    capture local files : dir `"`folder'"' files "*"
+    foreach f of local files {
+        capture erase `"`folder'/`f'"'
+    }
+    capture rmdir `"`folder'"'
+end
+
 * the job folder of a source that is not a social network: the command, and the data
 program define _gly_docjob
-    syntax anything(name=folder), PLATform(string) COMMAND(string) [UPDate]
+    syntax anything(name=folder), PLATform(string) COMMAND(string) [UPDate RESume]
     local folder `folder'
     capture mkdir `"`folder'"'
     capture confirm file `"`folder'/job.txt"'
-    if !_rc & "`update'" == "" {
+    if !_rc & "`update'`resume'" == "" {
         display as error `"`folder' already holds a collection: add update to add what is new, or choose another folder"'
         exit 110
     }
@@ -1451,6 +1509,9 @@ end
 * (readable by the owner only, deleted afterwards), never onto the command line, where other programs could see it.
 program _gly_http
 	syntax , URL(string) DEST(string) [TOKEN(string) POST(string) HDR(string) APIKEY(string)]
+	// Windows: in a quoted value curl reads a backslash as an escape, so C:\Users\... must be written with slashes
+	local dest = subinstr(`"`dest'"', char(92), "/", .)
+	local hdr = subinstr(`"`hdr'"', char(92), "/", .)
 	capture erase `"`dest'"'
 	tempfile cfg
 	local q = char(34)
@@ -2133,7 +2194,9 @@ program _gly_isodate, rclass
 	args s what
 	local s = strtrim(`"`s'"')
 	if regexm(`"`s'"', "^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$") local d = date(`"`s'"', "YMD")
-	else local d = date(`"`s'"', "DMY")
+	// 3/1/2026 means January to some and March to others: only the two clear forms
+	else if regexm(strlower(`"`s'"'), "^[0-9][0-9]?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[0-9][0-9][0-9][0-9]$") local d = date(`"`s'"', "DMY")
+	else local d = .
 	if missing(`d') {
 		di as err `"`what'(`s') is not a date. Write it as 2026-01-31 or 31jan2026."'
 		exit 198

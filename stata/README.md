@@ -3,15 +3,14 @@
 Collect public posts, comments, reviews, speeches, documents, news and research abstracts as Stata data.
 
 ```stata
-net install gleanly, from("<this folder>") replace
+net install gleanly, from("https://raw.githubusercontent.com/thomas-u-grund/gleanly/main/stata") replace
 gleanly hackernews, search(stata) limit(100) clear
 help gleanly
 ```
 
 Stata 17 or later. Licence: GPL-3 or later, with a linking permission for Stata (LICENSE, COPYING.exception; third-party code in gleanly_thirdparty.txt).
 
-This folder of the gleanly repository is the Stata package (`gleanly.pkg`, `stata.toc`). `tx install` (of the tx suite) takes it
-from a `gleanly` folder beside tx. The plugins in `lib/plugins/` are built by the repository's "Build and check" workflow, or
+This folder of the gleanly repository is the Stata package (`gleanly.pkg`, `stata.toc`). The plugins in `lib/plugins/` are built by the repository's "Build and check" workflow, or
 here with the commands below. The R package is in `../r`.
 
 ## Status (1.0.0)

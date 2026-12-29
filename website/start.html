@@ -4,7 +4,7 @@
 <script>(function(){var l=null;try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("gly-lang")}catch(e){}document.documentElement.dataset.lang=l==="r"?"r":"st"})()</script></head>
 <body>
 <header class="top"><a class="brand" href="index.html"><img class="logo" src="img/logo.png" alt=""><span>gleanly</span></a><div class="switch" role="group" aria-label="Show examples for"><button type="button" data-set="st">Stata</button><button type="button" data-set="r">R</button></div><button class="menu" aria-expanded="false">Menu</button></header>
-<div class="frame"><nav class="side"><a href="index.html">Start here</a><a href="choose.html">Sources</a><a href="keys.html">Keys and logins</a><a href="troubleshooting.html">Troubleshooting</a><a href="ethics.html">Terms and data protection</a><a href="news.html">What's new</a><a href="about.html">About and contact</a><div class="group">Reference</div><a href="reference.html">Commands</a><a href="options.html">Options</a><a href="data.html">Columns</a><a href="limits.html">Limits</a></nav>
+<div class="frame"><nav class="side"><a href="index.html">Start here</a><a href="choose.html">Sources</a><a href="larger.html">Larger collections</a><a href="keys.html">Keys and logins</a><a href="troubleshooting.html">Troubleshooting</a><a href="ethics.html">Terms and data protection</a><a href="news.html">What's new</a><a href="about.html">About and contact</a><div class="group">Reference</div><a href="reference.html">Commands</a><a href="options.html">Options</a><a href="data.html">Columns</a><a href="limits.html">Limits</a></nav>
 <main>
 
 <h1>Next steps</h1>
@@ -121,7 +121,7 @@ job in job
 gleanly: 20 from hackernews
 [1] 20</code></pre></div>
 <h2 id="resume">4. Stop and resume</h2>
-<p>Collections from social networks can be continued with a higher limit.</p>
+<p>Add <code>resume</code> to carry on a collection that broke off. Social networks can also be continued with a higher limit; more in <a href="larger.html">larger collections</a>.</p>
 <h3 id="x_resume">Stop at a limit and resume</h3>
 <div class="lang lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly bluesky, account(bsky.app) saving(bsky) limit(20) clear
 gleanly bluesky, account(bsky.app) saving(bsky) limit(40) resume clear

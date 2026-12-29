@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Larger collections - gleanly</title><link rel="stylesheet" href="style.css?v=5"><link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png"><link rel="apple-touch-icon" href="img/favicon-180.png">
+<script>(function(){var l=null;try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("gly-lang")}catch(e){}document.documentElement.dataset.lang=l==="r"?"r":"st"})()</script></head>
+<body>
+<header class="top"><a class="brand" href="index.html"><img class="logo" src="img/logo.png" alt=""><span>gleanly</span></a><div class="switch" role="group" aria-label="Show examples for"><button type="button" data-set="st">Stata</button><button type="button" data-set="r">R</button></div><button class="menu" aria-expanded="false">Menu</button></header>
+<div class="frame"><nav class="side"><a href="index.html">Start here</a><a href="choose.html">Sources</a><a href="larger.html" class="here">Larger collections</a><a href="keys.html">Keys and logins</a><a href="troubleshooting.html">Troubleshooting</a><a href="ethics.html">Terms and data protection</a><a href="news.html">What's new</a><a href="about.html">About and contact</a><div class="group">Reference</div><a href="reference.html">Commands</a><a href="options.html">Options</a><a href="data.html">Columns</a><a href="limits.html">Limits</a></nav>
+<main>
+<h1>Larger collections</h1><p>For hundreds or thousands of texts. The one rule: <b>keep the collection in a folder</b>, so that a broken connection or a closed laptop does not cost you what you already have. Every source can then be resumed.</p><nav class="toc">On this page: <a href="#before">Before you start</a> · <a href="#start">1. Start and keep</a> · <a href="#resume">2. It stopped: carry on</a> · <a href="#update">3. Another day: add what is new</a> · <a href="#slices">4. Very large: collect in slices</a> · <a href="#keepsafe">What the folder holds</a></nav><h2 id="before">Before you start</h2><p>Run it small first (<code>limit</code> of 20) and read the rows. Note how long it took, then decide how many texts your question needs. Set the working directory to your project folder: the collection is written there. Read the <a href="limits.html">limits</a> of your source.</p><h2 id="start">1. Start and keep</h2><p><code>saving</code> names a folder. <code>limit</code> is how many texts you want in it.</p><h3 id="big_start">Start a collection that is kept</h3>
+<div class="lang lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly hackernews, search(spreadsheet) limit(60) saving(sheets) pseudonymize clear
+count</code></pre><div class="label">Output, run on 29 December 2026</div><pre class="out"><code>  gleanly hackernews: started; a line follows for each step (0 s so far)
+  page 1: 60 posts, 60 in all
+(gleanly hackernews: 60 posts in sheets (60 new); limit(60) reached. Load them with gleanly read she
+(to get more, run the same command again with resume and a higher limit())
+(the mapping from names to pseudonyms is not kept)
+(pseudonymized: names of accounts replaced in  author replyto_author repost_of_author quote_of_autho
+gleanly: 60 from hackernews; 60 rows in the data
+
+  60</code></pre></div>
+<div class="lang lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("hackernews", search = "spreadsheet", limit = 60, saving = "sheets", pseudonymize = TRUE)
+nrow(d)</code></pre><div class="label">Output, run on 29 December 2026</div><pre class="out"><code>  gleanly hackernews: started; a line follows for each step (0 s so far)
+  page 1: 60 posts, 60 in all
+(gleanly hackernews: 60 posts in sheets; limit 60 reached)
+gleanly: 60 from hackernews
+[1] 60</code></pre></div><h2 id="resume">2. It stopped: carry on</h2><p>Run <b>the same command again</b> and add <code>resume</code>. Nothing that had arrived is asked for again. This works for every source.</p><h3 id="big_resume">Carry on</h3>
+<div class="lang lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly hackernews, search(spreadsheet) limit(60) saving(sheets) clear
+gleanly hackernews, search(spreadsheet) limit(150) saving(sheets) resume clear
+gleanly status sheets</code></pre><div class="label">Output, run on 29 December 2026</div><pre class="out"><code>  gleanly hackernews: started; a line follows for each step (0 s so far)
+  page 1: 60 posts, 60 in all
+(gleanly hackernews: 60 posts in sheets (60 new); limit(60) reached. Load them with gleanly read she
+(to get more, run the same command again with resume and a higher limit())
+gleanly: 60 from hackernews; 60 rows in the data
+
+  gleanly hackernews: started; a line follows for each step (0 s so far)
+  page 1: 100 posts, 100 in all
+  page 2: 50 posts, 150 in all
+(gleanly hackernews: 150 posts in sheets (150 new); limit(150) reached. Load them with gleanly read 
+(to get more, run the same command again with resume and a higher limit())
+gleanly: 150 from hackernews; 150 rows in the data
+
+job in sheets
+  platform hackernews, query search: spreadsheet
+  posts 150 in 2 pages, state partial, updated 29 Dec 2026 21:40:30
+  first collected 29 Dec 2026 21:40:26; options: limit=150 pause=1
+  can be updated: gleanly update sheets</code></pre></div>
+<div class="lang lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("hackernews", search = "spreadsheet", limit = 60, saving = "sheets")
+d &lt;- gleanly("hackernews", search = "spreadsheet", limit = 150, saving = "sheets", resume = TRUE)
+gly_status("sheets")</code></pre><div class="label">Output, run on 29 December 2026</div><pre class="out"><code>  gleanly hackernews: started; a line follows for each step (0 s so far)
+  page 1: 60 posts, 60 in all
+(gleanly hackernews: 60 posts in sheets; limit 60 reached)
+gleanly: 60 from hackernews
+  gleanly hackernews: started; a line follows for each step (0 s so far)
+  page 1: 100 posts, 100 in all
+  page 2: 50 posts, 150 in all
+(gleanly hackernews: 150 posts in sheets; limit 150 reached)
+gleanly: 150 from hackernews
+job in sheets
+  platform hackernews, query search: spreadsheet
+  posts 150 in 2 pages
+  state partial, updated 29 Dec 2026 21:40:20</code></pre></div><p>The two kinds of source differ in one respect:</p><div class="scroll"><table><tr><th></th><th>Social networks</th><th>All other sources</th></tr><tr><td>Which</td><td>Bluesky, Mastodon, Hacker News, Lemmy, Wikipedia revisions, YouTube, GitHub, Stack Exchange</td><td>parliaments, news, research, reviews, web pages, ...</td></tr><tr><td>If it breaks</td><td>the texts so far are in the folder and can be read</td><td>the answers so far are in the folder; the texts appear once a resumed run finishes</td></tr><tr><td>For more than you asked</td><td>add <code>resume</code> and a higher <code>limit</code>; the limit counts everything in the folder</td><td>add <code>update</code> and a higher <code>limit</code>; it asks again from the start</td></tr><tr><td>Stop after some minutes</td><td><code>maxtime(30)</code> (R: <code>maxtime = 30</code>), then resume</td><td>not available</td></tr></table></div><p>The example stops at a limit and asks for more, which is a social network's way. Each page is saved whole or taken again, so no text is lost or counted twice.</p><p>If a message appears instead:</p><div class="scroll"><table><tr><th>Message</th><th>What to do</th></tr><tr><td><code>already holds</code> ... or <code>was not finished</code></td><td>The folder is in use: add <code>resume</code> or <code>update</code>. To start afresh, give another folder name.</td></tr><tr><td><code>nothing to resume</code></td><td>The collection is complete. For more, see the table above.</td></tr><tr><td><code>no job in ... to resume</code></td><td>Wrong folder, or wrong working directory.</td></tr></table></div><h2 id="update">3. Another day: add what is new</h2><p><code>update</code> asks again, newest first, and keeps what the folder does not hold yet: texts that appeared since, and possibly older ones that an earlier <code>limit</code> left out. Here <code>limit</code> counts the new ones. Reading the folder asks nothing of the service.</p><h3 id="big_later">Another day</h3>
+<div class="lang lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly hackernews, search(spreadsheet) limit(60) saving(sheets) clear
+gleanly update sheets, limit(100)
+gleanly read sheets, clear pseudonymize
+count</code></pre><div class="label">Output, run on 29 December 2026</div><pre class="out"><code>  gleanly hackernews: started; a line follows for each step (0 s so far)
+  page 1: 60 posts, 60 in all
+(gleanly hackernews: 60 posts in sheets (60 new); limit(60) reached. Load them with gleanly read she
+(to get more, run the same command again with resume and a higher limit())
+gleanly: 60 from hackernews; 60 rows in the data
+
+  page 2: 40 posts, 100 in all
+(gleanly hackernews: 100 posts in sheets (40 new); caught up with what the platform offers (or reach
+
+(the mapping from names to pseudonyms is not kept)
+(pseudonymized: names of accounts replaced in  author replyto_author repost_of_author quote_of_autho
+gleanly: 100 rows from hackernews
+
+  100</code></pre></div>
+<div class="lang lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("hackernews", search = "spreadsheet", limit = 60, saving = "sheets")
+d &lt;- gly_update("sheets", limit = 100)
+d &lt;- gly_read("sheets", pseudonymize = TRUE)
+nrow(d)</code></pre><div class="label">Output, run on 29 December 2026</div><pre class="out"><code>  gleanly hackernews: started; a line follows for each step (0 s so far)
+  page 1: 60 posts, 60 in all
+(gleanly hackernews: 60 posts in sheets; limit 60 reached)
+gleanly: 60 from hackernews
+  gleanly hackernews: started; a line follows for each step (0 s so far)
+  page 2: 40 posts, 100 in all
+(gleanly hackernews: 100 posts in sheets; caught up with what the platform offers (or reached what the folder already held))
+gleanly: 100 from hackernews
+[1] 100</code></pre></div><h2 id="slices">4. Very large: collect in slices</h2><p>For a long period, collect one month at a time and save each in its own file. You see the texts as you go, and the loop skips the months it already has, so after a failure you run it again, unchanged. It works where the service searches the period itself, such as the Federal Register and Hansard; elsewhere a slice can be one search word, one sitting or one address each. <b>A month that returns exactly the limit was cut off</b>: raise <code>limit</code> (20 here to keep the example small), delete that month's file and run again.</p><h3 id="big_slices">Month by month</h3>
+<div class="lang lang-st"><div class="label">Stata</div><pre class="code"><code>forvalues m = 1/3 {
+    local from = string(dofm(ym(2026, `m')), "%tdCCYY-NN-DD")
+    local to = string(dofm(ym(2026, `m') + 1) - 1, "%tdCCYY-NN-DD")
+    capture confirm file "water_`m'.dta"
+    if _rc {
+        gleanly federalregister, search(water) since(`from') until(`to') limit(20) clear
+        display "month `m': " _N " texts"
+        save "water_`m'.dta"
+    }
+}
+clear
+forvalues m = 1/3 {
+    append using "water_`m'.dta"
+}
+count</code></pre><div class="label">Output, run on 29 December 2026</div><pre class="out"><code>  gleanly federalregister: started; a line follows for each step (0 s so far)
+  gleanly federalregister: request 1 ... (0 s so far)
+gleanly: 20 from federalregister; 20 rows in the data
+month 1: 20 texts
+file water_1.dta saved
+  gleanly federalregister: started; a line follows for each step (0 s so far)
+  gleanly federalregister: request 1 ... (0 s so far)
+gleanly: 20 from federalregister; 20 rows in the data
+month 2: 20 texts
+file water_2.dta saved
+  gleanly federalregister: started; a line follows for each step (0 s so far)
+  gleanly federalregister: request 1 ... (0 s so far)
+gleanly: 20 from federalregister; 20 rows in the data
+month 3: 20 texts
+file water_3.dta saved
+
+(variable title was str161, now strL to accommodate using data's values)
+
+  60</code></pre></div>
+<div class="lang lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+for (m in 1:3) {
+  file &lt;- sprintf("water_%02d.rds", m)
+  if (file.exists(file)) next
+  from &lt;- as.Date(sprintf("2026-%02d-01", m))
+  to &lt;- seq(from, by = "month", length.out = 2)[2] - 1
+  d &lt;- gleanly("federalregister", search = "water", since = from, until = to, limit = 20)
+  cat("month", m, ":", nrow(d), "texts\n")
+  saveRDS(d, file)
+}
+d &lt;- do.call(rbind, lapply(list.files(pattern = "^water_.*rds$"), readRDS))
+nrow(d)</code></pre><div class="label">Output, run on 29 December 2026</div><pre class="out"><code>  gleanly federalregister: started; a line follows for each step (0 s so far)
+  gleanly federalregister: request 1 ... (0 s so far)
+gleanly: 20 from federalregister
+month 1 : 20 texts
+  gleanly federalregister: started; a line follows for each step (0 s so far)
+  gleanly federalregister: request 1 ... (0 s so far)
+gleanly: 20 from federalregister
+month 2 : 20 texts
+  gleanly federalregister: started; a line follows for each step (0 s so far)
+  gleanly federalregister: request 1 ... (0 s so far)
+gleanly: 20 from federalregister
+month 3 : 20 texts
+[1] 60</code></pre></div><h2 id="keepsafe">What the folder holds</h2><p>Real account names, even if you asked for pseudonyms: they are replaced when the texts are loaded. Keep the folder like other personal data. Folders made in Stata cannot be read by R, and the reverse. Write down the command and the date.</p>
+<footer>Thomas U. Grund, RWTH Aachen University. Free software under <a href="licence.html">GPL-3</a>. Not released yet.</footer>
+</main></div>
+<script src="copy.js?v=3"></script>
+</body></html>

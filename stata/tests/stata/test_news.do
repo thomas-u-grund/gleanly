@@ -30,6 +30,12 @@ capture noisily gleanly hackernews, limit(5) clear
 log close m
 mata: assert(strpos(invtokens(cat("needs.log")', " "), "gleanly hackernews needs exactly one of") > 0)
 
+// a date that could be read two ways is refused before anything is fetched
+capture gleanly hackernews, search(x) since(3/1/2026) clear
+assert _rc == 198
+capture gleanly hackernews, search(x) since(1.3.2026) clear
+assert _rc == 198
+
 // an installation from the package file brings the list along
 sysdir set PLUS "`c(pwd)'/plus"
 net install gleanly, from("`repo'") replace

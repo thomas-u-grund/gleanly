@@ -65,18 +65,22 @@ doc_get <- function(s, url, service = "", post = NULL, dest = s$page) {
       gly_stop(name, " is not set: put it into the keys file (gly_keys()).")
   }
   if (file.exists(dest)) unlink(dest)
+  kept <- cache_file(url, post)
+  if (!is.null(kept) && file.exists(kept)) { file.copy(kept, dest); return(invisible(TRUE)) }
   res <- fetch_to(url, dest, s$n, s$platform, service = if (nzchar(key)) service else "", key = key, post = post, tries = 1)
   if (!res$ok) {
     stop(structure(class = c("gly_fetch_error", "error", "condition"), list(call = NULL, message = paste0(
       "gleanly: ", host_of(url), " did not answer", if (res$status) paste0(" (status ", res$status, ")"),
       ": check the name or address asked for, the key if one is used, and the connection; a server also refuses when asked too often (try later, or a longer pause)."))))
   }
+  if (!is.null(kept)) file.copy(dest, kept, overwrite = TRUE)
   invisible(TRUE)
 }
 
 # one request turned into rows of the CSV file
 doc_page <- function(s, url, kind, server = "", append = FALSE, service = "", post = NULL, csv = s$csv) {
-  if (s$n > 0 && s$pause > 0) Sys.sleep(s$pause)
+  kept <- cache_file(url, post)
+  if (s$n > 0 && s$pause > 0 && (is.null(kept) || !file.exists(kept))) Sys.sleep(s$pause)
   doc_get(s, url, service, post)
   res <- gly_parse_cpp(kind, s$page, csv, enc2utf8(as.character(server)), append)
   lines <- strsplit(res$more, "\n", fixed = TRUE)[[1]]

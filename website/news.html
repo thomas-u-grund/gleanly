@@ -4,7 +4,7 @@
 <script>(function(){var l=null;try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("gly-lang")}catch(e){}document.documentElement.dataset.lang=l==="r"?"r":"st"})()</script></head>
 <body>
 <header class="top"><a class="brand" href="index.html"><img class="logo" src="img/logo.png" alt=""><span>gleanly</span></a><div class="switch" role="group" aria-label="Show examples for"><button type="button" data-set="st">Stata</button><button type="button" data-set="r">R</button></div><button class="menu" aria-expanded="false">Menu</button></header>
-<div class="frame"><nav class="side"><a href="index.html">Start here</a><a href="choose.html">Sources</a><a href="keys.html">Keys and logins</a><a href="troubleshooting.html">Troubleshooting</a><a href="ethics.html">Terms and data protection</a><a href="news.html" class="here">What's new</a><a href="about.html">About and contact</a><div class="group">Reference</div><a href="reference.html">Commands</a><a href="options.html">Options</a><a href="data.html">Columns</a><a href="limits.html">Limits</a></nav>
+<div class="frame"><nav class="side"><a href="index.html">Start here</a><a href="choose.html">Sources</a><a href="larger.html">Larger collections</a><a href="keys.html">Keys and logins</a><a href="troubleshooting.html">Troubleshooting</a><a href="ethics.html">Terms and data protection</a><a href="news.html" class="here">What's new</a><a href="about.html">About and contact</a><div class="group">Reference</div><a href="reference.html">Commands</a><a href="options.html">Options</a><a href="data.html">Columns</a><a href="limits.html">Limits</a></nav>
 <main>
 <h1>What's new</h1><p>Services change their rules and interfaces. This lists what was added, changed or removed, newest first. To see it from your computer, and whether there is something newer:</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly news</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>gleanly("news")</code></pre></div><pre class="out"><code>2026-12-29  version 1.0.0 (not yet released)
   Removed: guardian. Its terms forbid text and data mining and machine learning.
@@ -15,6 +15,10 @@
   New: gleanly news shows this list.
   New: gleanly report shows the details for a report of a problem.
   New: a line for every step while gleanly works.
+  New: resume now works for every source: with saving(), a run that broke off carries on.
+  Changed: dates are written 2026-03-01 or 1mar2026 only.
+  Changed: gleanly says how many reposts it left out.
+  Fixed: on Windows, the social networks and the sources with a key did not work in Stata.
   New: help gleanly_sources has every source with its key, step by step.
   Note: the European Parliament and Swiss Parliament services are closed over the new year.</code></pre>
 <footer>Thomas U. Grund, RWTH Aachen University. Free software under <a href="licence.html">GPL-3</a>. Not released yet.</footer>

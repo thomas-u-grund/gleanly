@@ -71,7 +71,7 @@ d <- gly_update("bsky")    # what is new
 d <- gly_read("bsky", pseudonymize = TRUE)
 ```
 
-Sources that are not social networks cannot be resumed; `update = TRUE` adds what is new to what is kept.
+Other sources can be resumed too: with `saving`, every answer is kept until the collection is complete, and a run that broke off is carried on with `resume = TRUE`. `update = TRUE` adds what is new to what is kept.
 The folders are not interchangeable with those of the Stata package.
 
 ## Personal data

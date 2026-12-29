@@ -83,6 +83,19 @@ program define _gly_web_get, rclass
     args url dest platform n accept
     _gly_alive `platform' "fetching ..."
     tempfile hdr
+    local kept ""
+    if `"$GLY_CACHE"' != "" {
+        mata: st_local("kept", _gly_cache(st_local("url") + st_local("accept")))
+        capture confirm file `"`kept'.hdr"'
+        if !_rc {
+            capture copy `"`kept'"' `"`dest'"', replace
+            mata: _gly_web_header(st_local("kept") + ".hdr")
+            return scalar status = `status'
+            return local type `"`ctype'"'
+            return local location `"`location'"'
+            exit
+        }
+    }
     if `"$GLY_MOCK"' != "" {
         global GLY_LAST`n' : copy local url
         capture copy `"$GLY_MOCK/`platform'_`n'.json"' `"`dest'"', replace
@@ -108,6 +121,11 @@ program define _gly_web_get, rclass
             exit
         }
         mata: _gly_web_header(st_local("hdr"))
+    }
+    * only answers that will not change by asking again
+    if `"`kept'"' != "" & (inrange(`status', 200, 399) | `status' == 404) {
+        capture copy `"`dest'"' `"`kept'"', replace
+        capture copy `"`hdr'"' `"`kept'.hdr"', replace
     }
     return scalar status = `status'
     return local type `"`ctype'"'
@@ -435,6 +453,12 @@ void _gly_web_okheader(string scalar hdr, string scalar accept)
 }
 
 // status, content type and location of the last answer in a header file
+// where an answer is kept for resume (as in _gly_docs.ado: a Mata function of an ado file is private to it)
+string scalar _gly_cache(string scalar what)
+{
+    return(st_global("GLY_CACHE") + "/" + strofreal(hash1(what), "%12.0f") + "_" + strofreal(strlen(what)))
+}
+
 void _gly_web_header(string scalar path)
 {
     string colvector lines

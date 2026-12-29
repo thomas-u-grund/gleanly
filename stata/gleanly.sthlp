@@ -71,7 +71,7 @@ Options:
 
 {p2colset 5 30 32 2}{...}
 {p2col:{opt sav:ing(folder)}}keep what was collected in a job folder; needed for {opt resume}, {cmd:gleanly read} and {cmd:gleanly update}{p_end}
-{p2col:{opt res:ume} {opt upd:ate}}continue a job that stopped; add only what is new to a folder{p_end}
+{p2col:{opt res:ume} {opt upd:ate}}carry on a collection that broke off (every source); add only what is new to a folder{p_end}
 {p2col:{opt notex:t}}do not keep the text of posts{p_end}
 {p2col:{opt max:time(#)}}stop after # minutes{p_end}
 {p2col:{opt norate:limit}}do not wait when the service says that few requests are left{p_end}

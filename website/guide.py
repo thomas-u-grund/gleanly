@@ -7,6 +7,7 @@ from keyinfo import CHECKED, info
 from pages import BY_ID, report_link, block, code, esc, example, key_template, output, page, status, table
 
 OWNER = "thomas-u-grund/gleanly"
+PUBLIC = False   # set True on release day: "Start here" then shows the one-line install
 ST_PUBLIC = 'net install gleanly, from("https://raw.githubusercontent.com/%s/main/stata") replace' % OWNER
 R_PUBLIC = 'install.packages("remotes")\nremotes::install_github("%s", subdir = "r")' % OWNER
 BY_SOURCE = {s["id"]: s for s in SOURCES}
@@ -22,8 +23,8 @@ def see(text):
 
 
 def else_(*rows):
-    """What to do when you see something else: (what you see, what to do)."""
-    return '<div class="else"><b>If you see something else</b><ul>%s</ul></div>' % "".join(
+    """What to do when you see something else: (what you see, what to do). Folded, so that the path stays short."""
+    return '<details class="else"><summary>Something else appeared?</summary><ul>%s</ul></details>' % "".join(
         "<li>%s &rarr; %s</li>" % (a, b) for a, b in rows)
 
 
@@ -40,39 +41,30 @@ def fold(title, body, sid=None):
     return '<details%s><summary>%s</summary>%s</details>' % (' id="%s"' % sid if sid else "", title, body)
 
 
-NOT_YET = ('<p class="note soon"><b>Works only once the repository is public.</b> Today (December 2026) it is private, '
-           'and this line answers with an error. Until then use <a href="%s">the copy on your computer</a>.</p>')
-
 WHERE_ST = "Stata's <b>Command window</b> (the box at the bottom where you type). Press Enter after each line."
 WHERE_R = "the <b>Console</b> of RStudio or R (where the <code>&gt;</code> sign waits). Press Enter after each line."
-DOFILE = ("Stata's <b>Do-file Editor</b> (a text window for several commands). Open it: type <code>doedit</code> in the "
-          "Command window and press Enter. Paste the lines, then press the <b>Execute (do)</b> button at the top of that window.")
+DOFILE = ("Stata's <b>Do-file Editor</b>, a window for several lines. Type <code>doedit</code> in the Command window and press Enter, "
+          "paste the lines into the window that opens, then press <b>Ctrl+D</b> (Windows, Linux) or <b>Cmd+Shift+D</b> (Mac).")
 CONSOLE = "the <b>Console</b>. Paste all lines at once and press Enter."
 
 
 # ------------------------------------------------------------------ install
 
 def local_copy(prefix):
-    """The route that works while the repository is private."""
-    get = ('<p>A <b>repository</b> is the folder on GitHub that holds the program. You need a copy of it on your computer.</p>'
-           '<ol><li>Sign in to github.com with an account that was given access, open <code>github.com/%s</code>, press the green '
-           '<b>Code</b> button, then <b>Download ZIP</b>. No access? Ask Thomas Grund for the ZIP file.</li>'
-           '<li>Unpack it. <b>Mac:</b> double-click the ZIP file. <b>Windows:</b> right-click it, choose <b>Extract All</b>. '
-           '<b>Linux:</b> right-click, Extract.</li>'
-           '<li>You now have a folder named <code>gleanly-main</code> with the folders <code>stata</code> and <code>r</code> in it. '
-           'On Windows there may be a second <code>gleanly-main</code> inside the first: the inner one is the right one.</li></ol>') % OWNER
-    st = get + ('<ol start="4"><li>In Stata, menu <b>File</b>, then <b>Change working directory</b>, and choose the folder '
-                '<code>gleanly-main</code>. (The working directory is the folder Stata is working in.)</li>'
-                '<li>Paste this into the Command window. You do not have to type a path: <code>c(pwd)</code> stands for the folder you chose.</li></ol>'
-                + block(FROM_HERE, "Stata")
-                + see("checking gleanly consistency and verifying not already installed...\ninstalling into ...\ninstallation complete.")
-                + else_(("<code>.../stata/stata.toc not found</code>", "Stata is in the wrong folder. Type <code>pwd</code>: it must end in <code>gleanly-main</code>. Repeat step 4.")))
-    r = get + ('<ol start="4"><li>Install the three packages gleanly uses (once):</li></ol>' + block('install.packages(c("curl", "jsonlite", "Rcpp"))', "R")
-               + '<ol start="5"><li>In RStudio, menu <b>Session</b>, <b>Set Working Directory</b>, <b>Choose Directory</b>, and choose <code>gleanly-main</code>.</li>'
-               '<li>Then:</li></ol>' + block('install.packages("r", repos = NULL, type = "source")', "R")
-               + see("* installing *source* package ‘gleanly’ ...\n  (many lines)\n* DONE (gleanly)")
-               + else_(("<code>Warning: invalid package ‘r’</code>", "R is in the wrong folder. Type <code>getwd()</code>: it must end in <code>gleanly-main</code>.")))
-    return fold("Use a copy on your computer (the way that works today)", lang(st, r), prefix + "local")
+    """The route that works while the repository is private: numbered clicks, nothing to type but one line."""
+    get = ['Sign in to <code>github.com</code> with the account that was given access, and open <code>github.com/%s</code>. No access? Ask Thomas Grund for the ZIP file and go to the next point.' % OWNER,
+           'Press the green <b>Code</b> button, then <b>Download ZIP</b>.',
+           'Unpack the file. <b>Mac:</b> double-click it. <b>Windows:</b> right-click, <b>Extract All</b>. You get a folder named <code>gleanly-main</code> (on Windows sometimes one inside another: take the inner one).']
+    items = lambda xs: "<ol>%s</ol>" % "".join("<li>%s</li>" % x for x in xs)
+    st = (items(get + ['In Stata, open the menu <b>File</b>, choose <b>Change working directory</b>, and pick the folder <code>gleanly-main</code>.',
+                       'Copy this line into the <b>Command window</b> and press Enter:'])
+          + block(FROM_HERE, "Stata") + see("installation complete.")
+          + else_(("<code>.../stata/stata.toc not found</code>", "Stata is in another folder. Type <code>pwd</code>: the answer must end in <code>gleanly-main</code>. Repeat point 4.")))
+    r = (items(get + ['In RStudio, open the menu <b>Session</b>, <b>Set Working Directory</b>, <b>Choose Directory</b>, and pick the folder <code>gleanly-main</code>.',
+                      'Copy these two lines into the <b>Console</b> and press Enter:'])
+         + block('install.packages(c("curl", "jsonlite", "Rcpp"))\ninstall.packages("r", repos = NULL, type = "source")', "R") + see("* DONE (gleanly)")
+         + else_(("<code>Warning: invalid package ‘r’</code>", "R is in another folder. Type <code>getwd()</code>: the answer must end in <code>gleanly-main</code>.")))
+    return lang(st, r)
 
 
 def need(prefix):
@@ -89,16 +81,15 @@ def need(prefix):
 
 
 def install_step(prefix):
-    st = (NOT_YET % ("#" + prefix + "local") + where(WHERE_ST) + block(ST_PUBLIC, "Stata")
-          + see("checking gleanly consistency and verifying not already installed...\ninstalling into ...\ninstallation complete.")
-          + else_(("<code>file https://raw.githubusercontent.com/.../stata.toc not found</code>", "The repository is not public yet, or you are offline. Use the copy on your computer, below."),
-                  ("<code>all files already exist and are up to date</code>", "gleanly is already installed. Go on.")))
-    r = (NOT_YET % ("#" + prefix + "local") + where(WHERE_R) + block(R_PUBLIC, "R")
-         + see("...\n* DONE (gleanly)")
-         + else_(("<code>HTTP error 404. Not Found</code>", "The repository is not public yet. Use the copy on your computer, below."),
-                 ("<code>ERROR: compilation failed for package ‘gleanly’</code>", "The compiler is missing: see &quot;What you need&quot;."),
-                 ("A question whether to update other packages", "Press Enter to skip. (The usual R question; we could not try it with this address.)")))
-    return lang(st, r) + local_copy(prefix)
+    """One route only: the copy while the repository is private, one line once it is public (set PUBLIC)."""
+    if not PUBLIC:
+        return local_copy(prefix)
+    st = (where(WHERE_ST) + block(ST_PUBLIC, "Stata") + see("installation complete.")
+          + else_(("<code>all files already exist and are up to date</code>", "gleanly is already installed. Go on.")))
+    r = (where(WHERE_R) + block(R_PUBLIC, "R") + see("* DONE (gleanly)")
+         + else_(("<code>ERROR: compilation failed for package ‘gleanly’</code>", "The compiler is missing: see &quot;Before you start&quot;."),
+                 ("A question whether to update other packages", "Press Enter to skip.")))
+    return lang(st, r)
 
 
 def installed_step():
@@ -131,16 +122,16 @@ def first_steps():
 def look_save():
     st = ('<p><b>Look</b> at the whole table, like a spreadsheet:</p>' + where(WHERE_ST) + block("browse", "Stata")
           + '<p>A window with one row for each text opens. Close it when you are done.</p>'
-          '<p><b>Find your file.</b> The last line of step 3 already saved an Excel file, <code>my_first_texts.xlsx</code>, '
+          '<p><b>Find your file.</b> The last line of step 2 already saved an Excel file, <code>my_first_texts.xlsx</code>, '
           'into the folder Stata is working in. This shows which folder that is:</p>' + block("pwd", "Stata")
-          + '<p>Other formats:</p>' + block('export delimited using "my_first_texts.csv", replace\nsave "my_first_texts.dta", replace', "Stata")
+          + '<details><summary>Save in another format</summary>' + block('export delimited using "my_first_texts.csv", replace\nsave "my_first_texts.dta", replace', "Stata")
           + see("file my_first_texts.csv saved\nfile my_first_texts.dta saved")
           + '<p><code>.csv</code> is a plain table any program reads; <code>.dta</code> is Stata\'s own format and loses nothing. '
-            'An Excel cell holds at most 32,766 characters: longer texts are cut there without a warning.</p>'
-          + else_(("<code>file my_first_texts.csv already exists</code>", "Add <code>, replace</code> at the end, or choose another name.")))
+            'An Excel cell holds at most 32,766 characters: longer texts are cut there without a warning.</p></details>'
+          )
     r = ('<p><b>Look</b> at the whole table, like a spreadsheet (in RStudio):</p>' + where(WHERE_R) + block("View(d)", "R")
          + '<p>A tab with one row for each text opens.</p>'
-           '<p><b>Find your file.</b> The last line of step 3 already saved <code>my_first_texts.csv</code>, a plain table, into '
+           '<p><b>Find your file.</b> The last line of step 2 already saved <code>my_first_texts.csv</code>, a plain table, into '
            'the folder R is working in. This shows which folder that is:</p>' + block("getwd()", "R")
          + '<p><b>Excel:</b> in Excel choose <b>Data</b>, then <b>From Text/CSV</b>, pick the file, and choose UTF-8, so that accented letters are right.</p>'
            '<p>To keep the table for R itself:</p>' + block('saveRDS(d, "my_first_texts.rds")', "R")
@@ -405,7 +396,7 @@ ST_ERRORS = [
     ("The keys file ... can be read by other users (permissions 644).", "Other people on this computer could read your keys (Mac, Linux).", "Run the line the message shows: <code>shell chmod 600</code> and the file name.", "gleanly youtube, thread(jNQXAC9IVRw) clear"),
     ("gleanly mastodon needs server(host)", "Mastodon is many servers; say which one.", "Add <code>server(mastodon.social)</code>.", "gleanly mastodon, hashtag(rstats) clear"),
     ("search on Bluesky needs your login.", "Bluesky lets only signed-in users search.", '<a href="sources/bluesky.html#key">Make an app password</a>.', "gleanly bluesky, search(climate) clear"),
-    ("a collection from steam cannot be resumed", "Only social networks can continue where they stopped.", "Leave out <code>resume</code>.", "gleanly steam, product(949230) saving(job) resume clear"),
+    ("job holds a collection that was not finished: add resume, or choose another folder", "An earlier run into this folder broke off.", "Run the same command with <code>resume</code>.", "a run broken off, then repeated without resume"),
     ("job1 already holds a job.", "The folder you named after saving() is already in use.", "Add <code>resume</code> or <code>update</code>, or choose another folder name.", "gleanly hackernews, search(x) saving(job1) clear (run twice)"),
     ("file my_texts.xlsx already exists", "Stata does not overwrite a file unless you say so.", "Add <code>replace</code> after the comma, or use another name.", 'export excel using "my_texts.xlsx", firstrow(variables)'),
     ("variable autor not found", "A column name is misspelt.", "Type <code>describe</code> to see the names.", "list autor"),
@@ -433,7 +424,7 @@ R_ERRORS = [
     ("the keys file ... can be read by other users.", "Other people on this computer could read your keys (Mac, Linux).", "Run the <code>Sys.chmod</code> line the message shows.", 'd <- gleanly("youtube", thread = "jNQXAC9IVRw")'),
     ('mastodon needs server, for example server = "mastodon.social"', "Mastodon is many servers; say which one.", 'Add <code>server = "mastodon.social"</code>.', 'd <- gleanly("mastodon", hashtag = "rstats")'),
     ("this needs your Bluesky login", "Bluesky lets only signed-in users search.", '<a href="sources/bluesky.html#key">Make an app password</a>.', 'd <- gleanly("bluesky", search = "climate")'),
-    ("a collection from steam cannot be resumed", "Only social networks can continue where they stopped.", "Leave out <code>resume</code>.", 'gleanly("steam", product = "949230", saving = "job", resume = TRUE)'),
+    ("job holds a collection that was not finished: add resume = TRUE, or choose another folder", "An earlier run into this folder broke off.", "Run the same command with <code>resume = TRUE</code>.", "a run broken off, then repeated without resume"),
     ("job1 already holds a job.", "The folder named after saving is already in use.", "Add <code>resume = TRUE</code> or <code>update = TRUE</code>, or another folder name.", 'gleanly("hackernews", search = "x", saving = "job1") (run twice)'),
     ("object 'd' not found", "The command that makes d failed or was not run.", "Read the message above it and run the command again.", "head(d)"),
     ("cannot open the connection", "The file cannot be written: the folder does not exist or may not be written to.", "Choose another folder; close the file in other programs.", "write.csv(d, \"/no/such/folder/x.csv\")"),
@@ -493,27 +484,33 @@ def keys_page():
 
 
 def start_here():
-    ex = BY_ID["x_first"]
     intro = ('<div class="hero"><div><h1>Get texts from the web into a table</h1>'
-             '<p>gleanly asks a website or service for texts, such as speeches in a parliament, comments, reviews, news or research abstracts, '
-             'and puts them into a table in <span class="lang-st">Stata</span><span class="lang-r">R</span>: one row for each text, with its date, author and words.</p>'
-             '<p>You need no programming experience with web data. You copy a few lines and change a word.</p>'
+             '<p>gleanly fetches texts, such as speeches, comments, reviews or news, into <span class="lang-st">Stata</span><span class="lang-r">R</span>: '
+             'one row for each text, with its date, author and words. You copy a few lines and change a word.</p>'
              '<p class="choose">I work in <span class="switch"><button type="button" data-set="st">Stata</button><button type="button" data-set="r">R</button></span></p>'
-             '<p><a class="button" href="#path">Start: 5 steps</a> <a href="choose.html">Choose a source</a></p></div>'
+             '<p><a class="button" href="#path">Start: 4 steps</a></p></div>'
              '<img class="hero-art lang-st" src="img/logo.png" alt=""><img class="hero-art lang-r" src="img/hero.png" alt=""></div>')
-    path = ('<h2 id="need">What you need</h2>' + need("")
-            + '<h2 id="path">Five steps to your first table</h2>'
-            + step(1, "Install gleanly", '<p>To <b>install</b> is to put the program on your computer. Once.</p>' + install_step("")
-                   + fold("Update or remove later", lang("<p>Update: run the install line again. Remove:</p>" + block("ado uninstall gleanly", "Stata"),
-                                                       "<p>Update: run the install line again. Remove:</p>" + block('remove.packages("gleanly")', "R"))), "step1")
-            + step(2, "Check that it is there", installed_step(), "step2")
-            + step(3, "Get 20 texts", '<p>Hacker News is a discussion site about technology. It needs no key and no account. These lines get 20 posts that hold the word <code>spreadsheet</code>.</p>' + first_steps(), "step3")
-            + step(4, "Look at them and find your file", look_save(), "step4")
-            + step(5, "Ask your own question",
-                   '<p>In the lines of step 3, replace <code>spreadsheet</code> with your word and <code>20</code> with how many texts you want. Run them again.</p>'
-                   '<p>Want something else than Hacker News? <a href="choose.html"><b>Choose a source</b></a>.</p>'
-                   '<p class="note">Public does not mean free to use. Before you study what people wrote, read <a href="ethics.html">terms and data protection</a>.</p>'
-                   '<p>Then: <a href="start.html">next steps</a>.</p>', "step5"))
+    change = lambda rows: '<div class="scroll"><table><tr><th>In the line</th><th>What it means</th><th>Change it to</th></tr>%s</table></div>' % "".join(
+        "<tr><td><code>%s</code></td><td>%s</td><td>%s</td></tr>" % r for r in rows)
+    yours = lang(
+        block("gleanly hackernews, search(rent) limit(50) pseudonymize clear", "Stata")
+        + change([("hackernews", "where to look", 'another <a href="choose.html">source</a>'), ("search(rent)", "the word the texts must hold", "your word"),
+                  ("limit(50)", "at most this many texts", "any number"), ("pseudonymize", "replaces account names by codes", "leave it"),
+                  ("clear", "throws away the table Stata holds now", "leave it, after saving")]),
+        block('d <- gleanly("hackernews", search = "rent", limit = 50, pseudonymize = TRUE)', "R")
+        + change([('"hackernews"', "where to look", 'another <a href="choose.html">source</a>'), ('search = "rent"', "the word the texts must hold", "your word"),
+                  ("limit = 50", "at most this many texts", "any number"), ("pseudonymize = TRUE", "replaces account names by codes", "leave it"),
+                  ("d <-", "the name of your table", "any name")]))
+    path = ('<h2 id="need">Before you start</h2>' + need("")
+            + '<h2 id="path">Four steps to your first table</h2>'
+            + step(1, "Install gleanly (once)", install_step(""), "step1")
+            + step(2, "Get 20 texts", '<p>From Hacker News, a discussion site: no key, no account. 20 posts that hold the word <code>spreadsheet</code>.</p>' + first_steps(), "step2")
+            + step(3, "Look at them and find your file", look_save(), "step3")
+            + step(4, "Ask your own question", '<p>Take this line and change the parts you want:</p>' + yours
+                   + '<p class="note">Public does not mean free to use. Before you study what people wrote, read <a href="ethics.html">terms and data protection</a>.</p>', "step4")
+            + '<h2 id="next">Next</h2><ul><li><a href="choose.html"><b>Choose a source</b></a>: parliaments, reviews, news, research, social networks.</li>'
+              '<li><a href="larger.html"><b>Collect hundreds or thousands</b></a>, and carry on after a break.</li>'
+              '<li><a href="start.html">Check, keep and count</a> what you collected.</li></ul>')
     foot = '<p class="small">gleanly is not released yet. It is not affiliated with or endorsed by any of the services it reads.</p>'
     page("index.html", "Get texts from the web into a table", intro + path + foot, False)
 

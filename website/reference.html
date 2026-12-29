@@ -4,7 +4,7 @@
 <script>(function(){var l=null;try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("gly-lang")}catch(e){}document.documentElement.dataset.lang=l==="r"?"r":"st"})()</script></head>
 <body>
 <header class="top"><a class="brand" href="index.html"><img class="logo" src="img/logo.png" alt=""><span>gleanly</span></a><div class="switch" role="group" aria-label="Show examples for"><button type="button" data-set="st">Stata</button><button type="button" data-set="r">R</button></div><button class="menu" aria-expanded="false">Menu</button></header>
-<div class="frame"><nav class="side"><a href="index.html">Start here</a><a href="choose.html">Sources</a><a href="keys.html">Keys and logins</a><a href="troubleshooting.html">Troubleshooting</a><a href="ethics.html">Terms and data protection</a><a href="news.html">What's new</a><a href="about.html">About and contact</a><div class="group">Reference</div><a href="reference.html" class="here">Commands</a><a href="options.html">Options</a><a href="data.html">Columns</a><a href="limits.html">Limits</a></nav>
+<div class="frame"><nav class="side"><a href="index.html">Start here</a><a href="choose.html">Sources</a><a href="larger.html">Larger collections</a><a href="keys.html">Keys and logins</a><a href="troubleshooting.html">Troubleshooting</a><a href="ethics.html">Terms and data protection</a><a href="news.html">What's new</a><a href="about.html">About and contact</a><div class="group">Reference</div><a href="reference.html" class="here">Commands</a><a href="options.html">Options</a><a href="data.html">Columns</a><a href="limits.html">Limits</a></nav>
 <main>
 <h1>Commands and functions</h1><p><a href="stata-r.html">Stata and R compared</a>.</p><div class="lang-st"><h2 id="stata">Stata</h2><div class="scroll"><table><tr><th>Command</th><th>What it does</th></tr><tr><td><code>gleanly source, what [options]</code></td><td>collect</td></tr><tr><td><code>gleanly keys [, keyfile(file)]</code></td><td>make and open the keys file; name what is filled in</td></tr><tr><td><code>gleanly read folder, clear [reposts pseudonymize seed(#) notext]</code></td><td>the posts of a saved folder as data</td></tr><tr><td><code>gleanly update folder [, limit(#)]</code></td><td>fetch what is new</td></tr><tr><td><code>gleanly status folder</code></td><td>what a folder holds</td></tr><tr><td><code>gleanly lookup platform name [, server(host) token]</code></td><td>the profile of one account (bluesky, mastodon)</td></tr><tr><td><code>gleanly instance mastodon, server(host) [trends activity]</code></td><td>facts about a Mastodon server</td></tr><tr><td><code>gleanly login bluesky</code></td><td>a Bluesky session for this Stata session</td></tr><tr><td><code>gleanly logout</code></td><td>end that session</td></tr><tr><td><code>gleanly attributes</code></td><td>one observation per account, from the posts in memory</td></tr><tr><td><code>gleanly version</code></td><td>the version</td></tr><tr><td><code>gleanly news [, offline]</code></td><td>what was added, changed or removed</td></tr><tr><td><code>gleanly report [source]</code></td><td>the details to put into the report form</td></tr><tr><td><code>help gleanly</code></td><td>the help file</td></tr><tr><td><code>help gleanly_sources</code></td><td>every source: its key and examples</td></tr></table></div><p>The options are listed under <a href="options.html">options and arguments</a>.</p><h3 id="x_server_h">Examples of lookup and instance</h3><h3 id="x_server">Look up an account and a server</h3>
 <div class="lang lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly lookup mastodon Mastodon@mastodon.social
@@ -264,8 +264,9 @@ resumed, updated and reloaded with <code>gly_read()</code>.</p>
 </td></tr>
 <tr><td><code>resume</code></td>
 <td>
-<p><code>TRUE</code>: continue a stopped collection in <code>saving</code>
-(social networks).</p>
+<p><code>TRUE</code>: continue a collection in <code>saving</code> that broke
+off. Social networks go on from the last page; other sources reuse the
+answers already kept and fetch the rest.</p>
 </td></tr>
 <tr><td><code>update</code></td>
 <td>
@@ -973,7 +974,8 @@ gly_keys(f, edit = FALSE)
 <p>A collection made with <code>gleanly(saving = )</code> is kept in a folder.
 <code>gly_read()</code> loads it, <code>gly_status()</code> says what it holds and how far
 it got, and <code>gly_update()</code> asks the source again for what is new since.
-A stopped collection is continued with <code>gleanly(..., resume = TRUE)</code>.
+A collection that broke off is continued with <code>gleanly(..., resume = TRUE)</code>,
+for every source.
 The folder holds the real names, whatever you asked for in R: store it like
 other personal data. Folders made by the Stata package cannot be read here.
 </p>

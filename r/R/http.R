@@ -52,6 +52,15 @@ with_key <- function(url, service, key) {
 
 mock_dir <- function() getOption("gleanly.mock")
 
+# A collection kept in a folder keeps every answer until it is complete (gly_env$cache), so that resume can carry
+# on after a break without asking again. The file name comes from the address, which never holds a key.
+cache_file <- function(url, post = NULL) {
+  if (is.null(gly_env$cache)) return(NULL)
+  f <- tempfile(); on.exit(unlink(f))
+  writeBin(charToRaw(enc2utf8(paste0(url, "\n", paste(post, collapse = "")))), f)
+  file.path(gly_env$cache, unname(tools::md5sum(f)))
+}
+
 # The answer number n of a collection, written to the file dest. With options(gleanly.mock = folder) it is read from
 # <folder>/<platform>_<n>.json (and .hdr) and nothing is sent: that is how the tests run.
 # Returns list(ok, status, headers)

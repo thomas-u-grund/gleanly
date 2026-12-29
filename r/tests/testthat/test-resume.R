@@ -1,0 +1,18 @@
+test_that("a broken run of a source without pages is carried on from the kept answers", {
+  answers <- test_path("data", "further", "pubmed")
+  broken <- withr::local_tempdir(); rest <- withr::local_tempdir(); job <- file.path(withr::local_tempdir(), "job")
+  file.copy(file.path(answers, "pubmed_1.json"), broken)
+  file.copy(file.path(answers, "pubmed_2.json"), rest)
+  run <- function(...) suppressMessages(capture.output(d <<- gleanly("pubmed", search = "x", limit = 1, pause = 0, saving = job, ...)))
+  d <- NULL
+  withr::local_options(gleanly.mock = broken)
+  expect_error(run(), "did not answer")
+  expect_length(list.files(file.path(job, "answers")), 1)
+  withr::local_options(gleanly.mock = rest)
+  expect_error(run(), "not finished")
+  run(resume = TRUE)
+  expect_equal(nrow(d), 1)
+  expect_false(dir.exists(file.path(job, "answers")))
+  run(resume = TRUE)
+  expect_equal(nrow(d), 1)
+})

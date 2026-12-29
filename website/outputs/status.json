@@ -1,14 +1,4 @@
 {
- "appstore_app.r": {
-  "date": "29 December 2026",
-  "mode": "mock",
-  "ok": true
- },
- "appstore_app.stata": {
-  "date": "29 December 2026",
-  "mode": "mock",
-  "ok": true
- },
  "arxiv_search.r": {
   "date": "29 December 2026",
   "mode": "live",
@@ -25,6 +15,46 @@
   "ok": true
  },
  "austria_latest.stata": {
+  "date": "29 December 2026",
+  "mode": "live",
+  "ok": true
+ },
+ "big_later.r": {
+  "date": "29 December 2026",
+  "mode": "live",
+  "ok": true
+ },
+ "big_later.stata": {
+  "date": "29 December 2026",
+  "mode": "live",
+  "ok": true
+ },
+ "big_resume.r": {
+  "date": "29 December 2026",
+  "mode": "live",
+  "ok": true
+ },
+ "big_resume.stata": {
+  "date": "29 December 2026",
+  "mode": "live",
+  "ok": true
+ },
+ "big_slices.r": {
+  "date": "29 December 2026",
+  "mode": "live",
+  "ok": true
+ },
+ "big_slices.stata": {
+  "date": "29 December 2026",
+  "mode": "live",
+  "ok": true
+ },
+ "big_start.r": {
+  "date": "29 December 2026",
+  "mode": "live",
+  "ok": true
+ },
+ "big_start.stata": {
   "date": "29 December 2026",
   "mode": "live",
   "ok": true
@@ -189,16 +219,6 @@
   "mode": "live",
   "ok": true
  },
- "guardian_search.r": {
-  "date": "29 December 2026",
-  "mode": "mock",
-  "ok": true
- },
- "guardian_search.stata": {
-  "date": "29 December 2026",
-  "mode": "mock",
-  "ok": true
- },
  "gutenberg_book.r": {
   "date": "29 December 2026",
   "mode": "live",
@@ -349,16 +369,6 @@
   "mode": "live",
   "ok": true
  },
- "polymarket_thread.r": {
-  "date": "29 December 2026",
-  "mode": "mock",
-  "ok": true
- },
- "polymarket_thread.stata": {
-  "date": "29 December 2026",
-  "mode": "mock",
-  "ok": true
- },
  "pubmed_search.r": {
   "date": "29 December 2026",
   "mode": "live",
@@ -435,16 +445,6 @@
   "ok": true
  },
  "swiss_latest.stata": {
-  "date": "29 December 2026",
-  "mode": "mock",
-  "ok": true
- },
- "tmdb_movie.r": {
-  "date": "29 December 2026",
-  "mode": "mock",
-  "ok": true
- },
- "tmdb_movie.stata": {
   "date": "29 December 2026",
   "mode": "mock",
   "ok": true

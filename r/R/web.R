@@ -10,6 +10,8 @@ web_get <- function(s, url, accept, max_bytes = 20e6, seconds = 120) {
   s$n <- s$n + 1L
   gly_env$urls[[as.character(s$n)]] <- url
   gly_alive(s$platform, "fetching ...")
+  kept <- cache_file(url, accept)
+  if (!is.null(kept) && file.exists(kept)) return(readRDS(kept))
   mock <- mock_dir()
   if (!is.null(mock)) {
     f <- file.path(mock, sprintf("%s_%s.json", s$platform, s$n))
@@ -36,7 +38,10 @@ web_get <- function(s, url, accept, max_bytes = 20e6, seconds = 120) {
     else if (startsWith(low, "content-type:")) type <- trimws(substring(line, 14))
     else if (startsWith(low, "location:")) location <- trimws(substring(line, 10))
   }
-  list(status = status, type = type, location = location, body = body)
+  out <- list(status = status, type = type, location = location, body = body)
+  # only answers that will not change by asking again
+  if (!is.null(kept) && (status >= 200 && status < 400 || status == 404)) saveRDS(out, kept)
+  out
 }
 
 web_session <- function(platform, pause) {

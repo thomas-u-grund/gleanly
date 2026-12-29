@@ -1,0 +1,14 @@
+  gleanly hackernews: started; a line follows for each step (0 s so far)
+  page 1: 60 posts, 60 in all
+(gleanly hackernews: 60 posts in sheets; limit 60 reached)
+gleanly: 60 from hackernews
+  gleanly hackernews: started; a line follows for each step (0 s so far)
+  page 1: 100 posts, 100 in all
+  page 2: 50 posts, 150 in all
+(gleanly hackernews: 150 posts in sheets; limit 150 reached)
+gleanly: 150 from hackernews
+job in sheets
+  platform hackernews, query search: spreadsheet
+  posts 150 in 2 pages
+  state partial, updated 29 Dec 2026 21:40:20
+<<<FILLED>>> platform id author date text replyto url likes replies repost title replyto_author urls

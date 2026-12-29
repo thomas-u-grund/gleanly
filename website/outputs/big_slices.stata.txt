@@ -1,0 +1,19 @@
+  gleanly federalregister: started; a line follows for each step (0 s so far)
+  gleanly federalregister: request 1 ... (0 s so far)
+gleanly: 20 from federalregister; 20 rows in the data
+month 1: 20 texts
+file water_1.dta saved
+  gleanly federalregister: started; a line follows for each step (0 s so far)
+  gleanly federalregister: request 1 ... (0 s so far)
+gleanly: 20 from federalregister; 20 rows in the data
+month 2: 20 texts
+file water_2.dta saved
+  gleanly federalregister: started; a line follows for each step (0 s so far)
+  gleanly federalregister: request 1 ... (0 s so far)
+gleanly: 20 from federalregister; 20 rows in the data
+month 3: 20 texts
+file water_3.dta saved
+
+(variable title was str161, now strL to accommodate using data's values)
+
+  60

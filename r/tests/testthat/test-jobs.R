@@ -8,7 +8,7 @@ test_that("a documents collection is kept and updated", {
   expect_equal(nrow(u), 1)
   expect_equal(quiet(gly_read(job))$text, d$text)
   expect_null(get_text("canada", latest = TRUE, saving = tempfile(), load = FALSE))
-  expect_error(gleanly("canada", latest = TRUE, saving = job, resume = TRUE), "cannot be resumed")
+  expect_equal(nrow(quiet(gleanly("canada", latest = TRUE, saving = job, resume = TRUE))), 1)   # complete: loaded
 })
 
 test_that("accounts are summed up", {

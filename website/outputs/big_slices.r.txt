@@ -1,0 +1,14 @@
+  gleanly federalregister: started; a line follows for each step (0 s so far)
+  gleanly federalregister: request 1 ... (0 s so far)
+gleanly: 20 from federalregister
+month 1 : 20 texts
+  gleanly federalregister: started; a line follows for each step (0 s so far)
+  gleanly federalregister: request 1 ... (0 s so far)
+gleanly: 20 from federalregister
+month 2 : 20 texts
+  gleanly federalregister: started; a line follows for each step (0 s so far)
+  gleanly federalregister: request 1 ... (0 s so far)
+gleanly: 20 from federalregister
+month 3 : 20 texts
+[1] 60
+<<<FILLED>>> platform id author date text url language repost title category

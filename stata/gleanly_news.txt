@@ -10,5 +10,9 @@
   New: gleanly news shows this list.
   New: gleanly report shows the details for a report of a problem.
   New: a line for every step while gleanly works.
+  New: resume now works for every source: with saving(), a run that broke off carries on.
+  Changed: dates are written 2026-03-01 or 1mar2026 only.
+  Changed: gleanly says how many reposts it left out.
+  Fixed: on Windows, the social networks and the sources with a key did not work in Stata.
   New: help gleanly_sources has every source with its key, step by step.
   Note: the European Parliament and Swiss Parliament services are closed over the new year.

@@ -61,7 +61,8 @@ are left.}
 A collection made with \code{gleanly(saving = )} is kept in a folder.
 \code{gly_read()} loads it, \code{gly_status()} says what it holds and how far
 it got, and \code{gly_update()} asks the source again for what is new since.
-A stopped collection is continued with \code{gleanly(..., resume = TRUE)}.
+A collection that broke off is continued with \code{gleanly(..., resume = TRUE)},
+for every source.
 The folder holds the real names, whatever you asked for in R: store it like
 other personal data. Folders made by the Stata package cannot be read here.
 }

@@ -4,14 +4,14 @@
 <script>(function(){var l=null;try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("gly-lang")}catch(e){}document.documentElement.dataset.lang=l==="r"?"r":"st"})()</script></head>
 <body>
 <header class="top"><a class="brand" href="../index.html"><img class="logo" src="../img/logo.png" alt=""><span>gleanly</span></a><div class="switch" role="group" aria-label="Show examples for"><button type="button" data-set="st">Stata</button><button type="button" data-set="r">R</button></div><button class="menu" aria-expanded="false">Menu</button></header>
-<div class="frame"><nav class="side"><a href="../index.html">Start here</a><a href="../choose.html">Sources</a><a href="../keys.html">Keys and logins</a><a href="../troubleshooting.html">Troubleshooting</a><a href="../ethics.html">Terms and data protection</a><a href="../news.html">What's new</a><a href="../about.html">About and contact</a><div class="group">Reference</div><a href="../reference.html">Commands</a><a href="../options.html">Options</a><a href="../data.html">Columns</a><a href="../limits.html">Limits</a></nav>
+<div class="frame"><nav class="side"><a href="../index.html">Start here</a><a href="../choose.html">Sources</a><a href="../larger.html">Larger collections</a><a href="../keys.html">Keys and logins</a><a href="../troubleshooting.html">Troubleshooting</a><a href="../ethics.html">Terms and data protection</a><a href="../news.html">What's new</a><a href="../about.html">About and contact</a><div class="group">Reference</div><a href="../reference.html">Commands</a><a href="../options.html">Options</a><a href="../data.html">Columns</a><a href="../limits.html">Limits</a></nav>
 <main>
 <p class="crumb"><a href="../choose.html">Sources</a> / Web pages</p>
 <h1>Web pages</h1><p><span class="badge now">works right away</span></p>
 <p>The text of pages whose addresses you give. Links are not followed. You get a table; one row is a web page.</p>
 <p class="small">gleanly not installed yet? <a href="../index.html#path">Start here</a>.</p>
 <h2 id="copy">Copy this</h2>
-<div class="lang-st"><p class="where"><b>Where:</b> Stata's <b>Do-file Editor</b> (a text window for several commands). Open it: type <code>doedit</code> in the Command window and press Enter. Paste the lines, then press the <b>Execute (do)</b> button at the top of that window.</p><div class="label">Stata</div><pre class="code"><code>gleanly web, url(https://example.com/) clear
+<div class="lang-st"><p class="where"><b>Where:</b> Stata's <b>Do-file Editor</b>, a window for several lines. Type <code>doedit</code> in the Command window and press Enter, paste the lines into the window that opens, then press <b>Ctrl+D</b> (Windows, Linux) or <b>Cmd+Shift+D</b> (Mac).</p><div class="label">Stata</div><pre class="code"><code>gleanly web, url(https://example.com/) clear
 list status title text if _n &lt;= 3, string(40)
 export excel using "web_page.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><p class="where"><b>Where:</b> the <b>Console</b>. Paste all lines at once and press Enter.</p><div class="label">R</div><pre class="code"><code>library(gleanly)
 d &lt;- gleanly("web", url = "https://example.com/")

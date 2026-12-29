@@ -337,7 +337,19 @@ program define _gly_docs, rclass
 end
 
 * One request. The global GLY_MOCK names a folder of saved answers (platform_1.json, ...) used by the tests.
+* a collection kept in a folder keeps every answer until it is complete (GLY_CACHE), so that resume can carry on
 program define _gly_doc_get
+    args url dest platform n service keyfile
+    if `"$GLY_CACHE"' != "" {
+        mata: st_local("kept", _gly_cache(st_local("url") + st_global("GLY_POST")))
+        capture copy `"`kept'"' `"`dest'"', replace
+        if !_rc exit
+    }
+    _gly_doc_fetch `"`url'"' `"`dest'"' `platform' `n' "`service'" `"`keyfile'"'
+    if `"$GLY_CACHE"' != "" quietly copy `"`dest'"' `"`kept'"', replace
+end
+
+program define _gly_doc_fetch
     args url dest platform n service keyfile
     _gly_alive `platform' "request `n' ..."
     if `"$GLY_MOCK"' != "" {
@@ -391,7 +403,10 @@ end
 program define _gly_doc_page, rclass
     syntax, URL(string) KIND(string) APPend(integer) N(integer) PLATform(string) PAGE(string) CSV(string) ///
         PAUSE(real) [SERVER(string) SERVICE(string) KEYFile(string)]
-    if `n' > 1 sleep `=round(1000 * `pause')'
+    local kept ""
+    if `"$GLY_CACHE"' != "" mata: st_local("kept", _gly_cache(st_local("url") + st_global("GLY_POST")))
+    capture confirm file `"`kept'"'
+    if `n' > 1 & (`"`kept'"' == "" | _rc) sleep `=round(1000 * `pause')'
     _gly_doc_get `"`url'"' `"`page'"' `platform' `n' "`service'" `"`keyfile'"'
     global GLY_IN : copy local page
     global GLY_OUT : copy local csv
@@ -1345,6 +1360,12 @@ string scalar _gly_cell(string rowvector head, string rowvector cells, string sc
 }
 
 // what curl is told: the address, the answer's file, and the key where its service wants it
+// where the answer to an address is kept; the address never holds a key
+string scalar _gly_cache(string scalar what)
+{
+    return(st_global("GLY_CACHE") + "/" + strofreal(hash1(what), "%12.0f") + "_" + strofreal(strlen(what)))
+}
+
 void _gly_curlfile(string scalar cfg, string scalar url, string scalar dest, string scalar service, string scalar key)
 {
     string scalar q, address, header, agent, body, bs
@@ -1378,7 +1399,8 @@ void _gly_curlfile(string scalar cfg, string scalar url, string scalar dest, str
 
     fh = fopen(cfg, "rw")
     fput(fh, "url = " + q + address + q)
-    fput(fh, "output = " + q + dest + q)
+    // forward slashes: curl reads a backslash in a quoted value as an escape (Windows)
+    fput(fh, "output = " + q + subinstr(dest, char(92), "/") + q)
     fput(fh, "silent")
     fput(fh, "fail")
     fput(fh, "compressed")

@@ -24,6 +24,18 @@ EXTRA = [
     E("x_resume", "Stop at a limit and resume",
       'd <- gleanly("bluesky", account = "bsky.app", saving = "bsky", limit = 20)\nd <- gleanly("bluesky", account = "bsky.app", saving = "bsky", limit = 40, resume = TRUE)\nattr(d, "gleanly")$collected',
       'gleanly bluesky, account(bsky.app) saving(bsky) limit(20) clear\ngleanly bluesky, account(bsky.app) saving(bsky) limit(40) resume clear\ndisplay r(n)'),
+    E("big_start", "Start a collection that is kept",
+      "library(gleanly)\nd <- gleanly(\"hackernews\", search = \"spreadsheet\", limit = 60, saving = \"sheets\", pseudonymize = TRUE)\nnrow(d)",
+      "gleanly hackernews, search(spreadsheet) limit(60) saving(sheets) pseudonymize clear\ncount"),
+    E("big_resume", "Carry on",
+      "library(gleanly)\nd <- gleanly(\"hackernews\", search = \"spreadsheet\", limit = 60, saving = \"sheets\")\nd <- gleanly(\"hackernews\", search = \"spreadsheet\", limit = 150, saving = \"sheets\", resume = TRUE)\ngly_status(\"sheets\")",
+      "gleanly hackernews, search(spreadsheet) limit(60) saving(sheets) clear\ngleanly hackernews, search(spreadsheet) limit(150) saving(sheets) resume clear\ngleanly status sheets"),
+    E("big_later", "Another day",
+      "library(gleanly)\nd <- gleanly(\"hackernews\", search = \"spreadsheet\", limit = 60, saving = \"sheets\")\nd <- gly_update(\"sheets\", limit = 100)\nd <- gly_read(\"sheets\", pseudonymize = TRUE)\nnrow(d)",
+      "gleanly hackernews, search(spreadsheet) limit(60) saving(sheets) clear\ngleanly update sheets, limit(100)\ngleanly read sheets, clear pseudonymize\ncount"),
+    E("big_slices", "Month by month",
+      "library(gleanly)\nfor (m in 1:3) {\n  file <- sprintf(\"water_%02d.rds\", m)\n  if (file.exists(file)) next\n  from <- as.Date(sprintf(\"2026-%02d-01\", m))\n  to <- seq(from, by = \"month\", length.out = 2)[2] - 1\n  d <- gleanly(\"federalregister\", search = \"water\", since = from, until = to, limit = 20)\n  cat(\"month\", m, \":\", nrow(d), \"texts\\n\")\n  saveRDS(d, file)\n}\nd <- do.call(rbind, lapply(list.files(pattern = \"^water_.*rds$\"), readRDS))\nnrow(d)",
+      "forvalues m = 1/3 {\n    local from = string(dofm(ym(2026, `m')), \"%tdCCYY-NN-DD\")\n    local to = string(dofm(ym(2026, `m') + 1) - 1, \"%tdCCYY-NN-DD\")\n    capture confirm file \"water_`m'.dta\"\n    if _rc {\n        gleanly federalregister, search(water) since(`from') until(`to') limit(20) clear\n        display \"month `m': \" _N \" texts\"\n        save \"water_`m'.dta\"\n    }\n}\nclear\nforvalues m = 1/3 {\n    append using \"water_`m'.dta\"\n}\ncount"),
     E("x_period", "A period",
       'd <- gleanly("federalregister", search = "water", since = "2026-03-01", until = "2026-03-31", limit = 5)\nrange(d$date)',
       'gleanly federalregister, search(water) since(2026-03-01) until(2026-03-31) limit(5) clear\nsummarize date, format'),
@@ -54,7 +66,7 @@ OPTIONS = [
         ("append", "append (a data frame)", "off", "add only new texts to earlier ones; not with pseudonymize")]),
     ("Keeping a collection", [
         ("saving(folder)", "saving", "not kept", "keep every answer in a folder"),
-        ("resume", "resume", "off", "social networks: continue a stopped collection"),
+        ("resume", "resume", "off", "carry on a collection in the folder that broke off"),
         ("update", "update", "off", "fetch what is new into the folder"),
         ("noload", "load = FALSE", "load", "keep in the folder only"),
         ("keyfile(file)", "keyfile", "~/.gleanly/keys.txt", "another file of keys"),
@@ -94,7 +106,7 @@ SOCIAL = [("replyto_author", "who wrote the text answered"), ("repost_of, repost
 ACCOUNTS = [("platform, author, name", "source and account"), ("date", "when the account was made"), ("text", "the profile text"),
             ("followers, following, statuses", "counts"), ("url, urls, author_id", "addresses and number"), ("from, to, target", "the tie: who follows, likes or reposts whom, and what was asked for")]
 
-NAV = [("", [("index.html", "Start here"), ("choose.html", "Sources"), ("keys.html", "Keys and logins"),
+NAV = [("", [("index.html", "Start here"), ("choose.html", "Sources"), ("larger.html", "Larger collections"), ("keys.html", "Keys and logins"),
              ("troubleshooting.html", "Troubleshooting"), ("ethics.html", "Terms and data protection"), ("news.html", "What's new"), ("about.html", "About and contact")]),
        ("Reference", [("reference.html", "Commands"), ("options.html", "Options"), ("data.html", "Columns"), ("limits.html", "Limits")])]
 PAGES = {}
@@ -274,6 +286,31 @@ def build_pages():
         ["Tried on", "macOS; Windows and Linux plugins compile but have not been run in Stata", "tests run on macOS, Linux and Windows against made-up answers"]]),
         block("gleanly hansard, search(housing) house(commons) limit(50) clear", "Stata"), block('d <- gleanly("hansard", search = "housing", house = "commons", limit = 50)', "R")), False)
 
+    step_ = lambda h, sid, text, ex: '<h2 id="%s">%s</h2><p>%s</p>%s' % (sid, h, text, example(BY_ID[ex]) if ex else "")
+    page("larger.html", "Larger collections",
+         '<h1>Larger collections</h1><p>For hundreds or thousands of texts. The one rule: <b>keep the collection in a folder</b>, so that a broken connection or a closed laptop does not cost you what you already have. Every source can then be resumed.</p>'
+         + step_("Before you start", "before", 'Run it small first (<code>limit</code> of 20) and read the rows. Note how long it took, then decide how many texts your question needs. '
+                 'Set the working directory to your project folder: the collection is written there. Read the <a href="limits.html">limits</a> of your source.', None)
+         + step_("1. Start and keep", "start", "<code>saving</code> names a folder. <code>limit</code> is how many texts you want in it.", "big_start")
+         + step_("2. It stopped: carry on", "resume", "Run <b>the same command again</b> and add <code>resume</code>. Nothing that had arrived is asked for again. This works for every source.", "big_resume")
+         + '<p>The two kinds of source differ in one respect:</p>' + table(["", "Social networks", "All other sources"], [
+               ["Which", "Bluesky, Mastodon, Hacker News, Lemmy, Wikipedia revisions, YouTube, GitHub, Stack Exchange", "parliaments, news, research, reviews, web pages, ..."],
+               ["If it breaks", "the texts so far are in the folder and can be read", "the answers so far are in the folder; the texts appear once a resumed run finishes"],
+               ["For more than you asked", "add <code>resume</code> and a higher <code>limit</code>; the limit counts everything in the folder", "add <code>update</code> and a higher <code>limit</code>; it asks again from the start"],
+               ["Stop after some minutes", "<code>maxtime(30)</code> (R: <code>maxtime = 30</code>), then resume", "not available"]])
+         + "<p>The example stops at a limit and asks for more, which is a social network's way. Each page is saved whole or taken again, so no text is lost or counted twice.</p>"
+         + '<p>If a message appears instead:</p>' + table(["Message", "What to do"], [
+               ["<code>already holds</code> ... or <code>was not finished</code>", "The folder is in use: add <code>resume</code> or <code>update</code>. To start afresh, give another folder name."],
+               ["<code>nothing to resume</code>", "The collection is complete. For more, see the table above."],
+               ["<code>no job in ... to resume</code>", "Wrong folder, or wrong working directory."]])
+         + step_("3. Another day: add what is new", "update", "<code>update</code> asks again, newest first, and keeps what the folder does not hold yet: texts that appeared since, and possibly older ones that an earlier <code>limit</code> left out. Here <code>limit</code> counts the new ones. "
+                 "Reading the folder asks nothing of the service.", "big_later")
+         + step_("4. Very large: collect in slices", "slices", "For a long period, collect one month at a time and save each in its own file. You see the texts as you go, and the loop skips the months it already has, so after a failure you run it again, unchanged. "
+                 "It works where the service searches the period itself, such as the Federal Register and Hansard; elsewhere a slice can be one search word, one sitting or one address each. "
+                 "<b>A month that returns exactly the limit was cut off</b>: raise <code>limit</code> (20 here to keep the example small), delete that month's file and run again.", "big_slices")
+         + '<h2 id="keepsafe">What the folder holds</h2><p>Real account names, even if you asked for pseudonyms: they are replaced when the texts are loaded. Keep the folder like other personal data. '
+           'Folders made in Stata cannot be read by R, and the reverse. Write down the command and the date.</p>')
+
     page("start.html", "Next steps", """
 <h1>Next steps</h1>
 <p>You have <a href="index.html#path">your first table</a>. Here is what you can do next. Write down your question first: it decides the source, the words and the period.</p>
@@ -287,7 +324,7 @@ def build_pages():
 <p>With <code>saving</code> the answers stay in a folder, so that you can reload them later without asking again, and fetch what is new. The folder holds real names, whatever you ask for when you load it.</p>
 %s
 <h2 id="resume">4. Stop and resume</h2>
-<p>Collections from social networks can be continued with a higher limit.</p>
+<p>Add <code>resume</code> to carry on a collection that broke off. Social networks can also be continued with a higher limit; more in <a href="larger.html">larger collections</a>.</p>
 %s
 <h2 id="period">5. A period</h2>
 <p>Some services search the period themselves; for most, gleanly receives the newest texts and drops those outside it, so an old period may need a large limit.</p>

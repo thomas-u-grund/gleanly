@@ -1,0 +1,9 @@
+  gleanly hackernews: started; a line follows for each step (0 s so far)
+  page 1: 60 posts, 60 in all
+(gleanly hackernews: 60 posts in sheets (60 new); limit(60) reached. Load them with gleanly read she
+(to get more, run the same command again with resume and a higher limit())
+(the mapping from names to pseudonyms is not kept)
+(pseudonymized: names of accounts replaced in  author replyto_author repost_of_author quote_of_autho
+gleanly: 60 from hackernews; 60 rows in the data
+
+  60

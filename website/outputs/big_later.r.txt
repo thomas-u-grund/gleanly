@@ -1,0 +1,10 @@
+  gleanly hackernews: started; a line follows for each step (0 s so far)
+  page 1: 60 posts, 60 in all
+(gleanly hackernews: 60 posts in sheets; limit 60 reached)
+gleanly: 60 from hackernews
+  gleanly hackernews: started; a line follows for each step (0 s so far)
+  page 2: 40 posts, 100 in all
+(gleanly hackernews: 100 posts in sheets; caught up with what the platform offers (or reached what the folder already held))
+gleanly: 100 from hackernews
+[1] 100
+<<<FILLED>>> platform id author date text replyto likes replies repost title replyto_author
