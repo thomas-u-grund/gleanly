@@ -3,6 +3,7 @@ pages.py holds the reference pages and the common pieces. Messages quoted here w
 import re
 
 from content import SOURCES, GROUPS
+from keyinfo import CHECKED, info
 from pages import BY_ID, block, code, esc, example, key_template, output, page, status, table
 
 OWNER = "thomas-u-grund/gleanly"
@@ -154,7 +155,7 @@ def steps_of_key(s):
 
 
 def get_steps(k):
-    return [g.rstrip(";.") + "." for g in (re.sub(PUT, "", x) for x in k["steps"]) if g.strip()]
+    return info(k)["steps"]
 
 
 def badge(sid):
@@ -168,6 +169,8 @@ def badge(sid):
         return ("untried", "no key, but the service refused us")
     if sid in ("appstore", "polymarket"):
         return ("no", "read the terms first: they forbid it")
+    if sid == "guardian":
+        return ("no", "read the terms first: they forbid text analysis")
     if sid == "sec":
         return ("key", "needs your name and email, %d steps" % steps_of_key(s))
     if k and k["need"].startswith("Required"):
@@ -192,7 +195,7 @@ WANT = [
         ("bluesky", "A Bluesky account"), ("mastodon", "A Mastodon account"), ("github", "Problems and requests of a software project"),
         ("rss", "New items of a website (its feed)"), ("podcast", "What is said in a podcast")]),
     ("news", "News", [("gdelt", "Headlines from news sites worldwide"), ("rss", "Any news site that offers a feed"),
-        ("guardian", "Full articles of The Guardian")]),
+        ("guardian", "Full articles of The Guardian (its terms forbid text analysis)")]),
     ("research", "Research abstracts", [("openalex", "Research of all fields"), ("crossref", "Publisher records"), ("arxiv", "Preprints"), ("pubmed", "Medicine and life sciences")]),
     ("reviews", "Reviews and ratings", [("steam", "Computer games"), ("tmdb", "Films and series"), ("appstore", "Apps")]),
     ("official", "Official documents, petitions, courts, companies", [
@@ -290,8 +293,18 @@ DOWNLOAD = {
 
 def key_steps(s):
     k = s["key"]
-    head = '<p>A <b>key</b> is a free password the service gives you so that a program may ask it. Do this once.</p>'
-    return head + keys_how(k) + '<p class="small">We could not check the sign-up screens of the service: names of buttons may differ.</p>'
+    i = info(k)
+    b = '<p><b>What you need:</b> %s</p>' % esc(i["who"])
+    if i["warning"]:
+        b += '<p class="warn"><b>Read this first.</b> %s</p>' % esc(i["warning"])
+    b += ('<p>A <b>key</b> is a password-like text the service gives you so that a program may ask it. '
+          'You do this once; after that the examples simply work.</p>')
+    b += keys_how(k)
+    b += '<h3>Cost, limits and rules</h3><ul>%s</ul>' % "".join("<li><b>%s:</b> %s</li>" % (esc(a), esc(t)) for a, t in i["facts"])
+    b += '<h3>If it does not work</h3><ul>%s</ul>' % "".join("<li><b>%s:</b> %s</li>" % (esc(a), esc(t)) for a, t in i["errors"])
+    b += ('<p class="small">Checked on %s against: %s. We have not clicked through every sign-up screen ourselves; '
+          'names of buttons change.</p>') % (CHECKED, ", ".join('<a href="%s">%s</a>' % (u, u.split("//")[1].rstrip("/")) for u in i["urls"]))
+    return b
 
 
 # "put it after name = ." in the steps of content.py: said once, below
@@ -325,6 +338,8 @@ def source_page(s):
     n = 0
     if s["key"] and s["key"]["need"].startswith("Required"):
         b.append('<h2 id="key">First: your key</h2>' + key_steps(s))
+    elif s["id"] == "tmdb":
+        b.append('<p class="warn">%s</p>' % esc(info(s["key"])["warning"]))
     if s["id"] in DOWNLOAD:
         b.append('<h2 id="files">First: get the files</h2><ol>%s</ol><p class="small">We did not download these files ourselves.</p>'
                  % "".join("<li>%s</li>" % esc(x) for x in DOWNLOAD[s["id"]]))
@@ -337,7 +352,7 @@ def source_page(s):
                "centralbanks": "we have not downloaded the file it needs"}.get(s["id"])
         if not why:
             why = "we could not run this without " + ("the downloaded files" if s["id"] in DOWNLOAD else "permission" if cls == "no" else
-                                                      "a login" if s["key"] and s["key"]["need"].startswith("Only") else "a key")
+                                                      "a key" if s["id"] == "guardian" else "a login" if s["key"] and s["key"]["need"].startswith("Only") else "a key")
         b.append('<p class="note">We show no result: %s. The command was checked against made-up answers only.</p>' % why)
     else:
         out_st = output(main, "stata") or '<p class="note">No result to show.</p>'
@@ -360,10 +375,12 @@ def source_page(s):
         "<li><code>%s</code><span>%s</span></li>" % (esc(w), esc(m)) for w, m in s["what"])
     more += lang('<p class="small">In Stata write it as <code>thread(link)</code>; a word without brackets, such as <code>latest</code>, stands alone.</p>',
                  '<p class="small">In R write it as <code>thread = "link"</code>; a word such as <code>latest</code> becomes <code>latest = TRUE</code>.</p>')
-    more += "".join(example(e) for e in s["examples"][1:])
+    optional = s["key"] and not s["key"]["need"].startswith("Required")
+    more += "".join(example(e) for e in s["examples"][1:] if not (optional and e["mode"] == "mock"))
     b.append('<h2 id="more">More</h2>' + fold("Other things you can collect here", more, "what"))
     if s["key"] and not s["key"]["need"].startswith("Required"):
-        b.append(fold("A key or login (%s)" % esc(s["key"]["need"].rstrip(".")), key_steps(s), "key"))
+        b.append('<h2 id="key">A key or login: %s</h2>' % esc(s["key"]["need"].rstrip(".")) + key_steps(s)
+                 + "".join(example(e) for e in s["examples"] if e["mode"] == "mock"))
     limits = ["Without a limit you set: %s." % ("everything is kept" if s["id"] in ("bundestag", "parlamint", "ungd", "manifesto") else "at most 100 texts")]
     limits += [x for x in (s["limits"], s["notes"]) if x]
     b.append(fold("Limits and things to know", "<ul>%s</ul><p><a href=\"../options.html\">All options</a>.</p>" % "".join("<li>%s</li>" % esc(x) for x in limits), "limits"))
@@ -393,7 +410,7 @@ ST_ERRORS = [
     ("guardian is not set: type gleanly keys and fill it in", "This source needs a key and none is in your keys file.", '<a href="keys.html">Get and paste the key</a>.', "gleanly guardian, search(climate) clear"),
     ("The keys file ... can be read by other users (permissions 644).", "Other people on this computer could read your keys (Mac, Linux).", "Run the line the message shows: <code>shell chmod 600</code> and the file name.", "gleanly guardian, search(climate) clear"),
     ("gleanly mastodon needs server(host)", "Mastodon is many servers; say which one.", "Add <code>server(mastodon.social)</code>.", "gleanly mastodon, hashtag(rstats) clear"),
-    ("search on Bluesky needs your login.", "Bluesky lets only signed-in users search.", '<a href="keys.html#bluesky">Make an app password</a>.', "gleanly bluesky, search(climate) clear"),
+    ("search on Bluesky needs your login.", "Bluesky lets only signed-in users search.", '<a href="sources/bluesky.html#key">Make an app password</a>.', "gleanly bluesky, search(climate) clear"),
     ("a collection from steam cannot be resumed", "Only social networks can continue where they stopped.", "Leave out <code>resume</code>.", "gleanly steam, product(949230) saving(job) resume clear"),
     ("job1 already holds a job.", "The folder you named after saving() is already in use.", "Add <code>resume</code> or <code>update</code>, or choose another folder name.", "gleanly hackernews, search(x) saving(job1) clear (run twice)"),
     ("file my_texts.xlsx already exists", "Stata does not overwrite a file unless you say so.", "Add <code>replace</code> after the comma, or use another name.", 'export excel using "my_texts.xlsx", firstrow(variables)'),
@@ -421,7 +438,7 @@ R_ERRORS = [
     ("guardian is not set: put it into the keys file (gly_keys()).", "This source needs a key and none is in your keys file.", '<a href="keys.html">Get and paste the key</a>.', 'd <- gleanly("guardian", search = "climate")'),
     ("the keys file ... can be read by other users.", "Other people on this computer could read your keys (Mac, Linux).", "Run the <code>Sys.chmod</code> line the message shows.", 'd <- gleanly("guardian", search = "climate")'),
     ('mastodon needs server, for example server = "mastodon.social"', "Mastodon is many servers; say which one.", 'Add <code>server = "mastodon.social"</code>.', 'd <- gleanly("mastodon", hashtag = "rstats")'),
-    ("this needs your Bluesky login", "Bluesky lets only signed-in users search.", '<a href="keys.html#bluesky">Make an app password</a>.', 'd <- gleanly("bluesky", search = "climate")'),
+    ("this needs your Bluesky login", "Bluesky lets only signed-in users search.", '<a href="sources/bluesky.html#key">Make an app password</a>.', 'd <- gleanly("bluesky", search = "climate")'),
     ("a collection from steam cannot be resumed", "Only social networks can continue where they stopped.", "Leave out <code>resume</code>.", 'gleanly("steam", product = "949230", saving = "job", resume = TRUE)'),
     ("job1 already holds a job.", "The folder named after saving is already in use.", "Add <code>resume = TRUE</code> or <code>update = TRUE</code>, or another folder name.", 'gleanly("hackernews", search = "x", saving = "job1") (run twice)'),
     ("object 'd' not found", "The command that makes d failed or was not run.", "Read the message above it and run the command again.", "head(d)"),
@@ -443,22 +460,41 @@ def troubleshooting():
 
 # ------------------------------------------------------------------ keys, start page, install
 
+def reference_sources():
+    """Every source in full on the reference page: what to ask for, its key, examples, limits and terms."""
+    out = ['<h2 id="sources">Sources, keys and examples</h2><p>Open a source to see everything about it. The page of each source explains the steps in more detail.</p>']
+    for g in GROUPS:
+        out.append("<h3>%s</h3>" % esc(g))
+        for s in [x for x in SOURCES if x["group"] == g]:
+            b = '<p>%s One row is %s. <a href="sources/%s.html">Page of this source</a>.</p>' % (esc(s["about"]), esc(s["row"]), s["id"])
+            b += '<p><b>What you can ask for</b> (one of):</p><ul>%s</ul>' % "".join(
+                "<li><code>%s</code>: %s</li>" % (esc(w), esc(m)) for w, m in s["what"])
+            if s["key"]:
+                b += '<h3>Key or login: %s</h3>' % esc(s["key"]["need"].rstrip(".")) + key_steps(s)
+            b += '<h3>Examples</h3>' + "".join(
+                '<p>%s</p>' % esc(e["title"]) + lang(block(e["st"].replace("{REPO}", "/path/to/gleanly"), "Stata"), block(e["r"], "R")) for e in s["examples"])
+            notes = [x for x in (s["limits"], s["notes"]) if x]
+            if notes:
+                b += '<p><b>Limits and things to know:</b> %s</p>' % esc(" ".join(notes))
+            b += '<p><b>Terms:</b> %s</p>' % esc(s["terms"] or "Read the terms of the service before you collect.")
+            out.append(fold(esc(s["name"]), b, "src_" + s["id"]))
+    return "".join(out)
+
+
 def keys_page():
     keyed = [s for s in SOURCES if s["key"]]
-    body = ('<h1>Keys and logins</h1><p><b>Most sources need nothing.</b> Some want a <b>key</b>: a free password that the service gives you so that '
-            'a program may ask it. All keys go into one text file on your computer, the <b>keys file</b>. Both packages read it.</p>'
-            '<h2 id="file">The keys file</h2><p>You do not have to find it. This command makes it (the first time) and opens it:</p>'
-            + lang(where(WHERE_ST) + block("gleanly keys", "Stata"), where(WHERE_R) + block("gly_keys()", "R"))
-            + '<p>It is <code>.gleanly/keys.txt</code> in your user folder (Mac: <code>/Users/yourname</code>; Windows: <code>C:\\Users\\yourname</code>; '
-              'Linux: <code>/home/yourname</code>). Folders starting with a dot are hidden, so use the command. Do not share the file or copy it into a project folder.</p>'
-            + fold("What the file looks like when new", block(key_template(), "keys.txt", "out")))
-    body += '<h2 id="each">Pick your service</h2>'
-    for s in keyed:
-        k = s["key"]
-        body += fold("%s <span class=\"small\">(%s)</span>" % (esc(s["name"]), esc(k["need"].rstrip("."))),
-                     keys_how(k) + '<p><a href="sources/%s.html">Then copy the example of this source</a>.</p>' % s["id"], s["id"])
-    body += ('<p class="small">We could not check the sign-up screens of the services: names of buttons may differ.</p>'
-             '<p class="small">Experts can instead set an environment variable, <code>GLEANLY_</code> and the name in capitals.</p>')
+    body = ('<h1>Keys and logins</h1><p><b>Most sources need nothing.</b> Some want a <b>key</b> or a login. '
+            'The full instructions for getting it are on the page of each source, together with the commands that collect from it.</p>'
+            '<h2 id="each">Pick your service</h2><ul>%s</ul>') % "".join(
+        '<li id="%s"><a href="sources/%s.html#key">%s</a> (%s)</li>' % (s["id"], s["id"], esc(s["name"]), esc(s["key"]["need"].rstrip(".")))
+        for s in keyed)
+    body += ('<h2 id="file">The keys file</h2><p>All keys go into one text file on your computer. Stata and R read the same file. '
+             'You do not have to find it. This command makes it (the first time) and opens it:</p>'
+             + lang(where(WHERE_ST) + block("gleanly keys", "Stata"), where(WHERE_R) + block("gly_keys()", "R"))
+             + '<p>It is <code>.gleanly/keys.txt</code> in your user folder (Mac: <code>/Users/yourname</code>; Windows: <code>C:\\Users\\yourname</code>; '
+               'Linux: <code>/home/yourname</code>). Folders starting with a dot are hidden, so use the command. Do not share the file or copy it into a project folder.</p>'
+             + fold("What the file looks like when new", block(key_template(), "keys.txt", "out"))
+             + '<p class="small">Experts can instead set an environment variable, <code>GLEANLY_</code> and the name in capitals.</p>')
     page("keys.html", "Keys and logins", body, False)
 
 

@@ -13,60 +13,60 @@
 {p2colset 5 22 24 2}{...}
 {p2col:{it:source}}{it:what} (give exactly one){p_end}
 {p2line}
-{p2col:{cmd:bluesky}}{opt acc:ount(name)} {opt thr:ead(link)} {opt followe:rs(name)} {opt followi:ng(name)} {opt repost:ers(link)} {opt lik:ers(link)}
+{p2col:{help gleanly_sources##bluesky:bluesky}}{opt acc:ount(name)} {opt thr:ead(link)} {opt followe:rs(name)} {opt followi:ng(name)} {opt repost:ers(link)} {opt lik:ers(link)}
 {opt quo:tes(link)} {opt find:accounts(words)} {opt listm:embers(list)} {opt listp:osts(list)} {opt pack:members(pack)} {opt feed(address)};
 with a login {opt sea:rch(words)} {opt hash:tag(tag)} {opt home}{p_end}
-{p2col:{cmd:mastodon}}{opt acc:ount(name)} {opt hash:tag(tag)} {opt thr:ead(link)} {opt pub:lic} {opt followe:rs(name)} {opt followi:ng(name)}
+{p2col:{help gleanly_sources##mastodon:mastodon}}{opt acc:ount(name)} {opt hash:tag(tag)} {opt thr:ead(link)} {opt pub:lic} {opt followe:rs(name)} {opt followi:ng(name)}
 {opt repost:ers(link)} {opt lik:ers(link)} {opt find:accounts(words)}; with a token {opt home}{p_end}
-{p2col:{cmd:hackernews} ({cmd:hn})}{opt acc:ount(name)} {opt sea:rch(words)} {opt thr:ead(link)} {opt front:page}{p_end}
-{p2col:{cmd:lemmy}}{opt comm:unity(name)} {opt thr:ead(link)} {opt acc:ount(name)} {opt sea:rch(words)} {opt pub:lic}{p_end}
-{p2col:{cmd:youtube}}{opt thr:ead(video)}: comments and replies; API key{p_end}
-{p2col:{cmd:github}}{opt repos:itory(owner/name)}: issues and pull requests; {opt thr:ead(link)}: one with its comments{p_end}
-{p2col:{cmd:stackexchange}}{opt sea:rch(words)} or {opt thr:ead(question)}: the question, its answers and the comments under both{p_end}
-{p2col:{cmd:wikipedia}}{opt thr:ead(page)}: its talk page; {opt hist:ory(page)}: its revisions; {opt acc:ount(user)}: the edits of a user{p_end}
-{p2col:{cmd:steam}}{opt prod:uct(game)}: reviews{p_end}
-{p2col:{cmd:appstore}}{opt prod:uct(app)}: reviews{p_end}
-{p2col:{cmd:tmdb}}{opt mov:ie(title)} or {opt tv(title)}: reviews; token{p_end}
-{p2col:{cmd:bundestag}}{opt lat:est}, {opt sea:rch(words)} or {opt sit:ting(#)}: speeches{p_end}
-{p2col:{cmd:hansard}}{opt lat:est} or {opt sea:rch(words)}: UK Parliament{p_end}
-{p2col:{cmd:riksdag}}{opt lat:est}: Swedish parliament{p_end}
-{p2col:{cmd:polymarket}}{opt thr:ead(event)}: comments under a prediction market{p_end}
-{p2col:{cmd:manifold}}{opt thr:ead(market)}: comments under a prediction market{p_end}
+{p2col:{help gleanly_sources##hackernews:hackernews} ({cmd:hn})}{opt acc:ount(name)} {opt sea:rch(words)} {opt thr:ead(link)} {opt front:page}{p_end}
+{p2col:{help gleanly_sources##lemmy:lemmy}}{opt comm:unity(name)} {opt thr:ead(link)} {opt acc:ount(name)} {opt sea:rch(words)} {opt pub:lic}{p_end}
+{p2col:{help gleanly_sources##youtube:youtube}}{opt thr:ead(video)}: comments and replies; API key{p_end}
+{p2col:{help gleanly_sources##github:github}}{opt repos:itory(owner/name)}: issues and pull requests; {opt thr:ead(link)}: one with its comments{p_end}
+{p2col:{help gleanly_sources##stackexchange:stackexchange}}{opt sea:rch(words)} or {opt thr:ead(question)}: the question, its answers and the comments under both{p_end}
+{p2col:{help gleanly_sources##wikipedia:wikipedia}}{opt thr:ead(page)}: its talk page; {opt hist:ory(page)}: its revisions; {opt acc:ount(user)}: the edits of a user{p_end}
+{p2col:{help gleanly_sources##steam:steam}}{opt prod:uct(game)}: reviews{p_end}
+{p2col:{help gleanly_sources##appstore:appstore}}{opt prod:uct(app)}: reviews{p_end}
+{p2col:{help gleanly_sources##tmdb:tmdb}}{opt mov:ie(title)} or {opt tv(title)}: reviews; token{p_end}
+{p2col:{help gleanly_sources##bundestag:bundestag}}{opt lat:est}, {opt sea:rch(words)} or {opt sit:ting(#)}: speeches{p_end}
+{p2col:{help gleanly_sources##hansard:hansard}}{opt lat:est} or {opt sea:rch(words)}: UK Parliament{p_end}
+{p2col:{help gleanly_sources##riksdag:riksdag}}{opt lat:est}: Swedish parliament{p_end}
+{p2col:{help gleanly_sources##polymarket:polymarket}}{opt thr:ead(event)}: comments under a prediction market{p_end}
+{p2col:{help gleanly_sources##manifold:manifold}}{opt thr:ead(market)}: comments under a prediction market{p_end}
 {p2line}
 {p2col:{it:Parliaments}}{p_end}
-{p2col:{cmd:europarl} ({cmd:ep}}{opt lat:est}: European Parliament{p_end}
-{p2col:{cmd:congress} ({cmd:us}}{opt lat:est}: US Congressional Record; key{p_end}
-{p2col:{cmd:canada} ({cmd:ca}}{opt lat:est}: House of Commons, through openparliament.ca{p_end}
-{p2col:{cmd:austria} ({cmd:at}}{opt lat:est}: Nationalrat or Bundesrat{p_end}
-{p2col:{cmd:switzerland} ({cmd:ch}}{opt lat:est} or {opt sea:rch(words)}{p_end}
-{p2col:{cmd:norway} ({cmd:no}}{opt lat:est}: Storting{p_end}
-{p2col:{cmd:finland} ({cmd:fi}}{opt lat:est}: Eduskunta{p_end}
-{p2col:{cmd:parlamint}}{opt fol:der(path)}: ParlaMint files on your computer{p_end}
+{p2col:{help gleanly_sources##europarl:europarl} ({cmd:ep}}{opt lat:est}: European Parliament{p_end}
+{p2col:{help gleanly_sources##congress:congress} ({cmd:us}}{opt lat:est}: US Congressional Record; key{p_end}
+{p2col:{help gleanly_sources##canada:canada} ({cmd:ca}}{opt lat:est}: House of Commons, through openparliament.ca{p_end}
+{p2col:{help gleanly_sources##austria:austria} ({cmd:at}}{opt lat:est}: Nationalrat or Bundesrat{p_end}
+{p2col:{help gleanly_sources##switzerland:switzerland} ({cmd:ch}}{opt lat:est} or {opt sea:rch(words)}{p_end}
+{p2col:{help gleanly_sources##norway:norway} ({cmd:no}}{opt lat:est}: Storting{p_end}
+{p2col:{help gleanly_sources##finland:finland} ({cmd:fi}}{opt lat:est}: Eduskunta{p_end}
+{p2col:{help gleanly_sources##parlamint:parlamint}}{opt fol:der(path)}: ParlaMint files on your computer{p_end}
 {p2col:{it:Government and politics}}{p_end}
-{p2col:{cmd:regulations}}{opt sea:rch(words)}: public comments on US rules; key{p_end}
-{p2col:{cmd:federalregister}}{opt lat:est} or {opt sea:rch(words)}{p_end}
-{p2col:{cmd:ungd}}{opt fol:der(path)}: UN General Debate files on your computer{p_end}
-{p2col:{cmd:manifesto}}{opt par:ty(keys)}: Manifesto Project texts; key{p_end}
-{p2col:{cmd:centralbanks}}{opt lat:est}: central bankers' speeches collected by the BIS{p_end}
-{p2col:{cmd:petitions}}{opt lat:est} or {opt sea:rch(words)}: UK Parliament petitions{p_end}
+{p2col:{help gleanly_sources##regulations:regulations}}{opt sea:rch(words)}: public comments on US rules; key{p_end}
+{p2col:{help gleanly_sources##federalregister:federalregister}}{opt lat:est} or {opt sea:rch(words)}{p_end}
+{p2col:{help gleanly_sources##ungd:ungd}}{opt fol:der(path)}: UN General Debate files on your computer{p_end}
+{p2col:{help gleanly_sources##manifesto:manifesto}}{opt par:ty(keys)}: Manifesto Project texts; key{p_end}
+{p2col:{help gleanly_sources##centralbanks:centralbanks}}{opt lat:est}: central bankers' speeches collected by the BIS{p_end}
+{p2col:{help gleanly_sources##petitions:petitions}}{opt lat:est} or {opt sea:rch(words)}: UK Parliament petitions{p_end}
 {p2col:{it:News}}{p_end}
-{p2col:{cmd:guardian}}{opt lat:est} or {opt sea:rch(words)}; key{p_end}
-{p2col:{cmd:gdelt}}{opt sea:rch(words)}: headlines of news worldwide{p_end}
-{p2col:{cmd:rss}}{opt feed(address)}: any RSS or Atom feed{p_end}
+{p2col:{help gleanly_sources##guardian:guardian}}{opt lat:est} or {opt sea:rch(words)}; key{p_end}
+{p2col:{help gleanly_sources##gdelt:gdelt}}{opt sea:rch(words)}: headlines of news worldwide{p_end}
+{p2col:{help gleanly_sources##rss:rss}}{opt feed(address)}: any RSS or Atom feed{p_end}
 {p2col:{it:Research}}{p_end}
-{p2col:{cmd:openalex}}{opt sea:rch(words)}: abstracts{p_end}
-{p2col:{cmd:crossref}}{opt sea:rch(words)}: abstracts{p_end}
-{p2col:{cmd:arxiv}}{opt sea:rch(words)}: abstracts of preprints{p_end}
-{p2col:{cmd:pubmed}}{opt sea:rch(words)}: biomedical abstracts{p_end}
+{p2col:{help gleanly_sources##openalex:openalex}}{opt sea:rch(words)}: abstracts{p_end}
+{p2col:{help gleanly_sources##crossref:crossref}}{opt sea:rch(words)}: abstracts{p_end}
+{p2col:{help gleanly_sources##arxiv:arxiv}}{opt sea:rch(words)}: abstracts of preprints{p_end}
+{p2col:{help gleanly_sources##pubmed:pubmed}}{opt sea:rch(words)}: biomedical abstracts{p_end}
 {p2col:{it:Communities}}{p_end}
-{p2col:{cmd:discourse}}{opt lat:est} or {opt thr:ead(link)}: a Discourse forum{p_end}
-{p2col:{cmd:podcast}}{opt feed(address)}: transcripts a podcast offers{p_end}
+{p2col:{help gleanly_sources##discourse:discourse}}{opt lat:est} or {opt thr:ead(link)}: a Discourse forum{p_end}
+{p2col:{help gleanly_sources##podcast:podcast}}{opt feed(address)}: transcripts a podcast offers{p_end}
 {p2col:{it:Organisations}}{p_end}
-{p2col:{cmd:sec}}{opt comp:any(ticker)}: company filings; your contact address{p_end}
-{p2col:{cmd:courtlistener}}{opt sea:rch(words)}: US court decisions, excerpts; token{p_end}
+{p2col:{help gleanly_sources##sec:sec}}{opt comp:any(ticker)}: company filings; your contact address{p_end}
+{p2col:{help gleanly_sources##courtlistener:courtlistener}}{opt sea:rch(words)}: US court decisions, excerpts; token{p_end}
 {p2col:{it:Books and web pages}}{p_end}
-{p2col:{cmd:gutenberg}}{opt sea:rch(words)}: find books by words of title and author; {opt book(numbers)}: their texts{p_end}
-{p2col:{cmd:web}}{opt url(addresses)} or {opt file(filename)}: the text of pages you list{p_end}
+{p2col:{help gleanly_sources##gutenberg:gutenberg}}{opt sea:rch(words)}: find books by words of title and author; {opt book(numbers)}: their texts{p_end}
+{p2col:{help gleanly_sources##web:web}}{opt url(addresses)} or {opt file(filename)}: the text of pages you list{p_end}
 {p2line}
 {p2colreset}{...}
 
@@ -106,6 +106,9 @@ Hacker News, Lemmy or Stack Exchange is collected whole{p_end}
 {p2col:{opt keyf:ile(filename)}}another file of keys{p_end}
 {p2colreset}{...}
 
+{pstd}
+{bf:Every source in detail} (what it gives, its key step by step, examples, limits and terms): {help gleanly_sources}. Click a source name above to go there.
+
 {title:Description}
 
 {pstd}
@@ -143,17 +146,17 @@ contributions of a speaker.
 {opt latest} means start from the newest. Except for the Bundestag, you get 100 texts unless you set {opt limit()}.
 
 {p2colset 5 24 26 2}{...}
-{p2col:{cmd:bundestag}}{opt sittings(#)}, one {opt sitting(#)}, an earlier {opt term(#)}, or {opt search()}{p_end}
-{p2col:{cmd:hansard}}{opt since()}, {opt until()}, {opt house()}, {opt search()}{p_end}
-{p2col:{cmd:europarl}}{opt year(#)}, {opt sittings(#)}, {opt since()}, {opt until()}{p_end}
-{p2col:{cmd:congress}}{opt since()}, {opt until()}, {opt sittings(#)}; without {opt since()}, the last 60 days{p_end}
-{p2col:{cmd:austria}}{opt term(#)}, {opt house()}, {opt sittings(#)}{p_end}
-{p2col:{cmd:finland}}{opt year(#)}, {opt sittings(#)}{p_end}
-{p2col:{cmd:switzerland}}newest first, also with {opt search()}; a larger {opt limit()} goes further back{p_end}
-{p2col:{cmd:canada}}newest first, so only the recent past is practical{p_end}
-{p2col:{cmd:norway}}the current session only, {opt sittings(#)}{p_end}
-{p2col:{cmd:riksdag}}the newest speeches only, at most 1,000{p_end}
-{p2col:{cmd:parlamint}}all years in the files you download; the best choice for long series{p_end}
+{p2col:{help gleanly_sources##bundestag:bundestag}}{opt sittings(#)}, one {opt sitting(#)}, an earlier {opt term(#)}, or {opt search()}{p_end}
+{p2col:{help gleanly_sources##hansard:hansard}}{opt since()}, {opt until()}, {opt house()}, {opt search()}{p_end}
+{p2col:{help gleanly_sources##europarl:europarl}}{opt year(#)}, {opt sittings(#)}, {opt since()}, {opt until()}{p_end}
+{p2col:{help gleanly_sources##congress:congress}}{opt since()}, {opt until()}, {opt sittings(#)}; without {opt since()}, the last 60 days{p_end}
+{p2col:{help gleanly_sources##austria:austria}}{opt term(#)}, {opt house()}, {opt sittings(#)}{p_end}
+{p2col:{help gleanly_sources##finland:finland}}{opt year(#)}, {opt sittings(#)}{p_end}
+{p2col:{help gleanly_sources##switzerland:switzerland}}newest first, also with {opt search()}; a larger {opt limit()} goes further back{p_end}
+{p2col:{help gleanly_sources##canada:canada}}newest first, so only the recent past is practical{p_end}
+{p2col:{help gleanly_sources##norway:norway}}the current session only, {opt sittings(#)}{p_end}
+{p2col:{help gleanly_sources##riksdag:riksdag}}the newest speeches only, at most 1,000{p_end}
+{p2col:{help gleanly_sources##parlamint:parlamint}}all years in the files you download; the best choice for long series{p_end}
 {p2colreset}{...}
 
 {phang}{cmd:. gleanly hansard, search(housing) since(2020-01-01) until(2020-12-31) limit(2000) clear}{p_end}
@@ -254,34 +257,24 @@ key never appears in commands, logs or datasets, and each is sent only to its ow
 it to yourself. An environment variable such as {cmd:GLEANLY_YOUTUBE} or {cmd:GLEANLY_TMDB} takes precedence. Keyed sources are
 asked through the {cmd:curl} program that comes with macOS, Windows 10 and later and most Linux systems.
 
-{phang}{bf:YouTube} ({cmd:youtube =}): 1. Sign in at {it:https://console.cloud.google.com}. 2. Create a project.
-3. {it:APIs & Services}, {it:Library}, {it:YouTube Data API v3}, {it:Enable}. 4. {it:Credentials}, {it:Create credentials},
-{it:API key}. 5. {it:Restrict key} to that API. 6. Paste it into the file. Free: 10,000 requests a day, up to 100 comments
-each. YouTube's Developer Policies allow keeping such data for 30 days at most and restrict deriving new measures from it;
-for research, apply to the YouTube Researcher Program ({it:https://research.youtube}).{p_end}
+{pstd}
+How to get each key, step by step, with its cost, limits, terms and what to do when it fails, is in the entry of the source. Click a name:
 
-{phang}{bf:TMDB} ({cmd:tmdb =}): 1. Make an account at {it:https://www.themoviedb.org}. 2. Account settings,
-{it:API} ({it:https://www.themoviedb.org/settings/api}); request a key. 3. Paste the {it:API Read Access Token}
-or the API key. Non-commercial use only, TMDB must be named as the source, storage is limited to six months, and use in
-machine learning applications is excluded.{p_end}
-
-{phang}{bf:Bluesky} ({cmd:bluesky_handle =}, {cmd:bluesky_app_password =}): {it:Settings}, {it:Privacy and security},
-{it:App passwords}, add one. Never use your own password here.{p_end}
-
-{phang}{bf:Mastodon} ({cmd:mastodon_server =}, {cmd:mastodon_token =}): on your server, {it:Preferences},
-{it:Development}, {it:New application}; tick {it:read} only; open it and copy {it:Your access token}.{p_end}
-
-{phang}{bf:US Congress and regulations.gov} ({cmd:datagov =}): ask for a key at {it:https://api.data.gov/signup}; it arrives by e-mail.{p_end}
-
-{phang}{bf:The Guardian} ({cmd:guardian =}): register at {it:https://open-platform.theguardian.com}.{p_end}
-
-{phang}{bf:Manifesto Project} ({cmd:manifesto =}): make an account at {it:https://manifesto-project.wzb.eu}; the key is on your account page. The keys of texts, such as 41320_202109 (party, year and month), are listed in its dataset.{p_end}
-
-{phang}{bf:CourtListener} ({cmd:courtlistener =}): make an account at {it:https://www.courtlistener.com} and copy your API token.{p_end}
-
-{phang}{bf:SEC} ({cmd:sec_contact =}): no key, but the SEC requires that whoever asks says who they are. Write your name and e-mail address; it is sent to sec.gov only.{p_end}
-
-{phang}{bf:GitHub and OpenAlex} ({cmd:github =}, {cmd:openalex =}): optional, for higher limits.{p_end}
+{p2colset 5 22 24 2}{...}
+{p2col:{help gleanly_sources##bluesky:bluesky}}{cmd:bluesky_handle =, bluesky_app_password =}: only for search, hashtag and home{p_end}
+{p2col:{help gleanly_sources##mastodon:mastodon}}{cmd:mastodon_server =, mastodon_token =}: only for home and servers that ask{p_end}
+{p2col:{help gleanly_sources##youtube:youtube}}{cmd:youtube =}: required{p_end}
+{p2col:{help gleanly_sources##tmdb:tmdb}}{cmd:tmdb =}: required{p_end}
+{p2col:{help gleanly_sources##congress:congress}}{cmd:datagov =}: required{p_end}
+{p2col:{help gleanly_sources##regulations:regulations}}{cmd:datagov =}: required (the same key as congress){p_end}
+{p2col:{help gleanly_sources##guardian:guardian}}{cmd:guardian =}: required; {bf:its terms forbid text analysis}{p_end}
+{p2col:{help gleanly_sources##manifesto:manifesto}}{cmd:manifesto =}: required{p_end}
+{p2col:{help gleanly_sources##courtlistener:courtlistener}}{cmd:courtlistener =}: required{p_end}
+{p2col:{help gleanly_sources##sec:sec}}{cmd:sec_contact =}: required: your name and e-mail, not a key{p_end}
+{p2col:{help gleanly_sources##github:github}}{cmd:github =}: optional{p_end}
+{p2col:{help gleanly_sources##stackexchange:stackexchange}}{cmd:stackexchange =}: optional{p_end}
+{p2col:{help gleanly_sources##openalex:openalex}}{cmd:openalex =}: optional{p_end}
+{p2colreset}{...}
 
 {pstd}
 Each source has its own terms on keeping, sharing and reusing what you collect, and news and research texts are usually under copyright. Read them.

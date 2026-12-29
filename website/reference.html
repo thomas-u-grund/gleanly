@@ -6,7 +6,7 @@
 <header class="top"><a class="brand" href="index.html"><img class="logo" src="img/logo.png" alt=""><span>gleanly</span></a><div class="switch" role="group" aria-label="Show examples for"><button type="button" data-set="st">Stata</button><button type="button" data-set="r">R</button></div><button class="menu" aria-expanded="false">Menu</button></header>
 <div class="frame"><nav class="side"><div class="group">Start</div><a href="index.html">Start here</a><a href="choose.html">I want to ...</a><a href="install.html">Install</a><a href="start.html">Next steps</a><div class="group">Help</div><a href="troubleshooting.html">Troubleshooting</a><a href="keys.html">Keys and logins</a><a href="ethics.html">Terms and data protection</a><div class="group">Look up</div><a href="sources.html">All sources</a><a href="reference.html" class="here">Commands and functions</a><a href="options.html">Options and arguments</a><a href="data.html">Columns returned</a><a href="limits.html">Limits and rate limits</a><a href="stata-r.html">Stata and R compared</a><a href="licence.html">Licence</a></nav>
 <main>
-<h1>Commands and functions</h1><div class="lang-st"><h2 id="stata">Stata</h2><div class="scroll"><table><tr><th>Command</th><th>What it does</th></tr><tr><td><code>gleanly source, what [options]</code></td><td>collect</td></tr><tr><td><code>gleanly keys [, keyfile(file)]</code></td><td>make and open the keys file; name what is filled in</td></tr><tr><td><code>gleanly read folder, clear [reposts pseudonymize seed(#) notext]</code></td><td>the posts of a saved folder as data</td></tr><tr><td><code>gleanly update folder [, limit(#)]</code></td><td>fetch what is new</td></tr><tr><td><code>gleanly status folder</code></td><td>what a folder holds</td></tr><tr><td><code>gleanly lookup platform name [, server(host) token]</code></td><td>the profile of one account (bluesky, mastodon)</td></tr><tr><td><code>gleanly instance mastodon, server(host) [trends activity]</code></td><td>facts about a Mastodon server</td></tr><tr><td><code>gleanly login bluesky</code></td><td>a Bluesky session for this Stata session</td></tr><tr><td><code>gleanly logout</code></td><td>end that session</td></tr><tr><td><code>gleanly attributes</code></td><td>one observation per account, from the posts in memory</td></tr><tr><td><code>gleanly version</code></td><td>the version</td></tr><tr><td><code>help gleanly</code></td><td>the help file</td></tr></table></div><p>The options are listed under <a href="options.html">options and arguments</a>.</p><h3 id="x_server_h">Examples of lookup and instance</h3><h3 id="x_server">Look up an account and a server</h3>
+<h1>Commands and functions</h1><div class="lang-st"><h2 id="stata">Stata</h2><div class="scroll"><table><tr><th>Command</th><th>What it does</th></tr><tr><td><code>gleanly source, what [options]</code></td><td>collect</td></tr><tr><td><code>gleanly keys [, keyfile(file)]</code></td><td>make and open the keys file; name what is filled in</td></tr><tr><td><code>gleanly read folder, clear [reposts pseudonymize seed(#) notext]</code></td><td>the posts of a saved folder as data</td></tr><tr><td><code>gleanly update folder [, limit(#)]</code></td><td>fetch what is new</td></tr><tr><td><code>gleanly status folder</code></td><td>what a folder holds</td></tr><tr><td><code>gleanly lookup platform name [, server(host) token]</code></td><td>the profile of one account (bluesky, mastodon)</td></tr><tr><td><code>gleanly instance mastodon, server(host) [trends activity]</code></td><td>facts about a Mastodon server</td></tr><tr><td><code>gleanly login bluesky</code></td><td>a Bluesky session for this Stata session</td></tr><tr><td><code>gleanly logout</code></td><td>end that session</td></tr><tr><td><code>gleanly attributes</code></td><td>one observation per account, from the posts in memory</td></tr><tr><td><code>gleanly version</code></td><td>the version</td></tr><tr><td><code>help gleanly</code></td><td>the help file</td></tr><tr><td><code>help gleanly_sources</code></td><td>every source: its key and examples</td></tr></table></div><p>The options are listed under <a href="options.html">options and arguments</a>.</p><h3 id="x_server_h">Examples of lookup and instance</h3><h3 id="x_server">Look up an account and a server</h3>
 <div class="lang lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly lookup mastodon Mastodon@mastodon.social
 gleanly instance mastodon, server(mastodon.social)</code></pre><div class="label">Output, run on 29 December 2026</div><pre class="out"><code>account Mastodon@mastodon.social on mastodon.social: id 13179, name Mastodon
   followers 882715, following 51, posts 575, account made 2016-11-23
@@ -432,6 +432,628 @@ environment variable <code>GLEANLY_</code> followed by its name in capitals.
 </p>
 
 
+<h4>Bluesky</h4>
+
+<p>Only for search, hashtag and home. Accounts, threads and lists need nothing. A Bluesky account. gleanly needs your handle and an app password, never your main password.
+</p>
+
+<ol>
+<li><p> Sign in at bsky.app. If you have no account, choose Create account on the same page and follow the screens.
+</p>
+</li>
+<li><p> Open Settings, then Privacy and Security, then App passwords.
+</p>
+</li>
+<li><p> Choose Add App Password. Give it a name such as gleanly. Leave access to direct messages switched off.
+</p>
+</li>
+<li><p> Choose Next and copy the password (it looks like xxxx-xxxx-xxxx-xxxx). It is shown only once. Then choose Done.
+</p>
+</li>
+<li><p> Note your handle too, such as yourname.bsky.social (without the @).
+</p>
+</li>
+<li><p> Run <code>gly_keys()</code>, paste each value after <code style="white-space: pre;">&#8288;bluesky_handle =&#8288;</code> and <code style="white-space: pre;">&#8288;bluesky_app_password =&#8288;</code>, save the file, and run <code>gly_keys()</code> again: it must name <code>bluesky_handle</code> and <code>bluesky_app_password</code>.
+</p>
+</li></ol>
+
+
+<ul>
+<li> <p><em>Cost:</em> We saw no fee.
+</p>
+</li>
+<li> <p><em>Limits:</em> 3,000 requests per 5 minutes; at most 30 sign-ins per 5 minutes and 300 per day.
+</p>
+</li>
+<li> <p><em>If it leaks:</em> Delete the app password on the same settings page and make a new one.
+</p>
+</li>
+<li> <p><em>Rules:</em> Bluesky's developer guidelines forbid spam and ask you to delete a person's content when they ask.
+</p>
+</li></ul>
+
+<p>If it does not work:
+</p>
+
+<ul>
+<li> <p><em>The sign-in fails:</em> Check that the handle has no @ and that you used the app password, not your own password.
+</p>
+</li>
+<li> <p><em>Sign-in fails after many tries:</em> You reached the sign-in limit. Wait and try again.
+</p>
+</li></ul>
+
+<p>Checked 29 December 2026: https://bsky.app/settings/app-passwords https://bsky.network/docs/developer-guidelines
+</p>
+
+
+<h4>Mastodon</h4>
+
+<p>Only for your home timeline and for servers that ask. An account on any Mastodon server. gleanly needs the server's name and an access token that can only read.
+</p>
+
+<ol>
+<li><p> Sign in on the website of your own server (for example mastodon.social).
+</p>
+</li>
+<li><p> Open Preferences, then Development.
+</p>
+</li>
+<li><p> Choose New application. As the name write gleanly.
+</p>
+</li>
+<li><p> Under Scopes, leave only read ticked. Leave the redirect address as it is.
+</p>
+</li>
+<li><p> Choose Submit, then open the application by its name.
+</p>
+</li>
+<li><p> Copy the value next to Your access token. Also note the server's name, such as mastodon.social.
+</p>
+</li>
+<li><p> Run <code>gly_keys()</code>, paste each value after <code style="white-space: pre;">&#8288;mastodon_server =&#8288;</code> and <code style="white-space: pre;">&#8288;mastodon_token =&#8288;</code>, save the file, and run <code>gly_keys()</code> again: it must name <code>mastodon_server</code> and <code>mastodon_token</code>.
+</p>
+</li></ol>
+
+
+<ul>
+<li> <p><em>Cost:</em> We saw no fee; rules for joining differ between servers.
+</p>
+</li>
+<li> <p><em>Limits:</em> By default 300 requests per 5 minutes.
+</p>
+</li>
+<li> <p><em>If it leaks:</em> Use Regenerate access token on the application's page.
+</p>
+</li>
+<li> <p><em>Rules:</em> Every server has its own rules. Read them before you collect.
+</p>
+</li></ul>
+
+<p>If it does not work:
+</p>
+
+<ul>
+<li> <p><em>401 or not authorised:</em> The token is wrong, or it belongs to another server than the one in mastodon_server.
+</p>
+</li>
+<li> <p><em>429 or too many requests:</em> Wait a few minutes.
+</p>
+</li></ul>
+
+<p>Checked 29 December 2026: https://docs.joinmastodon.org/api/rate-limits/
+</p>
+
+
+<h4>YouTube</h4>
+
+<p>Required (free). A Google account. The key is made in the Google Cloud console and is free within a daily allowance.
+</p>
+
+<ol>
+<li><p> Go to console.cloud.google.com and sign in with your Google account.
+</p>
+</li>
+<li><p> Create a project: open the project menu at the top of the page, choose New project, name it gleanly, and create it. Make sure it is selected afterwards.
+</p>
+</li>
+<li><p> Open the API Library (search for it in the bar at the top), search for YouTube Data API v3, open it and choose Enable.
+</p>
+</li>
+<li><p> Open the Credentials page (under APIs and services).
+</p>
+</li>
+<li><p> Choose Create credentials, then API key.
+</p>
+</li>
+<li><p> Restrict the key: under API restrictions choose Restrict key, tick YouTube Data API v3, then create or save. Do not add an application restriction unless your internet address never changes.
+</p>
+</li>
+<li><p> Copy the key.
+</p>
+</li>
+<li><p> Run <code>gly_keys()</code>, paste each value after <code style="white-space: pre;">&#8288;youtube =&#8288;</code>, save the file, and run <code>gly_keys()</code> again: it must name <code>youtube</code>.
+</p>
+</li></ol>
+
+
+<ul>
+<li> <p><em>Cost:</em> Free within the daily allowance.
+</p>
+</li>
+<li> <p><em>Limits:</em> 10,000 units per day; reading one page of comments costs about 1 unit. The count starts again at midnight Pacific Time.
+</p>
+</li>
+<li> <p><em>Keeping data:</em> YouTube's developer policies allow storing this data for at most 30 days. After that, delete it or collect it again.
+</p>
+</li>
+<li> <p><em>Text analysis:</em> The policies also restrict deriving new measures from this data, which text analysis does. For a study, apply to the research programme first.
+</p>
+</li>
+<li> <p><em>Researchers:</em> Staff of accredited non-profit institutions can apply to the YouTube Researcher Program.
+</p>
+</li></ul>
+
+<p>If it does not work:
+</p>
+
+<ul>
+<li> <p><em>The key is refused:</em> Check that YouTube Data API v3 is enabled for the same project, and that the key's restriction includes it.
+</p>
+</li>
+<li> <p><em>quotaExceeded:</em> The daily allowance is used up. Try again the next day.
+</p>
+</li>
+<li> <p><em>commentsDisabled:</em> The video has comments switched off. Choose another video.
+</p>
+</li></ul>
+
+<p>Checked 29 December 2026: https://developers.google.com/youtube/v3/getting-started https://developers.google.com/youtube/terms/developer-policies https://research.youtube/
+</p>
+
+
+<h4>GitHub</h4>
+
+<p>Optional, for a higher limit. A GitHub account. The token is optional; it raises your limit. It needs no permissions at all.
+</p>
+
+<ol>
+<li><p> Sign in at github.com and make sure your e-mail address is verified.
+</p>
+</li>
+<li><p> Click your picture at the top right, choose Settings, then Developer settings (at the bottom of the menu on the left).
+</p>
+</li>
+<li><p> Choose Personal access tokens, then Tokens (classic).
+</p>
+</li>
+<li><p> Choose Generate new token, then Generate new token (classic).
+</p>
+</li>
+<li><p> Write gleanly as the note, pick an expiry date, and tick no boxes (no scopes).
+</p>
+</li>
+<li><p> Choose Generate token and copy it. It is shown only once.
+</p>
+</li>
+<li><p> Run <code>gly_keys()</code>, paste each value after <code style="white-space: pre;">&#8288;github =&#8288;</code>, save the file, and run <code>gly_keys()</code> again: it must name <code>github</code>.
+</p>
+</li></ol>
+
+
+<ul>
+<li> <p><em>Cost:</em> We saw no fee.
+</p>
+</li>
+<li> <p><em>Limits:</em> 5,000 requests per hour with a token, 60 without. Search is stricter.
+</p>
+</li>
+<li> <p><em>Expiry:</em> The date you chose. Tokens not used for a year are removed.
+</p>
+</li></ul>
+
+<p>If it does not work:
+</p>
+
+<ul>
+<li> <p><em>401:</em> The token is wrong or has expired. Make a new one.
+</p>
+</li>
+<li> <p><em>403 or 429:</em> The hourly limit is used up. Wait.
+</p>
+</li></ul>
+
+<p>Checked 29 December 2026: https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api
+</p>
+
+
+<h4>Stack Exchange</h4>
+
+<p>Optional, raises the daily limit. A Stack Exchange account. The key is optional; it raises the daily limit.
+</p>
+
+<ol>
+<li><p> Go to stackapps.com and sign up or log in.
+</p>
+</li>
+<li><p> Register an application (stackapps.com/apps/oauth/register). Describe it as collecting public posts for research.
+</p>
+</li>
+<li><p> Open the application you registered, choose Generate API Key and set an expiry date.
+</p>
+</li>
+<li><p> Copy the key at once; it is not shown again.
+</p>
+</li>
+<li><p> Run <code>gly_keys()</code>, paste each value after <code style="white-space: pre;">&#8288;stackexchange =&#8288;</code>, save the file, and run <code>gly_keys()</code> again: it must name <code>stackexchange</code>.
+</p>
+</li></ol>
+
+
+<ul>
+<li> <p><em>Cost:</em> We saw no fee.
+</p>
+</li>
+<li> <p><em>Limits:</em> 10,000 requests per day with a key.
+</p>
+</li>
+<li> <p><em>Expiry:</em> The date you chose.
+</p>
+</li>
+<li> <p><em>Attribution:</em> Credit Stack Exchange visibly. Posts carry a Creative Commons licence (CC BY-SA).
+</p>
+</li></ul>
+
+<p>If it does not work:
+</p>
+
+<ul>
+<li> <p><em>bad\_parameter:</em> The key or the name in site() is wrong.
+</p>
+</li>
+<li> <p><em>throttle\_violation:</em> Too many requests. Wait.
+</p>
+</li></ul>
+
+<p>Checked 29 December 2026: https://stackapps.com/help/api-authentication https://api.stackexchange.com/docs/throttle https://stackoverflow.com/legal/api-terms-of-use
+</p>
+
+
+<h4>TMDB (films and series)</h4>
+
+<p>Required (free, non-commercial). A free TMDB account, for non-commercial use.
+</p>
+<p><strong>Read this first.</strong> TMDB's API terms forbid using its content with machine learning or artificial intelligence applications, including training. That can cover common text analysis methods. Read the terms and ask TMDB in writing before you use these reviews that way.
+</p>
+
+<ol>
+<li><p> Go to themoviedb.org on a computer (not a phone) and choose Join TMDB. Confirm your e-mail address.
+</p>
+</li>
+<li><p> Sign in, open your account settings, and choose API in the menu on the left.
+</p>
+</li>
+<li><p> Request an API key, fill in the form honestly (personal or educational use) and accept the API terms.
+</p>
+</li>
+<li><p> On the same API page, copy the long API Read Access Token.
+</p>
+</li>
+<li><p> Run <code>gly_keys()</code>, paste each value after <code style="white-space: pre;">&#8288;tmdb =&#8288;</code>, save the file, and run <code>gly_keys()</code> again: it must name <code>tmdb</code>.
+</p>
+</li></ol>
+
+
+<ul>
+<li> <p><em>Cost:</em> Free for non-commercial use.
+</p>
+</li>
+<li> <p><em>Limits:</em> About 40 requests per second.
+</p>
+</li>
+<li> <p><em>Keeping data:</em> No longer than 6 months.
+</p>
+</li>
+<li> <p><em>Attribution:</em> Name TMDB and state: This product uses the TMDB API but is not endorsed or certified by TMDB.
+</p>
+</li></ul>
+
+<p>If it does not work:
+</p>
+
+<ul>
+<li> <p><em>401 invalid key:</em> Copy the token again, without spaces.
+</p>
+</li>
+<li> <p><em>429:</em> Too many requests. Wait a moment.
+</p>
+</li></ul>
+
+<p>Checked 29 December 2026: https://developer.themoviedb.org/docs/faq https://www.themoviedb.org/api-terms-of-use
+</p>
+
+
+<h4>US Congressional Record and regulations.gov</h4>
+
+<p>Required (free). An e-mail address. One key serves both the US Congressional Record and regulations.gov.
+</p>
+
+<ol>
+<li><p> Go to api.data.gov/signup.
+</p>
+</li>
+<li><p> Fill in the form with your name and e-mail address and send it.
+</p>
+</li>
+<li><p> Copy the key of 40 characters that you receive. If the e-mail asks you to confirm your address, do it.
+</p>
+</li>
+<li><p> Run <code>gly_keys()</code>, paste each value after <code style="white-space: pre;">&#8288;datagov =&#8288;</code>, save the file, and run <code>gly_keys()</code> again: it must name <code>datagov</code>.
+</p>
+</li></ol>
+
+
+<ul>
+<li> <p><em>Cost:</em> We saw no fee.
+</p>
+</li>
+<li> <p><em>Limits:</em> 1,000 requests per hour by default.
+</p>
+</li></ul>
+
+<p>If it does not work:
+</p>
+
+<ul>
+<li> <p><em>API\_KEY\_INVALID or MISSING:</em> Copy the key again.
+</p>
+</li>
+<li> <p><em>API\_KEY\_UNVERIFIED:</em> Click the link in the e-mail.
+</p>
+</li>
+<li> <p><em>OVER\_RATE\_LIMIT:</em> Wait an hour.
+</p>
+</li></ul>
+
+<p>Checked 29 December 2026: https://api.data.gov/signup/ https://api.data.gov/docs/developer-manual/
+</p>
+
+
+<h4>Manifesto Project</h4>
+
+<p>Required (free account). A free account of the Manifesto Project.
+</p>
+
+<ol>
+<li><p> Note: on the date above the website said it was unavailable for security reasons, so new accounts could not be made.
+</p>
+</li>
+<li><p> When it is back: go to manifesto-project.wzb.eu and register an account, confirming your e-mail address.
+</p>
+</li>
+<li><p> Sign in, open your profile (account page), and create or download your API key.
+</p>
+</li>
+<li><p> Copy the key.
+</p>
+</li>
+<li><p> Run <code>gly_keys()</code>, paste each value after <code style="white-space: pre;">&#8288;manifesto =&#8288;</code>, save the file, and run <code>gly_keys()</code> again: it must name <code>manifesto</code>.
+</p>
+</li></ol>
+
+
+<ul>
+<li> <p><em>Cost:</em> We saw no fee for academic use; check the terms.
+</p>
+</li>
+<li> <p><em>Citation:</em> Cite the corpus and its version.
+</p>
+</li></ul>
+
+<p>If it does not work:
+</p>
+
+<ul>
+<li> <p><em>No answer from the server:</em> The website may still be unavailable. Data requests: manifesto-communication at wzb.eu.
+</p>
+</li></ul>
+
+<p>Checked 29 December 2026: https://manifesto-project.wzb.eu/
+</p>
+
+
+<h4>The Guardian</h4>
+
+<p>Required (free). An e-mail address. The developer key is free for non-commercial use.
+</p>
+<p><strong>Read this first.</strong> The Guardian's Open Platform terms (clause 6g) forbid using the API or its content for text and data mining, including finding patterns or trends, and for any machine learning or AI purpose; content may be kept for 24 hours only. Do not use a developer key for text analysis without written permission from the Guardian.
+</p>
+
+<ol>
+<li><p> Go to open-platform.theguardian.com/access and choose Register developer key.
+</p>
+</li>
+<li><p> Fill in your name, e-mail address (twice), institution, the reason (Academic research) and a short, honest description.
+</p>
+</li>
+<li><p> Accept the terms and conditions and choose Register.
+</p>
+</li>
+<li><p> The key arrives by e-mail.
+</p>
+</li>
+<li><p> Run <code>gly_keys()</code>, paste each value after <code style="white-space: pre;">&#8288;guardian =&#8288;</code>, save the file, and run <code>gly_keys()</code> again: it must name <code>guardian</code>.
+</p>
+</li></ol>
+
+
+<ul>
+<li> <p><em>Cost:</em> Free for non-commercial use.
+</p>
+</li>
+<li> <p><em>Limits:</em> 1 request per second and 500 per day.
+</p>
+</li>
+<li> <p><em>Keeping data:</em> Delete or fetch again at least every 24 hours.
+</p>
+</li></ul>
+
+<p>If it does not work:
+</p>
+
+<ul>
+<li> <p><em>No e-mail arrives:</em> Check the spam folder and the address you typed.
+</p>
+</li>
+<li> <p><em>429:</em> The daily limit is used up.
+</p>
+</li></ul>
+
+<p>Checked 29 December 2026: https://open-platform.theguardian.com/access/ https://www.theguardian.com/open-platform/terms-and-conditions
+</p>
+
+
+<h4>OpenAlex</h4>
+
+<p>Optional. A free OpenAlex account. The key is optional but recommended: without one, little can be fetched per day.
+</p>
+
+<ol>
+<li><p> Go to openalex.org and sign up with your e-mail address or ORCID.
+</p>
+</li>
+<li><p> Open the e-mail OpenAlex sends and click the confirmation link. The key does not work before this.
+</p>
+</li>
+<li><p> On openalex.org open Settings, then API key, and choose Copy.
+</p>
+</li>
+<li><p> Run <code>gly_keys()</code>, paste each value after <code style="white-space: pre;">&#8288;openalex =&#8288;</code>, save the file, and run <code>gly_keys()</code> again: it must name <code>openalex</code>.
+</p>
+</li></ol>
+
+
+<ul>
+<li> <p><em>Cost:</em> Free, with a daily allowance.
+</p>
+</li>
+<li> <p><em>Limits:</em> Without a key the daily allowance is about a tenth of that with a free key.
+</p>
+</li>
+<li> <p><em>Rules:</em> The metadata are free to reuse (CC0). Do not open several accounts to get a larger allowance.
+</p>
+</li>
+<li> <p><em>If it leaks:</em> Choose Rotate on the same page.
+</p>
+</li></ul>
+
+<p>If it does not work:
+</p>
+
+<ul>
+<li> <p><em>401:</em> The key is wrong or missing.
+</p>
+</li>
+<li> <p><em>403 key\_not\_activated:</em> Click the link in the confirmation e-mail.
+</p>
+</li>
+<li> <p><em>429:</em> Allowance or speed exceeded. Wait.
+</p>
+</li></ul>
+
+<p>Checked 29 December 2026: https://developers.openalex.org/api-reference/authentication https://developers.openalex.org/api-reference/errors
+</p>
+
+
+<h4>SEC filings</h4>
+
+<p>Required: not a key, but your name and email address. No key and no account. The SEC requires that every program says who is asking.
+</p>
+
+<ol>
+<li><p> Decide on the line to send: your name and your e-mail address, for example Jane Smith jane.smith@example.org (use your own).
+</p>
+</li>
+<li><p> Run <code>gly_keys()</code>, paste each value after <code style="white-space: pre;">&#8288;sec_contact =&#8288;</code>, save the file, and run <code>gly_keys()</code> again: it must name <code>sec_contact</code>.
+</p>
+</li></ol>
+
+
+<ul>
+<li> <p><em>Cost:</em> Free.
+</p>
+</li>
+<li> <p><em>Limits:</em> At most 10 requests per second.
+</p>
+</li>
+<li> <p><em>What is sent:</em> The line goes to sec.gov only, with each request.
+</p>
+</li></ul>
+
+<p>If it does not work:
+</p>
+
+<ul>
+<li> <p><em>Undeclared Automated Tool:</em> The line is missing or has no e-mail address.
+</p>
+</li>
+<li> <p><em>Access Denied:</em> Write to webmaster@sec.gov with the message and your internet address.
+</p>
+</li></ul>
+
+<p>Checked 29 December 2026: https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data
+</p>
+
+
+<h4>CourtListener</h4>
+
+<p>Required (free account). A free CourtListener account.
+</p>
+
+<ol>
+<li><p> Go to courtlistener.com, choose Sign in / Register and make an account. Confirm your e-mail address.
+</p>
+</li>
+<li><p> While signed in, open courtlistener.com/profile/api-token/.
+</p>
+</li>
+<li><p> Copy the token.
+</p>
+</li>
+<li><p> Run <code>gly_keys()</code>, paste each value after <code style="white-space: pre;">&#8288;courtlistener =&#8288;</code>, save the file, and run <code>gly_keys()</code> again: it must name <code>courtlistener</code>.
+</p>
+</li></ol>
+
+
+<ul>
+<li> <p><em>Cost:</em> Free within the limits.
+</p>
+</li>
+<li> <p><em>Limits:</em> 5 requests per minute, 50 per hour and 125 per day.
+</p>
+</li>
+<li> <p><em>If it leaks:</em> Reset it in your profile.
+</p>
+</li>
+<li> <p><em>Rules:</em> One account per person, project or organisation.
+</p>
+</li></ul>
+
+<p>If it does not work:
+</p>
+
+<ul>
+<li> <p><em>Throttled:</em> You reached a limit. Wait.
+</p>
+</li>
+<li> <p><em>Not authorised:</em> Copy the token again.
+</p>
+</li></ul>
+
+<p>Checked 29 December 2026: https://www.courtlistener.com/help/api/rest/
+</p>
+
+
 <h4>Examples</h4>
 
 <pre><code class='language-R'>f &lt;- file.path(tempdir(), "keys.txt")
@@ -790,7 +1412,277 @@ session from memory.
 <pre><code class='language-R'>gly_logout()
 </code></pre>
 
-</div></details></div>
+</div></details></div><h2 id="sources">Sources, keys and examples</h2><p>Open a source to see everything about it. The page of each source explains the steps in more detail.</p><h3>Social networks and communities</h3><details id="src_bluesky"><summary>Bluesky</summary><p>A public microblogging service on the open AT Protocol. One row is a post or reply; for followers, likers and other lists, an account. <a href="sources/bluesky.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>account</code>: posts of an account, by handle</li><li><code>thread</code>: one post with the replies below it (link)</li><li><code>followers, following</code>: accounts, one row each</li><li><code>reposters, likers, quotes</code>: who reacted to a post (link)</li><li><code>findaccounts</code>: accounts matching words</li><li><code>listmembers, listposts, packmembers, feed</code>: a list, starter pack or custom feed</li><li><code>search, hashtag, home</code>: need a login</li></ul><h3>Key or login: Only for search, hashtag and home. Accounts, threads and lists need nothing</h3><p><b>What you need:</b> A Bluesky account. gleanly needs your handle and an app password, never your main password.</p><p>A <b>key</b> is a password-like text the service gives you so that a program may ask it. You do this once; after that the examples simply work.</p><ol><li>Sign in at bsky.app. If you have no account, choose Create account on the same page and follow the screens.</li><li>Open Settings, then Privacy and Security, then App passwords.</li><li>Choose Add App Password. Give it a name such as gleanly. Leave access to direct messages switched off.</li><li>Choose Next and copy the password (it looks like xxxx-xxxx-xxxx-xxxx). It is shown only once. Then choose Done.</li><li>Note your handle too, such as yourname.bsky.social (without the @).</li><li><b>Open the keys file.</b> It is one text file on your computer where gleanly looks for keys. Type:<div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly keys</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>gly_keys()</code></pre></div></li><li><b>Paste</b> the value after the <code>=</code> sign on the line that starts with <code>bluesky_handle =</code> and <code>bluesky_app_password =</code>, so that it reads like this (with your own value):<div class="label">In the keys file</div><pre class="code"><code>bluesky_handle = paste-it-here
+bluesky_app_password = paste-it-here</code></pre>No quotes. Save the file and close it.</li><li><b>Check it worked.</b> Run the same command again. The last line must name it:<div class="label">You should see</div><pre class="out"><code>keys file: .../.gleanly/keys.txt
+filled in: bluesky_handle bluesky_app_password</code></pre>If it says <code>filled in: nothing yet</code>, the file was not saved, or nothing stands after the <code>=</code>. It shows names only, never your key.</li></ol><h3>Cost, limits and rules</h3><ul><li><b>Cost:</b> We saw no fee.</li><li><b>Limits:</b> 3,000 requests per 5 minutes; at most 30 sign-ins per 5 minutes and 300 per day.</li><li><b>If it leaks:</b> Delete the app password on the same settings page and make a new one.</li><li><b>Rules:</b> Bluesky's developer guidelines forbid spam and ask you to delete a person's content when they ask.</li></ul><h3>If it does not work</h3><ul><li><b>The sign-in fails:</b> Check that the handle has no @ and that you used the app password, not your own password.</li><li><b>Sign-in fails after many tries:</b> You reached the sign-in limit. Wait and try again.</li></ul><p class="small">Checked on 29 December 2026 against: <a href="https://bsky.app/settings/app-passwords">bsky.app/settings/app-passwords</a>, <a href="https://bsky.network/docs/developer-guidelines">bsky.network/docs/developer-guidelines</a>. We have not clicked through every sign-up screen ourselves; names of buttons change.</p><h3>Examples</h3><p>The posts of an account</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly bluesky, account(bsky.app) limit(40) pseudonymize clear
+list date author text if _n &lt;= 3, string(40)
+export excel using "bluesky_account.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("bluesky", account = "bsky.app", limit = 40, pseudonymize = TRUE)
+head(data.frame(date = d$date, author = d$author, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "bluesky_account.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p>Followers of an account</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly bluesky, followers(bsky.app) limit(5) pseudonymize clear
+list platform author to if _n &lt;= 3, string(40)
+export excel using "bluesky_followers.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("bluesky", followers = "bsky.app", limit = 5, pseudonymize = TRUE)
+head(data.frame(platform = d$platform, author = d$author, to = d$to), 3)
+write.csv(d, "bluesky_followers.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p>Search (needs your app password)</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly bluesky, search(climate) limit(50) clear
+list date author text if _n &lt;= 3, string(40)
+export excel using "bluesky_search.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("bluesky", search = "climate", limit = 50)
+head(data.frame(date = d$date, author = d$author, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "bluesky_search.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> The service reports how many requests are left; gleanly waits when few are left (turn off with ratelimit = FALSE or noratelimit, which is not advised). Reposts are dropped unless you ask for them (reposts = TRUE, or the option reposts). An account that mostly reposts can therefore give few rows for a small limit.</p><p><b>Terms:</b> Users keep the rights to their posts. Read the terms of service and developer guidelines of Bluesky before a study.</p></details><details id="src_mastodon"><summary>Mastodon</summary><p>Many independently run servers that exchange posts. You get what the server you ask knows of. One row is a post or reply; for lists, an account. <a href="sources/mastodon.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>account</code>: posts of an account, as user@server or link</li><li><code>hashtag</code>: posts with a hashtag (server needed)</li><li><code>thread</code>: a post with its context (link)</li><li><code>public</code>: the public timeline of a server (local: only its own accounts)</li><li><code>followers, following, reposters, likers, findaccounts</code>: lists of accounts</li><li><code>home</code>: your home timeline; needs a token</li></ul><h3>Key or login: Only for your home timeline and for servers that ask</h3><p><b>What you need:</b> An account on any Mastodon server. gleanly needs the server's name and an access token that can only read.</p><p>A <b>key</b> is a password-like text the service gives you so that a program may ask it. You do this once; after that the examples simply work.</p><ol><li>Sign in on the website of your own server (for example mastodon.social).</li><li>Open Preferences, then Development.</li><li>Choose New application. As the name write gleanly.</li><li>Under Scopes, leave only read ticked. Leave the redirect address as it is.</li><li>Choose Submit, then open the application by its name.</li><li>Copy the value next to Your access token. Also note the server's name, such as mastodon.social.</li><li><b>Open the keys file.</b> It is one text file on your computer where gleanly looks for keys. Type:<div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly keys</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>gly_keys()</code></pre></div></li><li><b>Paste</b> the value after the <code>=</code> sign on the line that starts with <code>mastodon_server =</code> and <code>mastodon_token =</code>, so that it reads like this (with your own value):<div class="label">In the keys file</div><pre class="code"><code>mastodon_server = paste-it-here
+mastodon_token = paste-it-here</code></pre>No quotes. Save the file and close it.</li><li><b>Check it worked.</b> Run the same command again. The last line must name it:<div class="label">You should see</div><pre class="out"><code>keys file: .../.gleanly/keys.txt
+filled in: mastodon_server mastodon_token</code></pre>If it says <code>filled in: nothing yet</code>, the file was not saved, or nothing stands after the <code>=</code>. It shows names only, never your key.</li></ol><h3>Cost, limits and rules</h3><ul><li><b>Cost:</b> We saw no fee; rules for joining differ between servers.</li><li><b>Limits:</b> By default 300 requests per 5 minutes.</li><li><b>If it leaks:</b> Use Regenerate access token on the application's page.</li><li><b>Rules:</b> Every server has its own rules. Read them before you collect.</li></ul><h3>If it does not work</h3><ul><li><b>401 or not authorised:</b> The token is wrong, or it belongs to another server than the one in mastodon_server.</li><li><b>429 or too many requests:</b> Wait a few minutes.</li></ul><p class="small">Checked on 29 December 2026 against: <a href="https://docs.joinmastodon.org/api/rate-limits/">docs.joinmastodon.org/api/rate-limits</a>. We have not clicked through every sign-up screen ourselves; names of buttons change.</p><h3>Examples</h3><p>Posts under a hashtag</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly mastodon, server(mastodon.social) hashtag(rstats) limit(10) pseudonymize clear
+list date author text if _n &lt;= 3, string(40)
+export excel using "mastodon_hashtag.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("mastodon", server = "mastodon.social", hashtag = "rstats", limit = 10, pseudonymize = TRUE)
+head(data.frame(date = d$date, author = d$author, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "mastodon_hashtag.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p>Your home timeline (needs your token)</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly mastodon, home server(mastodon.social) limit(20) clear
+list date author text if _n &lt;= 3, string(40)
+export excel using "mastodon_home.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("mastodon", home = TRUE, server = "mastodon.social", limit = 20)
+head(data.frame(date = d$date, author = d$author, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "mastodon_home.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> The documented default is 300 requests in 5 minutes; a server may differ. To send your token to a server that wants it for public pages, add token = TRUE (R) or login (Stata).</p><p><b>Terms:</b> Each server has its own terms; read those of the server you ask.</p></details><details id="src_hackernews"><summary>Hacker News</summary><p>The news discussion site of Y Combinator. Subjects are mostly technology. One row is a story or one comment. <a href="sources/hackernews.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>search</code>: stories and comments that hold every word as typed, newest first</li><li><code>account</code>: what a user wrote</li><li><code>thread</code>: a story with its comments</li><li><code>frontpage</code>: the front page</li></ul><h3>Examples</h3><p>Search stories and comments</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly hackernews, search(spreadsheet) limit(10) pseudonymize clear
+list date author text if _n &lt;= 3, string(40)
+export excel using "hn_search.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("hackernews", search = "spreadsheet", limit = 10, pseudonymize = TRUE)
+head(data.frame(date = d$date, author = d$author, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "hn_search.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p>The front page</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly hn, frontpage limit(5) pseudonymize clear
+list date author text if _n &lt;= 3, string(40)
+export excel using "hn_front.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("hn", frontpage = TRUE, limit = 5, pseudonymize = TRUE)
+head(data.frame(date = d$date, author = d$author, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "hn_front.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> The official API states no rate limit. Keep the default pause.</p><p><b>Terms:</b> The official API is public. The legal page of the site forbids copying its web pages by program; gleanly uses the API.</p></details><details id="src_lemmy"><summary>Lemmy</summary><p>Federated link-sharing communities on independently run servers. One row is a post or one comment. <a href="sources/lemmy.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>community</code>: posts of a community, as name@server</li><li><code>thread</code>: a post with its comments</li><li><code>account</code>: what an account wrote</li><li><code>search</code>: words</li><li><code>public</code>: a server's front list (server needed)</li></ul><h3>Examples</h3><p>Posts of a community</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly lemmy, community(opensource@lemmy.ml) limit(10) pseudonymize clear
+list date author text if _n &lt;= 3, string(40)
+export excel using "lemmy_community.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("lemmy", community = "opensource@lemmy.ml", limit = 10, pseudonymize = TRUE)
+head(data.frame(date = d$date, author = d$author, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "lemmy_community.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> The API mentions rate limits without giving numbers. Use limit and maxtime.</p><p><b>Terms:</b> Set by each server.</p></details><details id="src_youtube"><summary>YouTube</summary><p>Comments of viewers who have an account and chose to comment. One row is a comment or reply under one video. <a href="sources/youtube.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>thread</code>: a video, as link or id</li></ul><h3>Key or login: Required (free)</h3><p><b>What you need:</b> A Google account. The key is made in the Google Cloud console and is free within a daily allowance.</p><p>A <b>key</b> is a password-like text the service gives you so that a program may ask it. You do this once; after that the examples simply work.</p><ol><li>Go to console.cloud.google.com and sign in with your Google account.</li><li>Create a project: open the project menu at the top of the page, choose New project, name it gleanly, and create it. Make sure it is selected afterwards.</li><li>Open the API Library (search for it in the bar at the top), search for YouTube Data API v3, open it and choose Enable.</li><li>Open the Credentials page (under APIs and services).</li><li>Choose Create credentials, then API key.</li><li>Restrict the key: under API restrictions choose Restrict key, tick YouTube Data API v3, then create or save. Do not add an application restriction unless your internet address never changes.</li><li>Copy the key.</li><li><b>Open the keys file.</b> It is one text file on your computer where gleanly looks for keys. Type:<div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly keys</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>gly_keys()</code></pre></div></li><li><b>Paste</b> the value after the <code>=</code> sign on the line that starts with <code>youtube =</code>, so that it reads like this (with your own value):<div class="label">In the keys file</div><pre class="code"><code>youtube = paste-it-here</code></pre>No quotes. Save the file and close it.</li><li><b>Check it worked.</b> Run the same command again. The last line must name it:<div class="label">You should see</div><pre class="out"><code>keys file: .../.gleanly/keys.txt
+filled in: youtube</code></pre>If it says <code>filled in: nothing yet</code>, the file was not saved, or nothing stands after the <code>=</code>. It shows names only, never your key.</li></ol><h3>Cost, limits and rules</h3><ul><li><b>Cost:</b> Free within the daily allowance.</li><li><b>Limits:</b> 10,000 units per day; reading one page of comments costs about 1 unit. The count starts again at midnight Pacific Time.</li><li><b>Keeping data:</b> YouTube's developer policies allow storing this data for at most 30 days. After that, delete it or collect it again.</li><li><b>Text analysis:</b> The policies also restrict deriving new measures from this data, which text analysis does. For a study, apply to the research programme first.</li><li><b>Researchers:</b> Staff of accredited non-profit institutions can apply to the YouTube Researcher Program.</li></ul><h3>If it does not work</h3><ul><li><b>The key is refused:</b> Check that YouTube Data API v3 is enabled for the same project, and that the key's restriction includes it.</li><li><b>quotaExceeded:</b> The daily allowance is used up. Try again the next day.</li><li><b>commentsDisabled:</b> The video has comments switched off. Choose another video.</li></ul><p class="small">Checked on 29 December 2026 against: <a href="https://developers.google.com/youtube/v3/getting-started">developers.google.com/youtube/v3/getting-started</a>, <a href="https://developers.google.com/youtube/terms/developer-policies">developers.google.com/youtube/terms/developer-policies</a>, <a href="https://research.youtube/">research.youtube</a>. We have not clicked through every sign-up screen ourselves; names of buttons change.</p><h3>Examples</h3><p>Comments of a video</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly youtube, thread(https://www.youtube.com/watch?v=jNQXAC9IVRw) limit(5) pseudonymize clear
+list date author text if _n &lt;= 3, string(40)
+export excel using "youtube_thread.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("youtube", thread = "https://www.youtube.com/watch?v=jNQXAC9IVRw", limit = 5, pseudonymize = TRUE)
+head(data.frame(date = d$date, author = d$author, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "youtube_thread.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> 10,000 units a day by default; one request brings up to 100 comments.</p><p><b>Terms:</b> Read YouTube's Developer Policies first. In short: data fetched with a key may be kept for 30 days at most, and deriving new measures from them, which is what text analysis does, is restricted. For a study, apply to the YouTube Researcher Program (research.youtube).</p></details><details id="src_github"><summary>GitHub</summary><p>What developers and users write about software projects. One row is an issue or pull request, or one comment on it. <a href="sources/github.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>repository (or community)</code>: issues and pull requests, as owner/name</li><li><code>thread</code>: one of them with its comments (link)</li></ul><h3>Key or login: Optional, for a higher limit</h3><p><b>What you need:</b> A GitHub account. The token is optional; it raises your limit. It needs no permissions at all.</p><p>A <b>key</b> is a password-like text the service gives you so that a program may ask it. You do this once; after that the examples simply work.</p><ol><li>Sign in at github.com and make sure your e-mail address is verified.</li><li>Click your picture at the top right, choose Settings, then Developer settings (at the bottom of the menu on the left).</li><li>Choose Personal access tokens, then Tokens (classic).</li><li>Choose Generate new token, then Generate new token (classic).</li><li>Write gleanly as the note, pick an expiry date, and tick no boxes (no scopes).</li><li>Choose Generate token and copy it. It is shown only once.</li><li><b>Open the keys file.</b> It is one text file on your computer where gleanly looks for keys. Type:<div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly keys</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>gly_keys()</code></pre></div></li><li><b>Paste</b> the value after the <code>=</code> sign on the line that starts with <code>github =</code>, so that it reads like this (with your own value):<div class="label">In the keys file</div><pre class="code"><code>github = paste-it-here</code></pre>No quotes. Save the file and close it.</li><li><b>Check it worked.</b> Run the same command again. The last line must name it:<div class="label">You should see</div><pre class="out"><code>keys file: .../.gleanly/keys.txt
+filled in: github</code></pre>If it says <code>filled in: nothing yet</code>, the file was not saved, or nothing stands after the <code>=</code>. It shows names only, never your key.</li></ol><h3>Cost, limits and rules</h3><ul><li><b>Cost:</b> We saw no fee.</li><li><b>Limits:</b> 5,000 requests per hour with a token, 60 without. Search is stricter.</li><li><b>Expiry:</b> The date you chose. Tokens not used for a year are removed.</li></ul><h3>If it does not work</h3><ul><li><b>401:</b> The token is wrong or has expired. Make a new one.</li><li><b>403 or 429:</b> The hourly limit is used up. Wait.</li></ul><p class="small">Checked on 29 December 2026 against: <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens">docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens</a>, <a href="https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api">docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api</a>. We have not clicked through every sign-up screen ourselves; names of buttons change.</p><h3>Examples</h3><p>Issues and pull requests of a repository</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly github, repository(quanteda/quanteda) limit(5) pseudonymize clear
+list date author text if _n &lt;= 3, string(40)
+export excel using "github_repo.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("github", repository = "quanteda/quanteda", limit = 5, pseudonymize = TRUE)
+head(data.frame(date = d$date, author = d$author, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "github_repo.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> Without a token 60 requests an hour.</p><p><b>Terms:</b> The acceptable use policy allows research on public, non-personal information if the publications are open access. Read it.</p></details><details id="src_stackexchange"><summary>Stack Exchange</summary><p>Question-and-answer sites such as Stack Overflow. One row is a question, an answer or a comment. <a href="sources/stackexchange.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>search</code>: questions only</li><li><code>thread</code>: a question with answers and the comments under both</li></ul><h3>Key or login: Optional, raises the daily limit</h3><p><b>What you need:</b> A Stack Exchange account. The key is optional; it raises the daily limit.</p><p>A <b>key</b> is a password-like text the service gives you so that a program may ask it. You do this once; after that the examples simply work.</p><ol><li>Go to stackapps.com and sign up or log in.</li><li>Register an application (stackapps.com/apps/oauth/register). Describe it as collecting public posts for research.</li><li>Open the application you registered, choose Generate API Key and set an expiry date.</li><li>Copy the key at once; it is not shown again.</li><li><b>Open the keys file.</b> It is one text file on your computer where gleanly looks for keys. Type:<div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly keys</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>gly_keys()</code></pre></div></li><li><b>Paste</b> the value after the <code>=</code> sign on the line that starts with <code>stackexchange =</code>, so that it reads like this (with your own value):<div class="label">In the keys file</div><pre class="code"><code>stackexchange = paste-it-here</code></pre>No quotes. Save the file and close it.</li><li><b>Check it worked.</b> Run the same command again. The last line must name it:<div class="label">You should see</div><pre class="out"><code>keys file: .../.gleanly/keys.txt
+filled in: stackexchange</code></pre>If it says <code>filled in: nothing yet</code>, the file was not saved, or nothing stands after the <code>=</code>. It shows names only, never your key.</li></ol><h3>Cost, limits and rules</h3><ul><li><b>Cost:</b> We saw no fee.</li><li><b>Limits:</b> 10,000 requests per day with a key.</li><li><b>Expiry:</b> The date you chose.</li><li><b>Attribution:</b> Credit Stack Exchange visibly. Posts carry a Creative Commons licence (CC BY-SA).</li></ul><h3>If it does not work</h3><ul><li><b>bad_parameter:</b> The key or the name in site() is wrong.</li><li><b>throttle_violation:</b> Too many requests. Wait.</li></ul><p class="small">Checked on 29 December 2026 against: <a href="https://stackapps.com/help/api-authentication">stackapps.com/help/api-authentication</a>, <a href="https://api.stackexchange.com/docs/throttle">api.stackexchange.com/docs/throttle</a>, <a href="https://stackoverflow.com/legal/api-terms-of-use">stackoverflow.com/legal/api-terms-of-use</a>. We have not clicked through every sign-up screen ourselves; names of buttons change.</p><h3>Examples</h3><p>Questions matching words</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly stackexchange, search(text analysis) site(stackoverflow) limit(5) pseudonymize clear
+list date author text if _n &lt;= 3, string(40)
+export excel using "se_search.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("stackexchange", search = "text analysis", site = "stackoverflow", limit = 5, pseudonymize = TRUE)
+head(data.frame(date = d$date, author = d$author, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "se_search.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> A daily quota per internet address without a key. site names the Stack Exchange site; the default is stackoverflow.</p><p><b>Terms:</b> Contributions are licensed CC BY-SA: name source and author if you reproduce them.</p></details><details id="src_wikipedia"><summary>Wikipedia</summary><p>Talk pages, page histories and the edits of users. One row is a signed comment on a talk page, or a revision. <a href="sources/wikipedia.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>thread</code>: the talk page: comments told apart by signatures</li><li><code>history</code>: the revisions (edit summaries)</li><li><code>account</code>: the edits of a user</li></ul><h3>Examples</h3><p>The talk page of an article</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly wikipedia, thread(Sociology) limit(10) pseudonymize clear
+list date author text if _n &lt;= 3, string(40)
+export excel using "wiki_talk.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("wikipedia", thread = "Sociology", limit = 10, pseudonymize = TRUE)
+head(data.frame(date = d$date, author = d$author, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "wiki_talk.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p>The revisions of an article</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly wikipedia, history(Sociology) limit(5) pseudonymize clear
+list date author text if _n &lt;= 3, string(40)
+export excel using "wiki_history.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("wikipedia", history = "Sociology", limit = 5, pseudonymize = TRUE)
+head(data.frame(date = d$date, author = d$author, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "wiki_history.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> Wikimedia asks for contact details in the user agent: set the environment variable GLEANLY_CONTACT. A talk page has no record of its comments. Text nobody signed can be counted as part of the next comment; a signature without a time gives no date; archived discussions are not on the page. Compare with the page before you attribute a sentence to anyone. language picks the Wikipedia (default en).</p><p><b>Terms:</b> Text under CC BY-SA 4.0 (attribute it). No use that burdens the service.</p></details><details id="src_discourse"><summary>Discourse forums</summary><p>The software behind many support and community forums. One row is one post in a topic. <a href="sources/discourse.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>latest</code>: recent topics of the forum named in server</li><li><code>thread</code>: one topic (link)</li></ul><h3>Examples</h3><p>The latest topics of a forum</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly discourse, latest server(discourse.julialang.org) limit(5) pseudonymize clear
+list date author text if _n &lt;= 3, string(40)
+export excel using "discourse_latest.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("discourse", latest = TRUE, server = "discourse.julialang.org", limit = 5, pseudonymize = TRUE)
+head(data.frame(date = d$date, author = d$author, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "discourse_latest.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> At most 50 pages of a topic. The example asks the Julia forum, whose users' posts are under CC BY-SA 4.0 (discourse.julialang.org/tos). Quotations of others are part of the text.</p><p><b>Terms:</b> Set by each forum. Some forbid automated access (the terms of meta.discourse.org do, except for search engines). Ask the operator first.</p></details><details id="src_podcast"><summary>Podcast transcripts</summary><p>Transcripts that a podcast feed offers in its podcast:transcript entries. One row is one turn or segment of a transcript. <a href="sources/podcast.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>feed</code>: address of the podcast's RSS feed</li></ul><h3>Examples</h3><p>Transcripts from a feed</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly podcast, feed(https://feeds.jupiterbroadcasting.com/lup) limit(3) pseudonymize clear
+list date author text if _n &lt;= 3, string(40)
+export excel using "podcast_feed.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("podcast", feed = "https://feeds.jupiterbroadcasting.com/lup", limit = 3, pseudonymize = TRUE)
+head(data.frame(date = d$date, author = d$author, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "podcast_feed.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> limit is the number of rows (turns or segments) kept; no more episodes than that are read. Most feeds offer no transcripts; then you get an error that says so. The example reads LINUX Unplugged by Jupiter Broadcasting, which publishes its shows under a Creative Commons licence.</p><p><b>Terms:</b> The transcripts belong to their publishers.</p></details><h3>Reviews and prediction markets</h3><details id="src_steam"><summary>Steam reviews</summary><p>Reviews that players chose to write, newest first. One row is a review of a game. <a href="sources/steam.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>product</code>: the number in the store address, or the address</li></ul><h3>Examples</h3><p>Reviews of a game</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly steam, product(949230) limit(5) pseudonymize clear
+list date rating text if _n &lt;= 3, string(40)
+export excel using "steam_app.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("steam", product = "949230", limit = 5, pseudonymize = TRUE)
+head(data.frame(date = d$date, rating = d$rating, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "steam_app.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> 100 reviews per request. rating is 1 (recommended) or 0. language sets the language of the reviews (default english; all for every language).</p><p><b>Terms:</b> The Subscriber Agreement forbids scripts and bots on Steam in general terms; the Web API terms concern keyed use. Neither mentions research. Ask your institution.</p></details><details id="src_appstore"><summary>Apple App Store reviews</summary><p>Reviews of one country store at a time. One row is a review of an app. <a href="sources/appstore.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>product</code>: link or number of the app</li></ul><h3>Examples</h3><p>Reviews of an app</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly appstore, product(https://apps.apple.com/us/app/duolingo/id570060128) limit(100) clear
+list date author text if _n &lt;= 3, string(40)
+export excel using "appstore_app.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("appstore", product = "https://apps.apple.com/us/app/duolingo/id570060128", limit = 100)
+head(data.frame(date = d$date, author = d$author, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "appstore_app.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> At most 500 reviews per country. country sets the store (two letters, default us). When last tried (December 2026) Apple's feed returned nothing.</p><p><b>Terms:</b> Apple's Media Services terms forbid automated scraping and limit use to personal, non-commercial purposes. Clarify this with your institution before a study; for that reason this page runs no live example.</p></details><details id="src_tmdb"><summary>TMDB (films and series)</summary><p>Reviews by members of The Movie Database; often few per title. One row is a review of a film or series. <a href="sources/tmdb.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>movie, tv</code>: a title, link or number</li></ul><h3>Key or login: Required (free, non-commercial)</h3><p><b>What you need:</b> A free TMDB account, for non-commercial use.</p><p class="warn"><b>Read this first.</b> TMDB's API terms forbid using its content with machine learning or artificial intelligence applications, including training. That can cover common text analysis methods. Read the terms and ask TMDB in writing before you use these reviews that way.</p><p>A <b>key</b> is a password-like text the service gives you so that a program may ask it. You do this once; after that the examples simply work.</p><ol><li>Go to themoviedb.org on a computer (not a phone) and choose Join TMDB. Confirm your e-mail address.</li><li>Sign in, open your account settings, and choose API in the menu on the left.</li><li>Request an API key, fill in the form honestly (personal or educational use) and accept the API terms.</li><li>On the same API page, copy the long API Read Access Token.</li><li><b>Open the keys file.</b> It is one text file on your computer where gleanly looks for keys. Type:<div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly keys</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>gly_keys()</code></pre></div></li><li><b>Paste</b> the value after the <code>=</code> sign on the line that starts with <code>tmdb =</code>, so that it reads like this (with your own value):<div class="label">In the keys file</div><pre class="code"><code>tmdb = paste-it-here</code></pre>No quotes. Save the file and close it.</li><li><b>Check it worked.</b> Run the same command again. The last line must name it:<div class="label">You should see</div><pre class="out"><code>keys file: .../.gleanly/keys.txt
+filled in: tmdb</code></pre>If it says <code>filled in: nothing yet</code>, the file was not saved, or nothing stands after the <code>=</code>. It shows names only, never your key.</li></ol><h3>Cost, limits and rules</h3><ul><li><b>Cost:</b> Free for non-commercial use.</li><li><b>Limits:</b> About 40 requests per second.</li><li><b>Keeping data:</b> No longer than 6 months.</li><li><b>Attribution:</b> Name TMDB and state: This product uses the TMDB API but is not endorsed or certified by TMDB.</li></ul><h3>If it does not work</h3><ul><li><b>401 invalid key:</b> Copy the token again, without spaces.</li><li><b>429:</b> Too many requests. Wait a moment.</li></ul><p class="small">Checked on 29 December 2026 against: <a href="https://developer.themoviedb.org/docs/faq">developer.themoviedb.org/docs/faq</a>, <a href="https://www.themoviedb.org/api-terms-of-use">www.themoviedb.org/api-terms-of-use</a>. We have not clicked through every sign-up screen ourselves; names of buttons change.</p><h3>Examples</h3><p>Reviews of a film</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly tmdb, movie(Inception) limit(100) pseudonymize clear
+list date rating text if _n &lt;= 3, string(40)
+export excel using "tmdb_movie.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("tmdb", movie = "Inception", limit = 100, pseudonymize = TRUE)
+head(data.frame(date = d$date, rating = d$rating, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "tmdb_movie.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> Set by TMDB.</p><p><b>Terms:</b> Non-commercial use only; name TMDB as the source; data may be kept at most 6 months; use in machine learning applications is excluded.</p></details><details id="src_polymarket"><summary>Polymarket</summary><p>Comments on a real-money prediction market. One row is a comment under an event. <a href="sources/polymarket.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>thread</code>: link of the event</li></ul><h3>Examples</h3><p>Comments under an event</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly polymarket, thread(https://polymarket.com/event/next-french-presidential-election) limit(100) pseudonymize clear
+list date author text if _n &lt;= 3, string(40)
+export excel using "polymarket_thread.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("polymarket", thread = "https://polymarket.com/event/next-french-presidential-election", limit = 100, pseudonymize = TRUE)
+head(data.frame(date = d$date, author = d$author, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "polymarket_thread.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> 100 comments per request. Comments mention candidates and can reveal political opinions, a special category of data under the GDPR.</p><p><b>Terms:</b> The Terms of Use forbid robots and scraping tools and have no research exception. Get permission or legal advice before collecting; for that reason this page runs no live example.</p></details><details id="src_manifold"><summary>Manifold</summary><p>Comments on a prediction market with play money. One row is a comment under a market. <a href="sources/manifold.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>thread</code>: link of the market</li></ul><h3>Examples</h3><p>Comments under a market</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly manifold, thread(https://manifold.markets/Tyler31/will-us-inflation-be-3-or-more-in-2) limit(5) pseudonymize clear
+list date author text if _n &lt;= 3, string(40)
+export excel using "manifold_thread.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("manifold", thread = "https://manifold.markets/Tyler31/will-us-inflation-be-3-or-more-in-2", limit = 5, pseudonymize = TRUE)
+head(data.frame(date = d$date, author = d$author, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "manifold_thread.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> At most 500 requests a minute. Some accounts are bots; the data do not carry that mark.</p><p><b>Terms:</b> The API documentation forbids scraping other than through the API, and names academic research as permitted under its heading on AI training data.</p></details><h3>Parliaments</h3><details id="src_bundestag"><summary>German Bundestag</summary><p>Plenary protocols with speaker and party. What the chair says and recorded interjections are left out. One row is a speech turn or a question from the floor. <a href="sources/bundestag.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>latest</code>: the newest sittings (sittings says how many)</li><li><code>search</code>: speeches of those sittings that hold the words</li><li><code>sitting</code>: one sitting by number</li></ul><h3>Examples</h3><p>The newest sitting</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly bundestag, latest limit(5) clear
+list date author party text if _n &lt;= 3, string(40)
+export excel using "bundestag_latest.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("bundestag", latest = TRUE, limit = 5)
+head(data.frame(date = d$date, author = d$author, party = d$party, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "bundestag_latest.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p>Speeches with a word</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly bundestag, search(Klima) sittings(2) limit(5) clear
+list date author party text if _n &lt;= 3, string(40)
+export excel using "bundestag_search.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("bundestag", search = "Klima", sittings = 2, limit = 5)
+head(data.frame(date = d$date, author = d$author, party = d$party, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "bundestag_search.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> term picks an earlier electoral term (default 21). Without limit, all speeches of the sittings are kept.</p><p><b>Terms:</b> Public records of the Bundestag.</p></details><details id="src_hansard"><summary>UK Parliament (Hansard)</summary><p>Contributions in the Commons and the Lords. One row is a spoken contribution. <a href="sources/hansard.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>latest</code>: the newest contributions</li><li><code>search</code>: words</li></ul><h3>Examples</h3><p>Contributions on a subject</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly hansard, search(housing) house(commons) limit(5) clear
+list date author party text if _n &lt;= 3, string(40)
+export excel using "hansard_search.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("hansard", search = "housing", house = "commons", limit = 5)
+head(data.frame(date = d$date, author = d$author, party = d$party, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "hansard_search.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> house is commons or lords; since and until go to the service. party is filled only when the speaker's label ends in a party abbreviation.</p><p><b>Terms:</b> Parliamentary material; see the Open Parliament Licence.</p></details><details id="src_riksdag"><summary>Swedish Riksdag</summary><p>The newest speeches with party, at most 1,000. One row is a speech. <a href="sources/riksdag.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>latest</code>: the newest sittings</li></ul><h3>Examples</h3><p>The newest speeches</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly riksdag, latest limit(3) clear
+list date author party text if _n &lt;= 3, string(40)
+export excel using "riksdag_latest.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("riksdag", latest = TRUE, limit = 3)
+head(data.frame(date = d$date, author = d$author, party = d$party, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "riksdag_latest.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> One request per speech; at most 1,000.</p><p><b>Terms:</b> Read the terms of the service before you collect.</p></details><details id="src_europarl"><summary>European Parliament</summary><p>Speeches from the Parliament's open data, in the language they were given. One row is a speech in plenary. <a href="sources/europarl.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>latest</code>: the newest sittings</li></ul><h3>Examples</h3><p>The newest sitting</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly europarl, latest limit(5) clear
+list date author party text if _n &lt;= 3, string(40)
+export excel using "europarl_latest.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("europarl", latest = TRUE, limit = 5)
+head(data.frame(date = d$date, author = d$author, party = d$party, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "europarl_latest.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> year, sittings, since and until reach earlier sittings. The chair's words are dropped only when the record names them President.</p><p><b>Terms:</b> Read the terms of the service before you collect.</p></details><details id="src_congress"><summary>US Congressional Record</summary><p>The daily record from govinfo. One row is a section of the daily record. <a href="sources/congress.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>latest</code>: the newest sittings</li></ul><h3>Key or login: Required (free)</h3><p><b>What you need:</b> An e-mail address. One key serves both the US Congressional Record and regulations.gov.</p><p>A <b>key</b> is a password-like text the service gives you so that a program may ask it. You do this once; after that the examples simply work.</p><ol><li>Go to api.data.gov/signup.</li><li>Fill in the form with your name and e-mail address and send it.</li><li>Copy the key of 40 characters that you receive. If the e-mail asks you to confirm your address, do it.</li><li><b>Open the keys file.</b> It is one text file on your computer where gleanly looks for keys. Type:<div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly keys</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>gly_keys()</code></pre></div></li><li><b>Paste</b> the value after the <code>=</code> sign on the line that starts with <code>datagov =</code>, so that it reads like this (with your own value):<div class="label">In the keys file</div><pre class="code"><code>datagov = paste-it-here</code></pre>No quotes. Save the file and close it.</li><li><b>Check it worked.</b> Run the same command again. The last line must name it:<div class="label">You should see</div><pre class="out"><code>keys file: .../.gleanly/keys.txt
+filled in: datagov</code></pre>If it says <code>filled in: nothing yet</code>, the file was not saved, or nothing stands after the <code>=</code>. It shows names only, never your key.</li></ol><h3>Cost, limits and rules</h3><ul><li><b>Cost:</b> We saw no fee.</li><li><b>Limits:</b> 1,000 requests per hour by default.</li></ul><h3>If it does not work</h3><ul><li><b>API_KEY_INVALID or MISSING:</b> Copy the key again.</li><li><b>API_KEY_UNVERIFIED:</b> Click the link in the e-mail.</li><li><b>OVER_RATE_LIMIT:</b> Wait an hour.</li></ul><p class="small">Checked on 29 December 2026 against: <a href="https://api.data.gov/signup/">api.data.gov/signup</a>, <a href="https://api.data.gov/docs/developer-manual/">api.data.gov/docs/developer-manual</a>. We have not clicked through every sign-up screen ourselves; names of buttons change.</p><h3>Examples</h3><p>The newest day</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly congress, latest limit(20) clear
+list date title text if _n &lt;= 3, string(40)
+export excel using "congress_latest.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("congress", latest = TRUE, limit = 20)
+head(data.frame(date = d$date, title = d$title, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "congress_latest.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> Without since, the last 60 days are considered. limit takes only part of a sitting.</p><p><b>Terms:</b> Read the terms of the service before you collect.</p></details><details id="src_canada"><summary>Canada</summary><p>Through openparliament.ca, which is run by volunteers, not by Parliament. One row is a speech in the House of Commons. <a href="sources/canada.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>latest</code>: the newest sittings</li></ul><h3>Examples</h3><p>The newest speeches</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly canada, latest limit(5) clear
+list date author party text if _n &lt;= 3, string(40)
+export excel using "canada_latest.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("canada", latest = TRUE, limit = 5)
+head(data.frame(date = d$date, author = d$author, party = d$party, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "canada_latest.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> Newest first, so only the recent past is practical.</p><p><b>Terms:</b> Read the terms of the service before you collect.</p></details><details id="src_austria"><summary>Austria</summary><p>Nationalrat or Bundesrat, with party. One row is a speech, or a protocol in one piece. <a href="sources/austria.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>latest</code>: the newest sittings</li></ul><h3>Examples</h3><p>The newest sitting</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly austria, latest limit(5) clear
+list date author party text if _n &lt;= 3, string(40)
+export excel using "austria_latest.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("austria", latest = TRUE, limit = 5)
+head(data.frame(date = d$date, author = d$author, party = d$party, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "austria_latest.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> house is nr (default) or br; term picks an earlier legislative period.</p><p><b>Terms:</b> Read the terms of the service before you collect.</p></details><details id="src_switzerland"><summary>Switzerland</summary><p>Both councils, in German, French or Italian. One row is a transcript entry. <a href="sources/switzerland.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>latest</code>: the newest entries</li><li><code>search</code>: words</li></ul><h3>Examples</h3><p>The newest entries</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly switzerland, latest limit(20) clear
+list date author party text if _n &lt;= 3, string(40)
+export excel using "swiss_latest.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("switzerland", latest = TRUE, limit = 20)
+head(data.frame(date = d$date, author = d$author, party = d$party, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "swiss_latest.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> language is de (default), fr or it. When this page was built the service refused the request (status 403), so no output is shown and this source is untried against it.</p><p><b>Terms:</b> Read the terms of the service before you collect.</p></details><details id="src_norway"><summary>Norway</summary><p>Meeting records of the current session. One row is a speech in the Storting. <a href="sources/norway.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>latest</code>: the newest sittings</li></ul><h3>Examples</h3><p>The newest sitting</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly norway, latest limit(5) clear
+list date author party text if _n &lt;= 3, string(40)
+export excel using "norway_latest.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("norway", latest = TRUE, limit = 5)
+head(data.frame(date = d$date, author = d$author, party = d$party, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "norway_latest.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> The current session only.</p><p><b>Terms:</b> Read the terms of the service before you collect.</p></details><details id="src_finland"><summary>Finland</summary><p>Plenary protocols. One row is a speech in the Eduskunta. <a href="sources/finland.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>latest</code>: the newest sittings</li></ul><h3>Examples</h3><p>The newest sitting</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly finland, latest limit(5) clear
+list date author party text if _n &lt;= 3, string(40)
+export excel using "finland_latest.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("finland", latest = TRUE, limit = 5)
+head(data.frame(date = d$date, author = d$author, party = d$party, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "finland_latest.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> year and sittings reach earlier sittings.</p><p><b>Terms:</b> Read the terms of the service before you collect.</p></details><details id="src_parlamint"><summary>ParlaMint files</summary><p>The ParlaMint corpora of many parliaments, which you download yourself. The best choice for long series. One row is a speech. <a href="sources/parlamint.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>folder</code>: folder with the plain-text files and their -meta.tsv files</li></ul><h3>Examples</h3><p>A folder you downloaded</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly parlamint, folder(ParlaMint-GB.txt) limit(100) clear
+list date author party text if _n &lt;= 3, string(40)
+export excel using "parlamint_folder.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("parlamint", folder = "ParlaMint-GB.txt", limit = 100)
+head(data.frame(date = d$date, author = d$author, party = d$party, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "parlamint_folder.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> Get a country's plain-text corpus through clarin.eu/parlamint, unzip it and name the folder. No network is used.</p><p><b>Terms:</b> See the licence that comes with the corpus.</p></details><h3>Government and politics</h3><details id="src_regulations"><summary>regulations.gov</summary><p>Comments the public sent on proposed rules. One row is a public comment on a US rule. <a href="sources/regulations.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>search</code>: words</li></ul><h3>Key or login: Required (free)</h3><p><b>What you need:</b> An e-mail address. One key serves both the US Congressional Record and regulations.gov.</p><p>A <b>key</b> is a password-like text the service gives you so that a program may ask it. You do this once; after that the examples simply work.</p><ol><li>Go to api.data.gov/signup.</li><li>Fill in the form with your name and e-mail address and send it.</li><li>Copy the key of 40 characters that you receive. If the e-mail asks you to confirm your address, do it.</li><li><b>Open the keys file.</b> It is one text file on your computer where gleanly looks for keys. Type:<div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly keys</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>gly_keys()</code></pre></div></li><li><b>Paste</b> the value after the <code>=</code> sign on the line that starts with <code>datagov =</code>, so that it reads like this (with your own value):<div class="label">In the keys file</div><pre class="code"><code>datagov = paste-it-here</code></pre>No quotes. Save the file and close it.</li><li><b>Check it worked.</b> Run the same command again. The last line must name it:<div class="label">You should see</div><pre class="out"><code>keys file: .../.gleanly/keys.txt
+filled in: datagov</code></pre>If it says <code>filled in: nothing yet</code>, the file was not saved, or nothing stands after the <code>=</code>. It shows names only, never your key.</li></ol><h3>Cost, limits and rules</h3><ul><li><b>Cost:</b> We saw no fee.</li><li><b>Limits:</b> 1,000 requests per hour by default.</li></ul><h3>If it does not work</h3><ul><li><b>API_KEY_INVALID or MISSING:</b> Copy the key again.</li><li><b>API_KEY_UNVERIFIED:</b> Click the link in the e-mail.</li><li><b>OVER_RATE_LIMIT:</b> Wait an hour.</li></ul><p class="small">Checked on 29 December 2026 against: <a href="https://api.data.gov/signup/">api.data.gov/signup</a>, <a href="https://api.data.gov/docs/developer-manual/">api.data.gov/docs/developer-manual</a>. We have not clicked through every sign-up screen ourselves; names of buttons change.</p><h3>Examples</h3><p>Comments that mention a word</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly regulations, search(water) limit(10) pseudonymize clear
+list date author text if _n &lt;= 3, string(40)
+export excel using "regulations_search.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("regulations", search = "water", limit = 10, pseudonymize = TRUE)
+head(data.frame(date = d$date, author = d$author, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "regulations_search.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> One request per comment; at most 20 pages of results. The agency is in category. Commenters are private people.</p><p><b>Terms:</b> Read the terms of the service before you collect.</p></details><details id="src_federalregister"><summary>Federal Register</summary><p>Titles and summaries of US federal documents. One row is a document: rule, proposed rule, notice. <a href="sources/federalregister.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>latest</code>: the newest documents</li><li><code>search</code>: words</li></ul><h3>Examples</h3><p>Documents on a subject</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly federalregister, search(water) since(2026-01-01) limit(5) clear
+list date category title if _n &lt;= 3, string(40)
+export excel using "fr_search.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("federalregister", search = "water", since = "2026-01-01", limit = 5)
+head(data.frame(date = d$date, category = d$category, title = d$title), 3)
+write.csv(d, "fr_search.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> The agencies are in author, the document type in category. since and until go to the service.</p><p><b>Terms:</b> US government work.</p></details><details id="src_ungd"><summary>UN General Debate</summary><p>The UN General Debate Corpus, which you download yourself. One row is one country's speech. <a href="sources/ungd.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>folder</code>: folder with the files COUNTRY_session_year.txt</li></ul><h3>Examples</h3><p>A folder you downloaded</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly ungd, folder(UNGDC) since(2000-01-01) limit(100) clear
+list date author text if _n &lt;= 3, string(40)
+export excel using "ungd_folder.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("ungd", folder = "UNGDC", since = "2000-01-01", limit = 100)
+head(data.frame(date = d$date, author = d$author, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "ungd_folder.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> Download from the Harvard Dataverse (doi.org/10.7910/DVN/0TJX8Y). The files give only the year, so date is set to 1 September; do not analyse day or month. No network is used.</p><p><b>Terms:</b> Read the terms of the service before you collect.</p></details><details id="src_manifesto"><summary>Manifesto Project</summary><p>Texts of the Manifesto Project corpus. One row is a party's election programme. <a href="sources/manifesto.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>party</code>: keys such as 41320_202109 (party, year and month), separated by spaces</li></ul><h3>Key or login: Required (free account)</h3><p><b>What you need:</b> A free account of the Manifesto Project.</p><p>A <b>key</b> is a password-like text the service gives you so that a program may ask it. You do this once; after that the examples simply work.</p><ol><li>Note: on the date above the website said it was unavailable for security reasons, so new accounts could not be made.</li><li>When it is back: go to manifesto-project.wzb.eu and register an account, confirming your e-mail address.</li><li>Sign in, open your profile (account page), and create or download your API key.</li><li>Copy the key.</li><li><b>Open the keys file.</b> It is one text file on your computer where gleanly looks for keys. Type:<div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly keys</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>gly_keys()</code></pre></div></li><li><b>Paste</b> the value after the <code>=</code> sign on the line that starts with <code>manifesto =</code>, so that it reads like this (with your own value):<div class="label">In the keys file</div><pre class="code"><code>manifesto = paste-it-here</code></pre>No quotes. Save the file and close it.</li><li><b>Check it worked.</b> Run the same command again. The last line must name it:<div class="label">You should see</div><pre class="out"><code>keys file: .../.gleanly/keys.txt
+filled in: manifesto</code></pre>If it says <code>filled in: nothing yet</code>, the file was not saved, or nothing stands after the <code>=</code>. It shows names only, never your key.</li></ol><h3>Cost, limits and rules</h3><ul><li><b>Cost:</b> We saw no fee for academic use; check the terms.</li><li><b>Citation:</b> Cite the corpus and its version.</li></ul><h3>If it does not work</h3><ul><li><b>No answer from the server:</b> The website may still be unavailable. Data requests: manifesto-communication at wzb.eu.</li></ul><p class="small">Checked on 29 December 2026 against: <a href="https://manifesto-project.wzb.eu/">manifesto-project.wzb.eu</a>. We have not clicked through every sign-up screen ourselves; names of buttons change.</p><h3>Examples</h3><p>One programme</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly manifesto, party(41320_202109) clear
+list id text if _n &lt;= 3, string(40)
+export excel using "manifesto_party.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("manifesto", party = "41320_202109")
+head(data.frame(id = d$id, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "manifesto_party.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> version picks the corpus version (default 2025-1).</p><p><b>Terms:</b> Read the terms of use of the Manifesto Project and cite the corpus version.</p></details><details id="src_centralbanks"><summary>Central bank speeches</summary><p>The speeches collected by the Bank for International Settlements. One row is a speech. <a href="sources/centralbanks.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>latest</code>: the newest speeches of a year</li></ul><h3>Examples</h3><p>This year's speeches</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly centralbanks, latest limit(20) clear
+list date author title if _n &lt;= 3, string(40)
+export excel using "bis_latest.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("centralbanks", latest = TRUE, limit = 20)
+head(data.frame(date = d$date, author = d$author, title = d$title), 3)
+write.csv(d, "bis_latest.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> The file of a whole year is downloaded from bis.org; year picks another year. Page headings are sometimes left in the text. Not run for this page because it downloads that file.</p><p><b>Terms:</b> Read the terms of the BIS; speeches belong to their authors and banks.</p></details><details id="src_petitions"><summary>UK petitions</summary><p>Petitions to the UK Parliament with their number of signatures. One row is a petition. <a href="sources/petitions.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>latest</code>: petitions of all states</li><li><code>search</code>: words</li></ul><h3>Examples</h3><p>Petitions on a subject</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly petitions, search(housing) limit(5) clear
+list date likes title if _n &lt;= 3, string(40)
+export excel using "petitions_search.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("petitions", search = "housing", limit = 5)
+head(data.frame(date = d$date, likes = d$likes, title = d$title), 3)
+write.csv(d, "petitions_search.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> likes is the number of signatures.</p><p><b>Terms:</b> See the Open Government Licence.</p></details><h3>News</h3><details id="src_guardian"><summary>The Guardian</summary><p>Articles with their full text. One row is an article. <a href="sources/guardian.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>latest</code>: the newest articles</li><li><code>search</code>: words</li></ul><h3>Key or login: Required (free)</h3><p><b>What you need:</b> An e-mail address. The developer key is free for non-commercial use.</p><p class="warn"><b>Read this first.</b> The Guardian's Open Platform terms (clause 6g) forbid using the API or its content for text and data mining, including finding patterns or trends, and for any machine learning or AI purpose; content may be kept for 24 hours only. Do not use a developer key for text analysis without written permission from the Guardian.</p><p>A <b>key</b> is a password-like text the service gives you so that a program may ask it. You do this once; after that the examples simply work.</p><ol><li>Go to open-platform.theguardian.com/access and choose Register developer key.</li><li>Fill in your name, e-mail address (twice), institution, the reason (Academic research) and a short, honest description.</li><li>Accept the terms and conditions and choose Register.</li><li>The key arrives by e-mail.</li><li><b>Open the keys file.</b> It is one text file on your computer where gleanly looks for keys. Type:<div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly keys</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>gly_keys()</code></pre></div></li><li><b>Paste</b> the value after the <code>=</code> sign on the line that starts with <code>guardian =</code>, so that it reads like this (with your own value):<div class="label">In the keys file</div><pre class="code"><code>guardian = paste-it-here</code></pre>No quotes. Save the file and close it.</li><li><b>Check it worked.</b> Run the same command again. The last line must name it:<div class="label">You should see</div><pre class="out"><code>keys file: .../.gleanly/keys.txt
+filled in: guardian</code></pre>If it says <code>filled in: nothing yet</code>, the file was not saved, or nothing stands after the <code>=</code>. It shows names only, never your key.</li></ol><h3>Cost, limits and rules</h3><ul><li><b>Cost:</b> Free for non-commercial use.</li><li><b>Limits:</b> 1 request per second and 500 per day.</li><li><b>Keeping data:</b> Delete or fetch again at least every 24 hours.</li></ul><h3>If it does not work</h3><ul><li><b>No e-mail arrives:</b> Check the spam folder and the address you typed.</li><li><b>429:</b> The daily limit is used up.</li></ul><p class="small">Checked on 29 December 2026 against: <a href="https://open-platform.theguardian.com/access/">open-platform.theguardian.com/access</a>, <a href="https://www.theguardian.com/open-platform/terms-and-conditions">www.theguardian.com/open-platform/terms-and-conditions</a>. We have not clicked through every sign-up screen ourselves; names of buttons change.</p><h3>Examples</h3><p>Articles on a subject</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly guardian, search(climate) limit(20) clear
+list date category title if _n &lt;= 3, string(40)
+export excel using "guardian_search.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("guardian", search = "climate", limit = 20)
+head(data.frame(date = d$date, category = d$category, title = d$title), 3)
+write.csv(d, "guardian_search.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> Set by the key you get. The section is in category.</p><p><b>Terms:</b> The Open Platform terms forbid text and data mining and any machine learning or AI use, and allow keeping content for 24 hours only. Get written permission from the Guardian before analysing these texts. The articles are under copyright.</p></details><details id="src_gdelt"><summary>GDELT</summary><p>Headlines from news sites worldwide. One row is the headline of a news article. <a href="sources/gdelt.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>search</code>: words</li></ul><h3>Examples</h3><p>Headlines with a word</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly gdelt, search(climate) limit(5) clear
+list date category title if _n &lt;= 3, string(40)
+export excel using "gdelt_search.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("gdelt", search = "climate", limit = 5)
+head(data.frame(date = d$date, category = d$category, title = d$title), 3)
+write.csv(d, "gdelt_search.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> At most 250 per collection. The service turns away frequent requests; wait and try again. The source country is in category; text is the headline.</p><p><b>Terms:</b> Read the terms of the service before you collect.</p></details><details id="src_rss"><summary>RSS and Atom feeds</summary><p>Whatever a publisher puts in a feed, often a summary. One row is an item of the feed. <a href="sources/rss.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>feed</code>: address of the feed</li></ul><h3>Examples</h3><p>Items of a feed</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly rss, feed(https://hnrss.org/frontpage) limit(5) pseudonymize clear
+list date title if _n &lt;= 3, string(40)
+export excel using "rss_feed.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("rss", feed = "https://hnrss.org/frontpage", limit = 5, pseudonymize = TRUE)
+head(data.frame(date = d$date, title = d$title), 3)
+write.csv(d, "rss_feed.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> A feed holds only its latest items: collect repeatedly with saving and update to build a series.</p><p><b>Terms:</b> The publisher's terms apply.</p></details><h3>Research, organisations and courts</h3><details id="src_openalex"><summary>OpenAlex</summary><p>An open catalogue of scholarly works. One row is a work with its abstract. <a href="sources/openalex.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>search</code>: words</li></ul><h3>Key or login: Optional</h3><p><b>What you need:</b> A free OpenAlex account. The key is optional but recommended: without one, little can be fetched per day.</p><p>A <b>key</b> is a password-like text the service gives you so that a program may ask it. You do this once; after that the examples simply work.</p><ol><li>Go to openalex.org and sign up with your e-mail address or ORCID.</li><li>Open the e-mail OpenAlex sends and click the confirmation link. The key does not work before this.</li><li>On openalex.org open Settings, then API key, and choose Copy.</li><li><b>Open the keys file.</b> It is one text file on your computer where gleanly looks for keys. Type:<div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly keys</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>gly_keys()</code></pre></div></li><li><b>Paste</b> the value after the <code>=</code> sign on the line that starts with <code>openalex =</code>, so that it reads like this (with your own value):<div class="label">In the keys file</div><pre class="code"><code>openalex = paste-it-here</code></pre>No quotes. Save the file and close it.</li><li><b>Check it worked.</b> Run the same command again. The last line must name it:<div class="label">You should see</div><pre class="out"><code>keys file: .../.gleanly/keys.txt
+filled in: openalex</code></pre>If it says <code>filled in: nothing yet</code>, the file was not saved, or nothing stands after the <code>=</code>. It shows names only, never your key.</li></ol><h3>Cost, limits and rules</h3><ul><li><b>Cost:</b> Free, with a daily allowance.</li><li><b>Limits:</b> Without a key the daily allowance is about a tenth of that with a free key.</li><li><b>Rules:</b> The metadata are free to reuse (CC0). Do not open several accounts to get a larger allowance.</li><li><b>If it leaks:</b> Choose Rotate on the same page.</li></ul><h3>If it does not work</h3><ul><li><b>401:</b> The key is wrong or missing.</li><li><b>403 key_not_activated:</b> Click the link in the confirmation e-mail.</li><li><b>429:</b> Allowance or speed exceeded. Wait.</li></ul><p class="small">Checked on 29 December 2026 against: <a href="https://developers.openalex.org/api-reference/authentication">developers.openalex.org/api-reference/authentication</a>, <a href="https://developers.openalex.org/api-reference/errors">developers.openalex.org/api-reference/errors</a>. We have not clicked through every sign-up screen ourselves; names of buttons change.</p><h3>Examples</h3><p>Abstracts on a subject</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly openalex, search(populism) limit(5) clear
+list date category title if _n &lt;= 3, string(40)
+export excel using "openalex_search.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("openalex", search = "populism", limit = 5)
+head(data.frame(date = d$date, category = d$category, title = d$title), 3)
+write.csv(d, "openalex_search.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> Turns away frequent requests without a key. The journal is in category; likes is the number of citations.</p><p><b>Terms:</b> The metadata are open (CC0); abstracts may be under copyright.</p></details><details id="src_crossref"><summary>Crossref</summary><p>Metadata that publishers register; only works with an abstract are asked for. One row is a work with its abstract. <a href="sources/crossref.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>search</code>: words</li></ul><h3>Examples</h3><p>Abstracts on a subject</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly crossref, search(populism) limit(5) clear
+list date category title if _n &lt;= 3, string(40)
+export excel using "crossref_search.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("crossref", search = "populism", limit = 5)
+head(data.frame(date = d$date, category = d$category, title = d$title), 3)
+write.csv(d, "crossref_search.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> The journal is in category.</p><p><b>Terms:</b> Metadata are free to use; abstracts may be under copyright.</p></details><details id="src_arxiv"><summary>arXiv</summary><p>Preprints. One row is a work with its abstract. <a href="sources/arxiv.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>search</code>: words</li></ul><h3>Examples</h3><p>Abstracts on a subject</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly arxiv, search(text as data) limit(5) clear
+list date category title if _n &lt;= 3, string(40)
+export excel using "arxiv_search.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("arxiv", search = "text as data", limit = 5)
+head(data.frame(date = d$date, category = d$category, title = d$title), 3)
+write.csv(d, "arxiv_search.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> gleanly waits at least 3 seconds between requests. The subject class is in category.</p><p><b>Terms:</b> Read the arXiv API terms of use; each paper has its own licence.</p></details><details id="src_pubmed"><summary>PubMed</summary><p>Biomedical literature. One row is a work with its abstract. <a href="sources/pubmed.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>search</code>: words</li></ul><h3>Examples</h3><p>Abstracts on a subject</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly pubmed, search(loneliness) limit(5) clear
+list date category title if _n &lt;= 3, string(40)
+export excel using "pubmed_search.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("pubmed", search = "loneliness", limit = 5)
+head(data.frame(date = d$date, category = d$category, title = d$title), 3)
+write.csv(d, "pubmed_search.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> At most 9,999 per search. The journal is in category; author holds the family names.</p><p><b>Terms:</b> Read the NCBI disclaimer and copyright notice; abstracts may be under copyright.</p></details><details id="src_sec"><summary>SEC filings</summary><p>Reports filed with the US Securities and Exchange Commission, such as the 10-K. One row is a filing of a company. <a href="sources/sec.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>company</code>: ticker or CIK number</li></ul><h3>Key or login: Required: not a key, but your name and email address</h3><p><b>What you need:</b> No key and no account. The SEC requires that every program says who is asking.</p><p>A <b>key</b> is a password-like text the service gives you so that a program may ask it. You do this once; after that the examples simply work.</p><ol><li>Decide on the line to send: your name and your e-mail address, for example Jane Smith jane.smith@example.org (use your own).</li><li><b>Open the keys file.</b> It is one text file on your computer where gleanly looks for keys. Type:<div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly keys</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>gly_keys()</code></pre></div></li><li><b>Paste</b> the value after the <code>=</code> sign on the line that starts with <code>sec_contact =</code>, so that it reads like this (with your own value):<div class="label">In the keys file</div><pre class="code"><code>sec_contact = paste-it-here</code></pre>No quotes. Save the file and close it.</li><li><b>Check it worked.</b> Run the same command again. The last line must name it:<div class="label">You should see</div><pre class="out"><code>keys file: .../.gleanly/keys.txt
+filled in: sec_contact</code></pre>If it says <code>filled in: nothing yet</code>, the file was not saved, or nothing stands after the <code>=</code>. It shows names only, never your key.</li></ol><h3>Cost, limits and rules</h3><ul><li><b>Cost:</b> Free.</li><li><b>Limits:</b> At most 10 requests per second.</li><li><b>What is sent:</b> The line goes to sec.gov only, with each request.</li></ul><h3>If it does not work</h3><ul><li><b>Undeclared Automated Tool:</b> The line is missing or has no e-mail address.</li><li><b>Access Denied:</b> Write to webmaster@sec.gov with the message and your internet address.</li></ul><p class="small">Checked on 29 December 2026 against: <a href="https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data">www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data</a>. We have not clicked through every sign-up screen ourselves; names of buttons change.</p><h3>Examples</h3><p>The latest annual report</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly sec, company(AAPL) limit(1) clear
+list date author title if _n &lt;= 3, string(40)
+export excel using "sec_company.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("sec", company = "AAPL", limit = 1)
+head(data.frame(date = d$date, author = d$author, title = d$title), 3)
+write.csv(d, "sec_company.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> limit counts filings, at most 20 at a time. Filings are long. form picks the kind of filing (default 10-K).</p><p><b>Terms:</b> Read the terms of the service before you collect.</p></details><details id="src_courtlistener"><summary>CourtListener</summary><p>US court decisions found by a search; excerpts, not whole opinions. One row is an excerpt of a court decision. <a href="sources/courtlistener.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>search</code>: words</li></ul><h3>Key or login: Required (free account)</h3><p><b>What you need:</b> A free CourtListener account.</p><p>A <b>key</b> is a password-like text the service gives you so that a program may ask it. You do this once; after that the examples simply work.</p><ol><li>Go to courtlistener.com, choose Sign in / Register and make an account. Confirm your e-mail address.</li><li>While signed in, open courtlistener.com/profile/api-token/.</li><li>Copy the token.</li><li><b>Open the keys file.</b> It is one text file on your computer where gleanly looks for keys. Type:<div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly keys</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>gly_keys()</code></pre></div></li><li><b>Paste</b> the value after the <code>=</code> sign on the line that starts with <code>courtlistener =</code>, so that it reads like this (with your own value):<div class="label">In the keys file</div><pre class="code"><code>courtlistener = paste-it-here</code></pre>No quotes. Save the file and close it.</li><li><b>Check it worked.</b> Run the same command again. The last line must name it:<div class="label">You should see</div><pre class="out"><code>keys file: .../.gleanly/keys.txt
+filled in: courtlistener</code></pre>If it says <code>filled in: nothing yet</code>, the file was not saved, or nothing stands after the <code>=</code>. It shows names only, never your key.</li></ol><h3>Cost, limits and rules</h3><ul><li><b>Cost:</b> Free within the limits.</li><li><b>Limits:</b> 5 requests per minute, 50 per hour and 125 per day.</li><li><b>If it leaks:</b> Reset it in your profile.</li><li><b>Rules:</b> One account per person, project or organisation.</li></ul><h3>If it does not work</h3><ul><li><b>Throttled:</b> You reached a limit. Wait.</li><li><b>Not authorised:</b> Copy the token again.</li></ul><p class="small">Checked on 29 December 2026 against: <a href="https://www.courtlistener.com/help/api/rest/">www.courtlistener.com/help/api/rest</a>. We have not clicked through every sign-up screen ourselves; names of buttons change.</p><h3>Examples</h3><p>Decisions with a word</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly courtlistener, search(privacy) limit(10) clear
+list date title text if _n &lt;= 3, string(40)
+export excel using "court_search.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("courtlistener", search = "privacy", limit = 10)
+head(data.frame(date = d$date, title = d$title, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "court_search.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Terms:</b> Read the terms of the Free Law Project.</p></details><h3>Books and web pages</h3><details id="src_gutenberg"><summary>Project Gutenberg</summary><p>Books that are free of copyright in the USA, found by title and author, with their whole text. One row is a book. <a href="sources/gutenberg.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>search</code>: words of the title and author: a list of books, without text</li><li><code>book</code>: numbers of books: their texts, at most 100 at a time</li></ul><h3>Examples</h3><p>One book</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly gutenberg, book(11) clear
+list author title text if _n &lt;= 3, string(40)
+export excel using "gutenberg_book.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("gutenberg", book = 11)
+head(data.frame(author = d$author, title = d$title, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "gutenberg_book.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p>Find the number of a book</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly gutenberg, search(wonderland carroll) language(en) limit(5) clear
+list id author title if _n &lt;= 3, string(40)
+export excel using "gutenberg_search.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("gutenberg", search = "wonderland carroll", language = "en", limit = 5)
+head(data.frame(id = d$id, author = d$author, title = d$title), 3)
+write.csv(d, "gutenberg_search.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> At least 2 seconds between books, at most 100 books at a time. For more than about 100 a day Project Gutenberg asks you to mirror the collection. Project Gutenberg does not let programs use its website, so gleanly reads the catalog and the texts from its mirror gutenberg.pglaf.org. The catalog (about 6 MB; 21 MB with Stata on Windows) is kept on your computer and fetched again after a week; the first call may take some minutes. The licence text at the start and end of each book is removed. date is the day of release on Project Gutenberg, not the year of first publication.</p><p><b>Terms:</b> Public-domain status is that of United States law; check the law of your country. A few books are under copyright: the column rights says so. Read the Project Gutenberg licence before you pass books on under its name.</p></details><details id="src_web"><summary>Web pages</summary><p>The text of pages whose addresses you give. Links are not followed. One row is a web page. <a href="sources/web.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>url</code>: one or more addresses</li><li><code>file</code>: a text file with one address on each line</li></ul><h3>Examples</h3><p>One page</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly web, url(https://example.com/) clear
+list status title text if _n &lt;= 3, string(40)
+export excel using "web_page.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("web", url = "https://example.com/")
+head(data.frame(status = d$status, title = d$title, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "web_page.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p>Several pages</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly web, url(https://example.com/ https://www.iana.org/help/example-domains) clear
+list status title text if _n &lt;= 3, string(40)
+export excel using "web_pages.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("web", url = c("https://example.com/", "https://www.iana.org/help/example-domains"))
+head(data.frame(status = d$status, title = d$title, text = substr(d$text, 1, 40)), 3)
+write.csv(d, "web_pages.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> At least 1 second between requests to one site; robots.txt is obeyed. Pages over 20 MB are not read. One row per address, also for pages that could not be read: status is what the site answered and problem says why there is no text. Menus, scripts and footers are removed by simple rules, so compare some texts with their pages. Pages that build their text with JavaScript give little; PDF files are not read.</p><p><b>Terms:</b> You are responsible for keeping to the terms of each site, to copyright, and to data protection law for any personal data in the pages.</p></details>
 <footer>Thomas U. Grund, RWTH Aachen University. Free software under GPL-3. Not released yet.</footer>
 </main></div>
 <script src="copy.js?v=3"></script>

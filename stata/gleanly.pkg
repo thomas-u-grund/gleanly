@@ -11,6 +11,7 @@ f _gly_key.ado
 f _gly_web.ado
 f _gly_alive.ado
 f gleanly.sthlp
+f gleanly_sources.sthlp
 f gleanly_thirdparty.txt
 f gleanly_license.txt
 g MACARM64 lib/plugins/macos/gly_docs_macos.plugin gly_docs_macos.plugin

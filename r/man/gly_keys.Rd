@@ -22,6 +22,320 @@ is named with \code{keyfile}, \code{options(gleanly.config = )} or the environme
 variable \code{GLEANLY_CONFIG}. A single value can also be given in the
 environment variable \code{GLEANLY_} followed by its name in capitals.
 }
+\section{Bluesky}{
+
+Only for search, hashtag and home. Accounts, threads and lists need nothing. A Bluesky account. gleanly needs your handle and an app password, never your main password.
+\enumerate{
+\item Sign in at bsky.app. If you have no account, choose Create account on the same page and follow the screens.
+\item Open Settings, then Privacy and Security, then App passwords.
+\item Choose Add App Password. Give it a name such as gleanly. Leave access to direct messages switched off.
+\item Choose Next and copy the password (it looks like xxxx-xxxx-xxxx-xxxx). It is shown only once. Then choose Done.
+\item Note your handle too, such as yourname.bsky.social (without the @).
+\item Run \code{gly_keys()}, paste each value after \verb{bluesky_handle =} and \verb{bluesky_app_password =}, save the file, and run \code{gly_keys()} again: it must name \code{bluesky_handle} and \code{bluesky_app_password}.
+}
+\itemize{
+\item \emph{Cost:} We saw no fee.
+\item \emph{Limits:} 3,000 requests per 5 minutes; at most 30 sign-ins per 5 minutes and 300 per day.
+\item \emph{If it leaks:} Delete the app password on the same settings page and make a new one.
+\item \emph{Rules:} Bluesky's developer guidelines forbid spam and ask you to delete a person's content when they ask.
+}
+
+If it does not work:
+\itemize{
+\item \emph{The sign-in fails:} Check that the handle has no @ and that you used the app password, not your own password.
+\item \emph{Sign-in fails after many tries:} You reached the sign-in limit. Wait and try again.
+}
+
+Checked 29 December 2026: \url{https://bsky.app/settings/app-passwords} \url{https://bsky.network/docs/developer-guidelines}
+}
+
+\section{Mastodon}{
+
+Only for your home timeline and for servers that ask. An account on any Mastodon server. gleanly needs the server's name and an access token that can only read.
+\enumerate{
+\item Sign in on the website of your own server (for example mastodon.social).
+\item Open Preferences, then Development.
+\item Choose New application. As the name write gleanly.
+\item Under Scopes, leave only read ticked. Leave the redirect address as it is.
+\item Choose Submit, then open the application by its name.
+\item Copy the value next to Your access token. Also note the server's name, such as mastodon.social.
+\item Run \code{gly_keys()}, paste each value after \verb{mastodon_server =} and \verb{mastodon_token =}, save the file, and run \code{gly_keys()} again: it must name \code{mastodon_server} and \code{mastodon_token}.
+}
+\itemize{
+\item \emph{Cost:} We saw no fee; rules for joining differ between servers.
+\item \emph{Limits:} By default 300 requests per 5 minutes.
+\item \emph{If it leaks:} Use Regenerate access token on the application's page.
+\item \emph{Rules:} Every server has its own rules. Read them before you collect.
+}
+
+If it does not work:
+\itemize{
+\item \emph{401 or not authorised:} The token is wrong, or it belongs to another server than the one in mastodon_server.
+\item \emph{429 or too many requests:} Wait a few minutes.
+}
+
+Checked 29 December 2026: \url{https://docs.joinmastodon.org/api/rate-limits/}
+}
+
+\section{YouTube}{
+
+Required (free). A Google account. The key is made in the Google Cloud console and is free within a daily allowance.
+\enumerate{
+\item Go to console.cloud.google.com and sign in with your Google account.
+\item Create a project: open the project menu at the top of the page, choose New project, name it gleanly, and create it. Make sure it is selected afterwards.
+\item Open the API Library (search for it in the bar at the top), search for YouTube Data API v3, open it and choose Enable.
+\item Open the Credentials page (under APIs and services).
+\item Choose Create credentials, then API key.
+\item Restrict the key: under API restrictions choose Restrict key, tick YouTube Data API v3, then create or save. Do not add an application restriction unless your internet address never changes.
+\item Copy the key.
+\item Run \code{gly_keys()}, paste each value after \verb{youtube =}, save the file, and run \code{gly_keys()} again: it must name \code{youtube}.
+}
+\itemize{
+\item \emph{Cost:} Free within the daily allowance.
+\item \emph{Limits:} 10,000 units per day; reading one page of comments costs about 1 unit. The count starts again at midnight Pacific Time.
+\item \emph{Keeping data:} YouTube's developer policies allow storing this data for at most 30 days. After that, delete it or collect it again.
+\item \emph{Text analysis:} The policies also restrict deriving new measures from this data, which text analysis does. For a study, apply to the research programme first.
+\item \emph{Researchers:} Staff of accredited non-profit institutions can apply to the YouTube Researcher Program.
+}
+
+If it does not work:
+\itemize{
+\item \emph{The key is refused:} Check that YouTube Data API v3 is enabled for the same project, and that the key's restriction includes it.
+\item \emph{quotaExceeded:} The daily allowance is used up. Try again the next day.
+\item \emph{commentsDisabled:} The video has comments switched off. Choose another video.
+}
+
+Checked 29 December 2026: \url{https://developers.google.com/youtube/v3/getting-started} \url{https://developers.google.com/youtube/terms/developer-policies} \url{https://research.youtube/}
+}
+
+\section{GitHub}{
+
+Optional, for a higher limit. A GitHub account. The token is optional; it raises your limit. It needs no permissions at all.
+\enumerate{
+\item Sign in at github.com and make sure your e-mail address is verified.
+\item Click your picture at the top right, choose Settings, then Developer settings (at the bottom of the menu on the left).
+\item Choose Personal access tokens, then Tokens (classic).
+\item Choose Generate new token, then Generate new token (classic).
+\item Write gleanly as the note, pick an expiry date, and tick no boxes (no scopes).
+\item Choose Generate token and copy it. It is shown only once.
+\item Run \code{gly_keys()}, paste each value after \verb{github =}, save the file, and run \code{gly_keys()} again: it must name \code{github}.
+}
+\itemize{
+\item \emph{Cost:} We saw no fee.
+\item \emph{Limits:} 5,000 requests per hour with a token, 60 without. Search is stricter.
+\item \emph{Expiry:} The date you chose. Tokens not used for a year are removed.
+}
+
+If it does not work:
+\itemize{
+\item \emph{401:} The token is wrong or has expired. Make a new one.
+\item \emph{403 or 429:} The hourly limit is used up. Wait.
+}
+
+Checked 29 December 2026: \url{https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens} \url{https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api}
+}
+
+\section{Stack Exchange}{
+
+Optional, raises the daily limit. A Stack Exchange account. The key is optional; it raises the daily limit.
+\enumerate{
+\item Go to stackapps.com and sign up or log in.
+\item Register an application (stackapps.com/apps/oauth/register). Describe it as collecting public posts for research.
+\item Open the application you registered, choose Generate API Key and set an expiry date.
+\item Copy the key at once; it is not shown again.
+\item Run \code{gly_keys()}, paste each value after \verb{stackexchange =}, save the file, and run \code{gly_keys()} again: it must name \code{stackexchange}.
+}
+\itemize{
+\item \emph{Cost:} We saw no fee.
+\item \emph{Limits:} 10,000 requests per day with a key.
+\item \emph{Expiry:} The date you chose.
+\item \emph{Attribution:} Credit Stack Exchange visibly. Posts carry a Creative Commons licence (CC BY-SA).
+}
+
+If it does not work:
+\itemize{
+\item \emph{bad\_parameter:} The key or the name in site() is wrong.
+\item \emph{throttle\_violation:} Too many requests. Wait.
+}
+
+Checked 29 December 2026: \url{https://stackapps.com/help/api-authentication} \url{https://api.stackexchange.com/docs/throttle} \url{https://stackoverflow.com/legal/api-terms-of-use}
+}
+
+\section{TMDB (films and series)}{
+
+Required (free, non-commercial). A free TMDB account, for non-commercial use.
+
+\strong{Read this first.} TMDB's API terms forbid using its content with machine learning or artificial intelligence applications, including training. That can cover common text analysis methods. Read the terms and ask TMDB in writing before you use these reviews that way.
+\enumerate{
+\item Go to themoviedb.org on a computer (not a phone) and choose Join TMDB. Confirm your e-mail address.
+\item Sign in, open your account settings, and choose API in the menu on the left.
+\item Request an API key, fill in the form honestly (personal or educational use) and accept the API terms.
+\item On the same API page, copy the long API Read Access Token.
+\item Run \code{gly_keys()}, paste each value after \verb{tmdb =}, save the file, and run \code{gly_keys()} again: it must name \code{tmdb}.
+}
+\itemize{
+\item \emph{Cost:} Free for non-commercial use.
+\item \emph{Limits:} About 40 requests per second.
+\item \emph{Keeping data:} No longer than 6 months.
+\item \emph{Attribution:} Name TMDB and state: This product uses the TMDB API but is not endorsed or certified by TMDB.
+}
+
+If it does not work:
+\itemize{
+\item \emph{401 invalid key:} Copy the token again, without spaces.
+\item \emph{429:} Too many requests. Wait a moment.
+}
+
+Checked 29 December 2026: \url{https://developer.themoviedb.org/docs/faq} \url{https://www.themoviedb.org/api-terms-of-use}
+}
+
+\section{US Congressional Record and regulations.gov}{
+
+Required (free). An e-mail address. One key serves both the US Congressional Record and regulations.gov.
+\enumerate{
+\item Go to api.data.gov/signup.
+\item Fill in the form with your name and e-mail address and send it.
+\item Copy the key of 40 characters that you receive. If the e-mail asks you to confirm your address, do it.
+\item Run \code{gly_keys()}, paste each value after \verb{datagov =}, save the file, and run \code{gly_keys()} again: it must name \code{datagov}.
+}
+\itemize{
+\item \emph{Cost:} We saw no fee.
+\item \emph{Limits:} 1,000 requests per hour by default.
+}
+
+If it does not work:
+\itemize{
+\item \emph{API\_KEY\_INVALID or MISSING:} Copy the key again.
+\item \emph{API\_KEY\_UNVERIFIED:} Click the link in the e-mail.
+\item \emph{OVER\_RATE\_LIMIT:} Wait an hour.
+}
+
+Checked 29 December 2026: \url{https://api.data.gov/signup/} \url{https://api.data.gov/docs/developer-manual/}
+}
+
+\section{Manifesto Project}{
+
+Required (free account). A free account of the Manifesto Project.
+\enumerate{
+\item Note: on the date above the website said it was unavailable for security reasons, so new accounts could not be made.
+\item When it is back: go to manifesto-project.wzb.eu and register an account, confirming your e-mail address.
+\item Sign in, open your profile (account page), and create or download your API key.
+\item Copy the key.
+\item Run \code{gly_keys()}, paste each value after \verb{manifesto =}, save the file, and run \code{gly_keys()} again: it must name \code{manifesto}.
+}
+\itemize{
+\item \emph{Cost:} We saw no fee for academic use; check the terms.
+\item \emph{Citation:} Cite the corpus and its version.
+}
+
+If it does not work:
+\itemize{
+\item \emph{No answer from the server:} The website may still be unavailable. Data requests: manifesto-communication at wzb.eu.
+}
+
+Checked 29 December 2026: \url{https://manifesto-project.wzb.eu/}
+}
+
+\section{The Guardian}{
+
+Required (free). An e-mail address. The developer key is free for non-commercial use.
+
+\strong{Read this first.} The Guardian's Open Platform terms (clause 6g) forbid using the API or its content for text and data mining, including finding patterns or trends, and for any machine learning or AI purpose; content may be kept for 24 hours only. Do not use a developer key for text analysis without written permission from the Guardian.
+\enumerate{
+\item Go to open-platform.theguardian.com/access and choose Register developer key.
+\item Fill in your name, e-mail address (twice), institution, the reason (Academic research) and a short, honest description.
+\item Accept the terms and conditions and choose Register.
+\item The key arrives by e-mail.
+\item Run \code{gly_keys()}, paste each value after \verb{guardian =}, save the file, and run \code{gly_keys()} again: it must name \code{guardian}.
+}
+\itemize{
+\item \emph{Cost:} Free for non-commercial use.
+\item \emph{Limits:} 1 request per second and 500 per day.
+\item \emph{Keeping data:} Delete or fetch again at least every 24 hours.
+}
+
+If it does not work:
+\itemize{
+\item \emph{No e-mail arrives:} Check the spam folder and the address you typed.
+\item \emph{429:} The daily limit is used up.
+}
+
+Checked 29 December 2026: \url{https://open-platform.theguardian.com/access/} \url{https://www.theguardian.com/open-platform/terms-and-conditions}
+}
+
+\section{OpenAlex}{
+
+Optional. A free OpenAlex account. The key is optional but recommended: without one, little can be fetched per day.
+\enumerate{
+\item Go to openalex.org and sign up with your e-mail address or ORCID.
+\item Open the e-mail OpenAlex sends and click the confirmation link. The key does not work before this.
+\item On openalex.org open Settings, then API key, and choose Copy.
+\item Run \code{gly_keys()}, paste each value after \verb{openalex =}, save the file, and run \code{gly_keys()} again: it must name \code{openalex}.
+}
+\itemize{
+\item \emph{Cost:} Free, with a daily allowance.
+\item \emph{Limits:} Without a key the daily allowance is about a tenth of that with a free key.
+\item \emph{Rules:} The metadata are free to reuse (CC0). Do not open several accounts to get a larger allowance.
+\item \emph{If it leaks:} Choose Rotate on the same page.
+}
+
+If it does not work:
+\itemize{
+\item \emph{401:} The key is wrong or missing.
+\item \emph{403 key\_not\_activated:} Click the link in the confirmation e-mail.
+\item \emph{429:} Allowance or speed exceeded. Wait.
+}
+
+Checked 29 December 2026: \url{https://developers.openalex.org/api-reference/authentication} \url{https://developers.openalex.org/api-reference/errors}
+}
+
+\section{SEC filings}{
+
+Required: not a key, but your name and email address. No key and no account. The SEC requires that every program says who is asking.
+\enumerate{
+\item Decide on the line to send: your name and your e-mail address, for example Jane Smith jane.smith@example.org (use your own).
+\item Run \code{gly_keys()}, paste each value after \verb{sec_contact =}, save the file, and run \code{gly_keys()} again: it must name \code{sec_contact}.
+}
+\itemize{
+\item \emph{Cost:} Free.
+\item \emph{Limits:} At most 10 requests per second.
+\item \emph{What is sent:} The line goes to sec.gov only, with each request.
+}
+
+If it does not work:
+\itemize{
+\item \emph{Undeclared Automated Tool:} The line is missing or has no e-mail address.
+\item \emph{Access Denied:} Write to webmaster@sec.gov with the message and your internet address.
+}
+
+Checked 29 December 2026: \url{https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data}
+}
+
+\section{CourtListener}{
+
+Required (free account). A free CourtListener account.
+\enumerate{
+\item Go to courtlistener.com, choose Sign in / Register and make an account. Confirm your e-mail address.
+\item While signed in, open courtlistener.com/profile/api-token/.
+\item Copy the token.
+\item Run \code{gly_keys()}, paste each value after \verb{courtlistener =}, save the file, and run \code{gly_keys()} again: it must name \code{courtlistener}.
+}
+\itemize{
+\item \emph{Cost:} Free within the limits.
+\item \emph{Limits:} 5 requests per minute, 50 per hour and 125 per day.
+\item \emph{If it leaks:} Reset it in your profile.
+\item \emph{Rules:} One account per person, project or organisation.
+}
+
+If it does not work:
+\itemize{
+\item \emph{Throttled:} You reached a limit. Wait.
+\item \emph{Not authorised:} Copy the token again.
+}
+
+Checked 29 December 2026: \url{https://www.courtlistener.com/help/api/rest/}
+}
+
 \examples{
 f <- file.path(tempdir(), "keys.txt")
 gly_keys(f, edit = FALSE)

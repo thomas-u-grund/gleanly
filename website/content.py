@@ -78,7 +78,7 @@ S("youtube", "YouTube", G, "a comment or reply under one video", "Comments of vi
   key=K("youtube", "Required (free).", ["Go to console.cloud.google.com and sign in with a Google account.", "Create a project (menu at the top, New project).",
         "Open APIs & Services, then Library, search for YouTube Data API v3 and press Enable.", "Open Credentials, then Create credentials, then API key.",
         "Choose Restrict key and allow only the YouTube Data API v3.", "Put the key after youtube = ."]),
-  terms="Read YouTube's Developer Policies first. As summarised in the help file: data fetched with a key may be kept for 30 days at most, and deriving new measures from them, which is what text analysis does, is restricted. For a study, apply to the YouTube Researcher Program (research.youtube).",
+  terms="Read YouTube's Developer Policies first. In short: data fetched with a key may be kept for 30 days at most, and deriving new measures from them, which is what text analysis does, is restricted. For a study, apply to the YouTube Researcher Program (research.youtube).",
   limits="10,000 units a day by default; one request brings up to 100 comments.", url="https://developers.google.com/youtube")
 S("github", "GitHub", G, "an issue or pull request, or one comment on it", "What developers and users write about software projects.",
   [ex("github_repo", "Issues and pull requests of a repository", '"github", repository = "quanteda/quanteda", limit = 5, pseudonymize = TRUE', "github, repository(quanteda/quanteda) limit(5) pseudonymize")],
@@ -213,7 +213,7 @@ def news_key(entry, steps):
 S("guardian", "The Guardian", G, "an article", "Articles with their full text.",
   [ex("guardian_search", "Articles on a subject", '"guardian", search = "climate", limit = 20', "guardian, search(climate) limit(20)", "mock", cols=("date", "category", "title"), mock="data:guardian")],
   [("latest", "the newest articles"), ("search", "words")], key=news_key("guardian", ["Register at open-platform.theguardian.com.", "Put the key you receive after guardian = ."]),
-  terms="Read the Open Platform terms. The articles are under copyright.", limits="Set by the key you get.", notes="The section is in category.", url="https://open-platform.theguardian.com")
+  terms="The Open Platform terms forbid text and data mining and any machine learning or AI use, and allow keeping content for 24 hours only. Get written permission from the Guardian before analysing these texts. The articles are under copyright.", limits="Set by the key you get.", notes="The section is in category.", url="https://open-platform.theguardian.com")
 S("gdelt", "GDELT", G, "the headline of a news article", "Headlines from news sites worldwide.",
   [ex("gdelt_search", "Headlines with a word", '"gdelt", search = "climate", limit = 5', "gdelt, search(climate) limit(5)", cols=("date", "category", "title"))],
   [("search", "words")], limits="At most 250 per collection. The service turns away frequent requests; wait and try again.", notes="The source country is in category; text is the headline.", url="https://www.gdeltproject.org")

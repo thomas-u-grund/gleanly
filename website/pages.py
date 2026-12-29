@@ -223,6 +223,8 @@ def key_template():
 
 def build_pages():
     import guide
+    import helpfiles
+    helpfiles.write_all()
     guide.build()
     page("stata-r.html", "Stata and R", """
 <h1>The Stata package and the R package</h1>
@@ -325,7 +327,7 @@ def build_pages():
         ("gleanly status folder", "what a folder holds"), ("gleanly lookup platform name [, server(host) token]", "the profile of one account (bluesky, mastodon)"),
         ("gleanly instance mastodon, server(host) [trends activity]", "facts about a Mastodon server"), ("gleanly login bluesky", "a Bluesky session for this Stata session"),
         ("gleanly logout", "end that session"), ("gleanly attributes", "one observation per account, from the posts in memory"), ("gleanly version", "the version"),
-        ("help gleanly", "the help file")]
+        ("help gleanly", "the help file"), ("help gleanly_sources", "every source: its key and examples")]
     body = '<h1>Commands and functions</h1><h2 id="stata">Stata</h2>' + table(["Command", "What it does"], [[code(a), esc(b)] for a, b in stata_cmds])
     body += '<p>The options are listed under <a href="options.html">options and arguments</a>.</p>'
     body += '<h3 id="x_server_h">Examples of lookup and instance</h3>' + example(BY_ID["x_server"])
@@ -335,6 +337,8 @@ def build_pages():
         ("gly_logout", "end the Bluesky session")]])
     for name in ["gleanly", "gly_sources", "gly_keys", "gly_read", "gly_lookup", "gly_instance", "gly_attributes", "gly_pseudonymize", "gly_logout"]:
         body += '<details id="f_%s"%s><summary><code>%s()</code></summary><div class="rd">%s</div></details>' % (name, " open" if name == "gleanly" else "", name, rd.get(name, ""))
+    import guide
+    body += guide.reference_sources()
     page("reference.html", "Commands and functions", body, False)
 
     page("licence.html", "Licence", """

@@ -6,6 +6,9 @@ Static pages, directly servable from this folder. Do not edit the HTML: edit `co
 The troubleshooting messages in `guide.py` were copied from real runs; run them again when a message changes in a
 package. Before the repository is made public, promote `develop` to `main`: the install lines take `main`.
 
+How to get each key is in `keyinfo.py`. The build also writes `stata/gleanly_sources.sthlp` and the key sections of
+`r/R/keys.R` from it (`helpfiles.py`): after changing keys run `roxygen2::roxygenise("r")` too.
+
 ```sh
 python3 website/build.py                 # write the pages and check the links
 python3 website/build.py --run r         # run the R examples (the package must be installed)
