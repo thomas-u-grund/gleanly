@@ -9,6 +9,7 @@ WEB = pathlib.Path(__file__).resolve().parent
 PAGES = {"worked_example": WEB.parent / "r" / "vignettes" / "gleanly.Rmd",
          "reviews": WEB / "tutorials" / "reviews.Rmd",
          "stackexchange": WEB / "tutorials" / "stackexchange.Rmd",
+         "youtube": WEB / "tutorials" / "youtube.Rmd",
          "conversations": WEB / "tutorials" / "conversations.Rmd"}
 
 for name, source in PAGES.items():

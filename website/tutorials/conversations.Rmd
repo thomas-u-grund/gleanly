@@ -52,7 +52,9 @@ d <- readRDS("data/hn.rds")    # the saved result of the call above
 
 ```{r}
 dim(d)
-d[1:6, c("id", "replyto", "author")]
+first <- head(d)
+first$text <- substr(gsub("[[:space:]]+", " ", first$text), 1, 55)
+first[, c("id", "replyto", "author", "text")]
 ```
 
 With `pseudonymize = TRUE` the ids are replaced as well (`post1`, `post2`, ...), and the links between them are kept.

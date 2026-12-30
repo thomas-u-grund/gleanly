@@ -111,6 +111,7 @@ NAV = [("", [("index.html", "Start here"), ("choose.html", "Sources"), ("larger.
              ("troubleshooting.html", "Troubleshooting"), ("ethics.html", "Terms and data protection"), ("news.html", "What's new"), ("about.html", "About and contact")]),
        ("Tutorials", [("example.html", "How MPs talk about housing"), ("reviews.html", "What players praise and fault in a game"),
                      ("stackexchange.html", "Which questions get answered"),
+                     ("youtube.html", "What viewers talk about under a news video"),
                      ("conversations.html", "How people reply to each other")]),
        ("Reference", [("reference.html", "Commands"), ("options.html", "Options"), ("data.html", "Columns"), ("limits.html", "Limits")])]
 PAGES = {}
@@ -418,6 +419,7 @@ def build_pages():
 
     for fname, key, title in (("example.html", "worked_example", "How MPs talk about housing"), ("reviews.html", "reviews", "What players praise and fault in a game"),
                               ("stackexchange.html", "stackexchange", "Which questions get answered"),
+                              ("youtube.html", "youtube", "What viewers talk about under a news video"),
                               ("conversations.html", "conversations", "How people reply to each other")):
         page(fname, title, '<h1>%s</h1>'
              '<p class="note lang-st">This tutorial is in R. In Stata, start with <a href="index.html">Start here</a> and <a href="larger.html">Larger collections</a>.</p>'

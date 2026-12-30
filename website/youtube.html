@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What viewers talk about under a news video - gleanly</title><meta property="og:type" content="website"><meta property="og:site_name" content="gleanly"><meta property="og:title" content="What viewers talk about under a news video - gleanly"><meta property="og:description" content="Collect texts from the web as data: posts, comments, reviews, speeches, documents and abstracts, in R."><meta property="og:image" content="https://thomas-u-grund.github.io/gleanly/img/card-r.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="627"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="style.css?v=9"><link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png"><link rel="apple-touch-icon" href="img/favicon-180.png">
+<script>(function(){var l=null;try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("gly-lang2")}catch(e){}document.documentElement.dataset.lang=l==="st"?"st":"r"})()</script></head>
+<body>
+<header class="top"><a class="brand" href="index.html"><img class="logo lang-st" src="img/logo.png" alt=""><img class="logo lang-r" src="img/hero.png" alt=""><span>gleanly</span></a><a class="gh" href="https://github.com/thomas-u-grund/gleanly">GitHub</a><div class="switch"><button type="button" data-set="st" class="lang-r">Stata version</button><button type="button" data-set="r" class="lang-st">Back to R</button></div><button class="menu" aria-expanded="false">Menu</button></header>
+<div class="frame"><nav class="side"><a href="index.html">Start here</a><a href="choose.html">Sources</a><a href="larger.html">Larger collections</a><a href="keys.html">Keys and logins</a><a href="troubleshooting.html">Troubleshooting</a><a href="ethics.html">Terms and data protection</a><a href="news.html">What's new</a><a href="about.html">About and contact</a><div class="group">Tutorials</div><a href="example.html">How MPs talk about housing</a><a href="reviews.html">What players praise and fault in a game</a><a href="stackexchange.html">Which questions get answered</a><a href="youtube.html" class="here">What viewers talk about under a news video</a><a href="conversations.html">How people reply to each other</a><div class="group">Reference</div><a href="reference.html">Commands</a><a href="options.html">Options</a><a href="data.html">Columns</a><a href="limits.html">Limits</a></nav>
+<main>
+<h1>What viewers talk about under a news video</h1><p class="note lang-st">This tutorial is in R. In Stata, start with <a href="index.html">Start here</a> and <a href="larger.html">Larger collections</a>.</p><div class="vig"><p><strong>Question:</strong> what do people write about under a news
+video, and which of those comments draw likes and answers? You need a
+free YouTube key.</p>
+<p>A video on a current event makes a good case: many people react to
+the same thing within days. The steps work for comments under any video:
+choose a source, try it, collect, check, look at time, topics and
+reactions, save, and say what the data cannot tell you.</p>
+<p>The collection step was run once and its result saved, so that this
+page always shows the same numbers. Run the calls yourself to get newer
+texts.</p>
+<div class="sourceCode" id="cb1"><pre class="code"><code class="sourceCode r"><span id="cb1-1"><span class="fu">library</span>(gleanly)</span></code></pre></div>
+<div><nav class="toc">On this page: <a href="#choose-a-source">1. Choose a source</a> · <a href="#try-it-small">2. Try it small</a> · <a href="#collect">3. Collect</a> · <a href="#check-what-arrived">4. Check what arrived</a> · <a href="#when-did-people-comment">5. When did people comment?</a> · <a href="#what-do-they-talk-about">6. What do they talk about?</a> · <a href="#which-comments-draw-likes-and-answers">7. Which comments draw likes and answers?</a> · <a href="#check-the-themes">8. Check the themes</a> · <a href="#save-your-work">9. Save your work</a> · <a href="#what-this-sample-is-not">10. What this sample is not</a></nav><h2 id="choose-a-source">1. Choose a source</h2>
+<p>The video here is Forbes Breaking News’ recording of President Trump
+taking reporters’ questions after the US strike on the port of Havana of
+28 December 2026. YouTube asks for a key, which is free;
+<code>gly_keys()</code> opens the file to put it in, and the <a href="sources/youtube.html">page on YouTube</a> says how to get one.</p>
+</div>
+<div><h2 id="try-it-small">2. Try it small</h2>
+<p>Open the video in your browser and read the first comments. Are they
+about the video? Are they in a language you can read? How many are
+there? A call always collects a whole conversation, so this look is your
+small test.</p>
+</div>
+<div><h2 id="collect">3. Collect</h2>
+<div class="sourceCode" id="cb2"><pre class="code"><code class="sourceCode r"><span id="cb2-1">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;youtube&quot;</span>, <span class="at">thread =</span> <span class="st">&quot;https://www.youtube.com/watch?v=S1winGCaKlA&quot;</span>, <span class="at">pseudonymize =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<p><code>pseudonymize = TRUE</code> replaces account names by codes
+right away. For this question we do not need to know who wrote.</p>
+</div>
+<div><h2 id="check-what-arrived">4. Check what arrived</h2>
+<p>Here are the first rows, with the text cut short so that they
+fit:</p>
+<div class="sourceCode" id="cb3"><pre class="code"><code class="sourceCode r"><span id="cb3-1">d<span class="sc">$</span>reply <span class="ot">&lt;-</span> d<span class="sc">$</span>replyto <span class="sc">!=</span> <span class="st">&quot;&quot;</span></span>
+<span id="cb3-2">first <span class="ot">&lt;-</span> <span class="fu">head</span>(d)</span>
+<span id="cb3-3">first<span class="sc">$</span>text <span class="ot">&lt;-</span> <span class="fu">substr</span>(<span class="fu">gsub</span>(<span class="st">&quot;[[:space:]]+&quot;</span>, <span class="st">&quot; &quot;</span>, first<span class="sc">$</span>text), <span class="dv">1</span>, <span class="dv">55</span>)</span>
+<span id="cb3-4">first[, <span class="fu">c</span>(<span class="st">&quot;author&quot;</span>, <span class="st">&quot;likes&quot;</span>, <span class="st">&quot;reply&quot;</span>, <span class="st">&quot;text&quot;</span>)]</span>
+<span id="cb3-5"><span class="co">#&gt;    author likes reply                                                    text</span></span>
+<span id="cb3-6"><span class="co">#&gt; 1 p000049    23 FALSE For you intellectuals, most of the members of the Shiel</span></span>
+<span id="cb3-7"><span class="co">#&gt; 2 p000174     7 FALSE                              Love ❤my President Trump ❤️</span></span>
+<span id="cb3-8"><span class="co">#&gt; 3 p000174     1 FALSE                             PREACH! NATO IS RIDICULOUS!</span></span>
+<span id="cb3-9"><span class="co">#&gt; 4 p000049    17 FALSE  Monroe Doctrine at play.. These members are terrified.</span></span>
+<span id="cb3-10"><span class="co">#&gt; 5 p000225    14 FALSE                              Marco very good answer!❤🎉</span></span>
+<span id="cb3-11"><span class="co">#&gt; 6 p000350    19 FALSE QUESTION IS? WHY HAVEN&#39;T &quot;TRUMP &quot;, BEEN ABLE TO ANSWER</span></span></code></pre></div>
+<p>This is what the comments here are like. They are shown as they
+arrived.</p>
+<div class="sourceCode" id="cb4"><pre class="code"><code class="sourceCode r"><span id="cb4-1"><span class="fu">dim</span>(d)</span>
+<span id="cb4-2"><span class="co">#&gt; [1] 620  26</span></span>
+<span id="cb4-3"><span class="fu">range</span>(d<span class="sc">$</span>date)                                   <span class="co"># times are UTC</span></span>
+<span id="cb4-4"><span class="co">#&gt; [1] &quot;2026-12-30 05:36:29 UTC&quot; &quot;2026-12-30 22:26:55 UTC&quot;</span></span>
+<span id="cb4-5">d<span class="sc">$</span>reply <span class="ot">&lt;-</span> d<span class="sc">$</span>replyto <span class="sc">!=</span> <span class="st">&quot;&quot;</span></span>
+<span id="cb4-6"><span class="fu">table</span>(d<span class="sc">$</span>reply)                                  <span class="co"># FALSE: comments on the video; TRUE: replies to a comment</span></span>
+<span id="cb4-7"><span class="co">#&gt; </span></span>
+<span id="cb4-8"><span class="co">#&gt; FALSE  TRUE </span></span>
+<span id="cb4-9"><span class="co">#&gt;   455   165</span></span>
+<span id="cb4-10"><span class="fu">all</span>(d<span class="sc">$</span>replyto[d<span class="sc">$</span>reply] <span class="sc">%in%</span> d<span class="sc">$</span>id)               <span class="co"># is every answered comment there?</span></span>
+<span id="cb4-11"><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<p>The number can differ from the one YouTube shows: comments are held
+back, removed or added while you read.</p>
+</div>
+<div><h2 id="when-did-people-comment">5. When did people comment?</h2>
+<div class="sourceCode" id="cb5"><pre class="code"><code class="sourceCode r"><span id="cb5-1">hours <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">difftime</span>(d<span class="sc">$</span>date, <span class="fu">min</span>(d<span class="sc">$</span>date), <span class="at">units =</span> <span class="st">&quot;hours&quot;</span>))</span>
+<span id="cb5-2"><span class="fu">hist</span>(hours, <span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="fu">ceiling</span>(<span class="fu">max</span>(hours)) <span class="sc">+</span> <span class="dv">3</span>, <span class="at">by =</span> <span class="dv">3</span>), <span class="at">main =</span> <span class="st">&quot;&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;hours after the first comment&quot;</span>,</span>
+<span id="cb5-3">     <span class="at">ylab =</span> <span class="st">&quot;comments per 3 hours&quot;</span>, <span class="at">col =</span> <span class="st">&quot;grey70&quot;</span>, <span class="at">border =</span> <span class="st">&quot;white&quot;</span>)</span></code></pre></div>
+<p><img role="img" src="img/youtube-1.png" alt="Plot 1"></p>
+<div class="sourceCode" id="cb6"><pre class="code"><code class="sourceCode r"><span id="cb6-1"><span class="fu">round</span>(<span class="fu">mean</span>(hours <span class="sc">&lt;=</span> <span class="dv">12</span>), <span class="dv">2</span>)                     <span class="co"># share written in the first 12 hours</span></span>
+<span id="cb6-2"><span class="co">#&gt; [1] 0.87</span></span></code></pre></div>
+</div>
+<div><h2 id="what-do-they-talk-about">6. What do they talk about?</h2>
+<p>A theme is a set of words you choose. Writing them down makes your
+choice open to others:</p>
+<div class="sourceCode" id="cb7"><pre class="code"><code class="sourceCode r"><span id="cb7-1">themes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">cuba =</span> <span class="st">&quot;cuba|havana&quot;</span>, <span class="at">trump =</span> <span class="st">&quot;trump|president&quot;</span>, <span class="at">epstein =</span> <span class="st">&quot;epstein|files&quot;</span>,</span>
+<span id="cb7-2">            <span class="at">war =</span> <span class="st">&quot;</span><span class="sc">\\</span><span class="st">bwars?</span><span class="sc">\\</span><span class="st">b|attack|strike|bomb|military|drone&quot;</span>, <span class="at">other_states =</span> <span class="st">&quot;iran|china|russia|venezuela&quot;</span>,</span>
+<span id="cb7-3">            <span class="at">law =</span> <span class="st">&quot;congress|illegal|constitution|criminal|law</span><span class="sc">\\</span><span class="st">b&quot;</span>)</span>
+<span id="cb7-4">text <span class="ot">&lt;-</span> <span class="fu">tolower</span>(d<span class="sc">$</span>text)</span>
+<span id="cb7-5">hit <span class="ot">&lt;-</span> <span class="fu">sapply</span>(themes, <span class="cf">function</span>(p) <span class="fu">grepl</span>(p, text))</span>
+<span id="cb7-6"><span class="fu">round</span>(<span class="fu">colMeans</span>(hit), <span class="dv">2</span>)                         <span class="co"># share of comments that touch each theme</span></span>
+<span id="cb7-7"><span class="co">#&gt;         cuba        trump      epstein          war other_states          law </span></span>
+<span id="cb7-8"><span class="co">#&gt;         0.12         0.26         0.04         0.09         0.05         0.05</span></span>
+<span id="cb7-9"><span class="fu">round</span>(<span class="fu">mean</span>(<span class="fu">rowSums</span>(hit) <span class="sc">==</span> <span class="dv">0</span>), <span class="dv">2</span>)               <span class="co"># share that touch none</span></span>
+<span id="cb7-10"><span class="co">#&gt; [1] 0.57</span></span></code></pre></div>
+<p>Many comments touch none of the themes. They are short reactions, or
+about something the list does not cover.</p>
+</div>
+<div><h2 id="which-comments-draw-likes-and-answers">7. Which comments draw likes and answers?</h2>
+<p>Likes are spread very unevenly, so we look at how many comments get
+any, not at the average:</p>
+<div class="sourceCode" id="cb8"><pre class="code"><code class="sourceCode r"><span id="cb8-1">top <span class="ot">&lt;-</span> d[<span class="sc">!</span>d<span class="sc">$</span>reply, ]</span>
+<span id="cb8-2">top_hit <span class="ot">&lt;-</span> hit[<span class="sc">!</span>d<span class="sc">$</span>reply, ]</span>
+<span id="cb8-3">answered <span class="ot">&lt;-</span> top<span class="sc">$</span>id <span class="sc">%in%</span> d<span class="sc">$</span>replyto</span>
+<span id="cb8-4"><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">comments =</span> <span class="fu">nrow</span>(top), <span class="at">with_a_like =</span> <span class="fu">mean</span>(top<span class="sc">$</span>likes <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="at">with_a_reply =</span> <span class="fu">mean</span>(answered)), <span class="dv">2</span>)</span>
+<span id="cb8-5"><span class="co">#&gt;     comments  with_a_like with_a_reply </span></span>
+<span id="cb8-6"><span class="co">#&gt;       455.00         0.34         0.14</span></span>
+<span id="cb8-7">result <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(<span class="fu">colnames</span>(top_hit), <span class="cf">function</span>(k) {</span>
+<span id="cb8-8">  i <span class="ot">&lt;-</span> top_hit[, k]</span>
+<span id="cb8-9">  <span class="fu">c</span>(<span class="at">comments =</span> <span class="fu">sum</span>(i), <span class="at">with_a_like =</span> <span class="fu">mean</span>(top<span class="sc">$</span>likes[i] <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="at">with_a_reply =</span> <span class="fu">mean</span>(answered[i]))</span>
+<span id="cb8-10">}))</span>
+<span id="cb8-11"><span class="fu">round</span>(result, <span class="dv">2</span>)</span>
+<span id="cb8-12"><span class="co">#&gt;              comments with_a_like with_a_reply</span></span>
+<span id="cb8-13"><span class="co">#&gt; cuba               62        0.45         0.21</span></span>
+<span id="cb8-14"><span class="co">#&gt; trump             139        0.40         0.21</span></span>
+<span id="cb8-15"><span class="co">#&gt; epstein            19        0.42         0.21</span></span>
+<span id="cb8-16"><span class="co">#&gt; war                49        0.39         0.12</span></span>
+<span id="cb8-17"><span class="co">#&gt; other_states       25        0.28         0.04</span></span>
+<span id="cb8-18"><span class="co">#&gt; law                22        0.23         0.09</span></span></code></pre></div>
+<p>Compare each row with the shares for all comments above. Some themes
+lie above and some below, but several hold only a few dozen comments, so
+a handful of comments can move a share a lot. Longer comments and
+comments written early have more chance to be seen, so a difference
+between themes may not be about the theme. These are comparisons to
+follow up, not effects.</p>
+</div>
+<div><h2 id="check-the-themes">8. Check the themes</h2>
+<p>Read matches for every theme before you report it:</p>
+<div class="sourceCode" id="cb9"><pre class="code"><code class="sourceCode r"><span id="cb9-1"><span class="fu">sample</span>(d<span class="sc">$</span>text[hit[, <span class="st">&quot;epstein&quot;</span>]], <span class="dv">5</span>)</span></code></pre></div>
+<p>“files” catches comments about any files, and a word list cannot tell
+support from mockery.</p>
+</div>
+<div><h2 id="save-your-work">9. Save your work</h2>
+<p>Comments get edited and deleted, so note the date of collection. Mind
+the 30 days of YouTube’s policies.</p>
+<div class="sourceCode" id="cb10"><pre class="code"><code class="sourceCode r"><span id="cb10-1"><span class="fu">saveRDS</span>(d, <span class="st">&quot;comments.rds&quot;</span>)</span></code></pre></div>
+</div>
+<div><h2 id="what-this-sample-is-not">10. What this sample is not</h2>
+<p>Write this down before you interpret anything.</p>
+<ul>
+<li>One video on one channel. Its viewers are not the public.</li>
+<li>People who write comments are a small part of those who watch.</li>
+<li>YouTube and the channel filter and remove comments; you see what was
+left when you asked.</li>
+<li>Pseudonyms are not anonymity: a quoted sentence can be searched for.
+Do not quote without thinking this through.</li>
+</ul>
+<p><strong>Next steps:</strong> collect the same event from a second
+channel and compare what its viewers talk about, then code a random
+sample by hand to see how well the themes hold.</p>
+</div>
+</div>
+<footer>Thomas U. Grund, RWTH Aachen University. Free software under <a href="licence.html">GPL-3</a>.</footer>
+</main></div>
+<script src="copy.js?v=4"></script>
+</body></html>

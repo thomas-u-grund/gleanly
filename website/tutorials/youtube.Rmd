@@ -1,0 +1,145 @@
+---
+title: "What viewers talk about under a news video"
+output: rmarkdown::html_vignette
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4, dpi = 96)
+options(width = 90)
+```
+
+**Question:** what do people write about under a news video, and which of those comments draw likes and answers? You
+need a free YouTube key.
+
+A video on a current event makes a good case: many people react to the same thing within days. The steps work
+for comments under any video: choose a source, try it, collect, check, look at time, topics and reactions, save, and
+say what the data cannot tell you.
+
+The collection step was run once and its result saved, so that this page always shows the same numbers. Run the calls
+yourself to get newer texts.
+
+```{r}
+library(gleanly)
+```
+
+## 1. Choose a source
+
+The video here is Forbes Breaking News' recording of President Trump taking reporters' questions after the US strike on the
+port of Havana of 28 December 2026. YouTube asks
+for a key, which is free; `gly_keys()` opens the file to put it in, and the
+[page on YouTube](sources/youtube.html) says how to get one.
+
+## 2. Try it small
+
+Open the video in your browser and read the first comments. Are they about the video? Are they in a language you can
+read? How many are there? A call always collects a whole conversation, so this look is your small test.
+
+## 3. Collect
+
+```{r, eval = FALSE}
+d <- gleanly("youtube", thread = "https://www.youtube.com/watch?v=S1winGCaKlA", pseudonymize = TRUE)
+```
+```{r, include = FALSE}
+d <- readRDS("data/yt.rds")    # the saved result of the call above
+```
+
+`pseudonymize = TRUE` replaces account names by codes right away. For this question we do not need to know who wrote.
+
+## 4. Check what arrived
+
+Here are the first rows, with the text cut short so that they fit:
+
+```{r}
+d$reply <- d$replyto != ""
+first <- head(d)
+first$text <- substr(gsub("[[:space:]]+", " ", first$text), 1, 55)
+first[, c("author", "likes", "reply", "text")]
+```
+
+This is what the comments here are like. They are shown as they arrived.
+
+
+```{r}
+dim(d)
+range(d$date)                                   # times are UTC
+d$reply <- d$replyto != ""
+table(d$reply)                                  # FALSE: comments on the video; TRUE: replies to a comment
+all(d$replyto[d$reply] %in% d$id)               # is every answered comment there?
+```
+
+The number can differ from the one YouTube shows: comments are held back, removed or added while you read.
+
+## 5. When did people comment?
+
+```{r}
+hours <- as.numeric(difftime(d$date, min(d$date), units = "hours"))
+hist(hours, breaks = seq(0, ceiling(max(hours)) + 3, by = 3), main = "", xlab = "hours after the first comment",
+     ylab = "comments per 3 hours", col = "grey70", border = "white")
+round(mean(hours <= 12), 2)                     # share written in the first 12 hours
+```
+
+## 6. What do they talk about?
+
+A theme is a set of words you choose. Writing them down makes your choice open to others:
+
+```{r}
+themes <- c(cuba = "cuba|havana", trump = "trump|president", epstein = "epstein|files",
+            war = "\\bwars?\\b|attack|strike|bomb|military|drone", other_states = "iran|china|russia|venezuela",
+            law = "congress|illegal|constitution|criminal|law\\b")
+text <- tolower(d$text)
+hit <- sapply(themes, function(p) grepl(p, text))
+round(colMeans(hit), 2)                         # share of comments that touch each theme
+round(mean(rowSums(hit) == 0), 2)               # share that touch none
+```
+
+Many comments touch none of the themes. They are short reactions, or about something the list does not cover.
+
+## 7. Which comments draw likes and answers?
+
+Likes are spread very unevenly, so we look at how many comments get any, not at the average:
+
+```{r}
+top <- d[!d$reply, ]
+top_hit <- hit[!d$reply, ]
+answered <- top$id %in% d$replyto
+round(c(comments = nrow(top), with_a_like = mean(top$likes > 0), with_a_reply = mean(answered)), 2)
+result <- t(sapply(colnames(top_hit), function(k) {
+  i <- top_hit[, k]
+  c(comments = sum(i), with_a_like = mean(top$likes[i] > 0), with_a_reply = mean(answered[i]))
+}))
+round(result, 2)
+```
+
+Compare each row with the shares for all comments above. Some themes lie above and some below, but several hold only a few dozen
+comments, so a handful of comments can move a share a lot. Longer comments and comments written early have more chance
+to be seen, so a difference between themes may not be about the theme. These are comparisons to follow up, not effects.
+
+## 8. Check the themes
+
+Read matches for every theme before you report it:
+
+```{r, eval = FALSE}
+sample(d$text[hit[, "epstein"]], 5)
+```
+
+"files" catches comments about any files, and a word list cannot tell support from mockery.
+
+## 9. Save your work
+
+Comments get edited and deleted, so note the date of collection. Mind the 30 days of YouTube's policies.
+
+```{r, eval = FALSE}
+saveRDS(d, "comments.rds")
+```
+
+## 10. What this sample is not
+
+Write this down before you interpret anything.
+
+- One video on one channel. Its viewers are not the public.
+- People who write comments are a small part of those who watch.
+- YouTube and the channel filter and remove comments; you see what was left when you asked.
+- Pseudonyms are not anonymity: a quoted sentence can be searched for. Do not quote without thinking this through.
+
+**Next steps:** collect the same event from a second channel and compare what its viewers talk about, then code a
+random sample by hand to see how well the themes hold.

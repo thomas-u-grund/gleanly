@@ -52,6 +52,15 @@ sample of all reviews: note it down.
 
 ## 4. Check what arrived
 
+Here are the first rows, with the text cut short so that they fit:
+
+```{r}
+first <- head(d)
+first$text <- substr(gsub("[[:space:]]+", " ", first$text), 1, 55)
+first[, c("author", "rating", "text")]
+```
+
+
 ```{r}
 dim(d)
 range(as.Date(d$date))

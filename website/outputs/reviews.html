@@ -32,27 +32,39 @@ very long.</p>
 reviews: note it down.</p>
 </div>
 <div><h2 id="check-what-arrived">4. Check what arrived</h2>
-<div class="sourceCode" id="cb4"><pre class="code"><code class="sourceCode r"><span id="cb4-1"><span class="fu">dim</span>(d)</span>
-<span id="cb4-2"><span class="co">#&gt; [1] 2000   17</span></span>
-<span id="cb4-3"><span class="fu">range</span>(<span class="fu">as.Date</span>(d<span class="sc">$</span>date))</span>
-<span id="cb4-4"><span class="co">#&gt; [1] &quot;2026-07-09&quot; &quot;2026-12-30&quot;</span></span>
-<span id="cb4-5"><span class="fu">table</span>(d<span class="sc">$</span>rating)</span>
-<span id="cb4-6"><span class="co">#&gt; </span></span>
-<span id="cb4-7"><span class="co">#&gt;    0    1 </span></span>
-<span id="cb4-8"><span class="co">#&gt;  832 1168</span></span>
-<span id="cb4-9"><span class="fu">round</span>(<span class="fu">mean</span>(d<span class="sc">$</span>rating <span class="sc">==</span> <span class="dv">1</span>), <span class="dv">2</span>)        <span class="co"># share who recommend it</span></span>
-<span id="cb4-10"><span class="co">#&gt; [1] 0.58</span></span></code></pre></div>
+<p>Here are the first rows, with the text cut short so that they
+fit:</p>
+<div class="sourceCode" id="cb4"><pre class="code"><code class="sourceCode r"><span id="cb4-1">first <span class="ot">&lt;-</span> <span class="fu">head</span>(d)</span>
+<span id="cb4-2">first<span class="sc">$</span>text <span class="ot">&lt;-</span> <span class="fu">substr</span>(<span class="fu">gsub</span>(<span class="st">&quot;[[:space:]]+&quot;</span>, <span class="st">&quot; &quot;</span>, first<span class="sc">$</span>text), <span class="dv">1</span>, <span class="dv">55</span>)</span>
+<span id="cb4-3">first[, <span class="fu">c</span>(<span class="st">&quot;author&quot;</span>, <span class="st">&quot;rating&quot;</span>, <span class="st">&quot;text&quot;</span>)]</span>
+<span id="cb4-4"><span class="co">#&gt;    author rating                                                    text</span></span>
+<span id="cb4-5"><span class="co">#&gt; 1 p001573      1            Fun game after mooding it until to oblivion.</span></span>
+<span id="cb4-6"><span class="co">#&gt; 2 p000132      1 This game deserves a neutral recommendation. Starfield </span></span>
+<span id="cb4-7"><span class="co">#&gt; 3 p001930      0                             Endlessly bland and boring.</span></span>
+<span id="cb4-8"><span class="co">#&gt; 4 p000649      1 It&#39;s a good game. It has to stand up to other epic fran</span></span>
+<span id="cb4-9"><span class="co">#&gt; 5 p000894      1                                                      &lt;3</span></span>
+<span id="cb4-10"><span class="co">#&gt; 6 p001221      0         The mods suck. They didn&#39;t integrate them well.</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="code"><code class="sourceCode r"><span id="cb5-1"><span class="fu">dim</span>(d)</span>
+<span id="cb5-2"><span class="co">#&gt; [1] 2000   17</span></span>
+<span id="cb5-3"><span class="fu">range</span>(<span class="fu">as.Date</span>(d<span class="sc">$</span>date))</span>
+<span id="cb5-4"><span class="co">#&gt; [1] &quot;2026-07-09&quot; &quot;2026-12-30&quot;</span></span>
+<span id="cb5-5"><span class="fu">table</span>(d<span class="sc">$</span>rating)</span>
+<span id="cb5-6"><span class="co">#&gt; </span></span>
+<span id="cb5-7"><span class="co">#&gt;    0    1 </span></span>
+<span id="cb5-8"><span class="co">#&gt;  832 1168</span></span>
+<span id="cb5-9"><span class="fu">round</span>(<span class="fu">mean</span>(d<span class="sc">$</span>rating <span class="sc">==</span> <span class="dv">1</span>), <span class="dv">2</span>)        <span class="co"># share who recommend it</span></span>
+<span id="cb5-10"><span class="co">#&gt; [1] 0.58</span></span></code></pre></div>
 </div>
 <div><h2 id="how-much-do-people-write">5. How much do people write?</h2>
-<div class="sourceCode" id="cb5"><pre class="code"><code class="sourceCode r"><span id="cb5-1">d<span class="sc">$</span>words <span class="ot">&lt;-</span> <span class="fu">lengths</span>(<span class="fu">strsplit</span>(<span class="fu">trimws</span>(d<span class="sc">$</span>text), <span class="st">&quot;[[:space:]]+&quot;</span>))</span>
-<span id="cb5-2"><span class="fu">tapply</span>(d<span class="sc">$</span>words, d<span class="sc">$</span>rating, median)</span>
-<span id="cb5-3"><span class="co">#&gt;  0  1 </span></span>
-<span id="cb5-4"><span class="co">#&gt; 42 25</span></span>
-<span id="cb5-5">x <span class="ot">&lt;-</span> d[d<span class="sc">$</span>words <span class="sc">&gt;=</span> <span class="dv">10</span>, ]              <span class="co"># enough words to say something</span></span>
-<span id="cb5-6"><span class="fu">table</span>(x<span class="sc">$</span>rating)</span>
-<span id="cb5-7"><span class="co">#&gt; </span></span>
-<span id="cb5-8"><span class="co">#&gt;   0   1 </span></span>
-<span id="cb5-9"><span class="co">#&gt; 667 829</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="code"><code class="sourceCode r"><span id="cb6-1">d<span class="sc">$</span>words <span class="ot">&lt;-</span> <span class="fu">lengths</span>(<span class="fu">strsplit</span>(<span class="fu">trimws</span>(d<span class="sc">$</span>text), <span class="st">&quot;[[:space:]]+&quot;</span>))</span>
+<span id="cb6-2"><span class="fu">tapply</span>(d<span class="sc">$</span>words, d<span class="sc">$</span>rating, median)</span>
+<span id="cb6-3"><span class="co">#&gt;  0  1 </span></span>
+<span id="cb6-4"><span class="co">#&gt; 42 25</span></span>
+<span id="cb6-5">x <span class="ot">&lt;-</span> d[d<span class="sc">$</span>words <span class="sc">&gt;=</span> <span class="dv">10</span>, ]              <span class="co"># enough words to say something</span></span>
+<span id="cb6-6"><span class="fu">table</span>(x<span class="sc">$</span>rating)</span>
+<span id="cb6-7"><span class="co">#&gt; </span></span>
+<span id="cb6-8"><span class="co">#&gt;   0   1 </span></span>
+<span id="cb6-9"><span class="co">#&gt; 667 829</span></span></code></pre></div>
 <p>The median review by someone who does not recommend the game is
 longer. Very short reviews say little about reasons, so we compare
 reviews of at least ten words.</p>
@@ -61,45 +73,45 @@ reviews of at least ten words.</p>
 <p>For every word we count the share of reviews in each group that use
 it at least once, and look at the largest differences. Counting reviews,
 not occurrences, stops one long rant from deciding the result.</p>
-<div class="sourceCode" id="cb6"><pre class="code"><code class="sourceCode r"><span id="cb6-1">tokens <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">strsplit</span>(<span class="fu">tolower</span>(x<span class="sc">$</span>text), <span class="st">&quot;[^a-z&#39;]+&quot;</span>), <span class="cf">function</span>(w) <span class="fu">unique</span>(w[<span class="fu">nchar</span>(w) <span class="sc">&gt;</span> <span class="dv">2</span>]))</span>
-<span id="cb6-2">stop <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;the&quot;</span>, <span class="st">&quot;and&quot;</span>, <span class="st">&quot;you&quot;</span>, <span class="st">&quot;that&quot;</span>, <span class="st">&quot;this&quot;</span>, <span class="st">&quot;with&quot;</span>, <span class="st">&quot;for&quot;</span>, <span class="st">&quot;but&quot;</span>, <span class="st">&quot;are&quot;</span>, <span class="st">&quot;was&quot;</span>, <span class="st">&quot;have&quot;</span>, <span class="st">&quot;has&quot;</span>, <span class="st">&quot;its&quot;</span>, <span class="st">&quot;it&#39;s&quot;</span>, <span class="st">&quot;not&quot;</span>,</span>
-<span id="cb6-3">          <span class="st">&quot;all&quot;</span>, <span class="st">&quot;just&quot;</span>, <span class="st">&quot;game&quot;</span>, <span class="st">&quot;from&quot;</span>, <span class="st">&quot;they&quot;</span>, <span class="st">&quot;your&quot;</span>, <span class="st">&quot;can&quot;</span>, <span class="st">&quot;will&quot;</span>, <span class="st">&quot;would&quot;</span>, <span class="st">&quot;there&quot;</span>, <span class="st">&quot;their&quot;</span>, <span class="st">&quot;what&quot;</span>, <span class="st">&quot;when&quot;</span>,</span>
-<span id="cb6-4">          <span class="st">&quot;which&quot;</span>, <span class="st">&quot;about&quot;</span>, <span class="st">&quot;out&quot;</span>, <span class="st">&quot;some&quot;</span>, <span class="st">&quot;than&quot;</span>, <span class="st">&quot;then&quot;</span>, <span class="st">&quot;them&quot;</span>, <span class="st">&quot;were&quot;</span>, <span class="st">&quot;been&quot;</span>, <span class="st">&quot;into&quot;</span>, <span class="st">&quot;also&quot;</span>, <span class="st">&quot;get&quot;</span>, <span class="st">&quot;one&quot;</span>,</span>
-<span id="cb6-5">          <span class="st">&quot;like&quot;</span>, <span class="st">&quot;very&quot;</span>, <span class="st">&quot;more&quot;</span>, <span class="st">&quot;really&quot;</span>, <span class="st">&quot;don&#39;t&quot;</span>, <span class="st">&quot;i&#39;m&quot;</span>, <span class="st">&quot;i&#39;ve&quot;</span>, <span class="st">&quot;only&quot;</span>, <span class="st">&quot;even&quot;</span>, <span class="st">&quot;much&quot;</span>, <span class="st">&quot;starfield&quot;</span>)</span>
-<span id="cb6-6">all_words <span class="ot">&lt;-</span> <span class="fu">unlist</span>(tokens)</span>
-<span id="cb6-7">common <span class="ot">&lt;-</span> <span class="fu">names</span>(<span class="fu">which</span>(<span class="fu">table</span>(all_words) <span class="sc">&gt;=</span> <span class="dv">40</span>))</span>
-<span id="cb6-8">common <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(common, stop)</span>
-<span id="cb6-9">share <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>, <span class="cf">function</span>(g) <span class="fu">table</span>(<span class="fu">factor</span>(<span class="fu">unlist</span>(tokens[x<span class="sc">$</span>rating <span class="sc">==</span> g]), <span class="at">levels =</span> common)) <span class="sc">/</span> <span class="fu">sum</span>(x<span class="sc">$</span>rating <span class="sc">==</span> g))</span>
-<span id="cb6-10"><span class="fu">colnames</span>(share) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;not&quot;</span>, <span class="st">&quot;recommends&quot;</span>)</span>
-<span id="cb6-11">difference <span class="ot">&lt;-</span> share[, <span class="st">&quot;recommends&quot;</span>] <span class="sc">-</span> share[, <span class="st">&quot;not&quot;</span>]</span>
-<span id="cb6-12"><span class="fu">round</span>(share[<span class="fu">order</span>(difference, <span class="at">decreasing =</span> <span class="cn">TRUE</span>)[<span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>], ], <span class="dv">2</span>)    <span class="co"># more in favourable reviews</span></span>
-<span id="cb6-13"><span class="co">#&gt;         not recommends</span></span>
-<span id="cb6-14"><span class="co">#&gt; great  0.10       0.22</span></span>
-<span id="cb6-15"><span class="co">#&gt; fun    0.15       0.27</span></span>
-<span id="cb6-16"><span class="co">#&gt; lot    0.08       0.20</span></span>
-<span id="cb6-17"><span class="co">#&gt; love   0.07       0.16</span></span>
-<span id="cb6-18"><span class="co">#&gt; space  0.24       0.32</span></span>
-<span id="cb6-19"><span class="co">#&gt; hate   0.02       0.09</span></span>
-<span id="cb6-20"><span class="co">#&gt; enjoy  0.06       0.12</span></span>
-<span id="cb6-21"><span class="co">#&gt; pretty 0.05       0.11</span></span>
-<span id="cb6-22"><span class="co">#&gt; well   0.09       0.15</span></span>
-<span id="cb6-23"><span class="co">#&gt; people 0.08       0.13</span></span>
-<span id="cb6-24"><span class="co">#&gt; own    0.06       0.11</span></span>
-<span id="cb6-25"><span class="co">#&gt; best   0.06       0.11</span></span>
-<span id="cb6-26"><span class="fu">round</span>(share[<span class="fu">order</span>(difference)[<span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>], ], <span class="dv">2</span>)                       <span class="co"># more in unfavourable reviews</span></span>
-<span id="cb6-27"><span class="co">#&gt;           not recommends</span></span>
-<span id="cb6-28"><span class="co">#&gt; boring   0.19       0.04</span></span>
-<span id="cb6-29"><span class="co">#&gt; nothing  0.14       0.05</span></span>
-<span id="cb6-30"><span class="co">#&gt; tried    0.10       0.02</span></span>
-<span id="cb6-31"><span class="co">#&gt; can&#39;t    0.13       0.05</span></span>
-<span id="cb6-32"><span class="co">#&gt; loading  0.14       0.07</span></span>
-<span id="cb6-33"><span class="co">#&gt; after    0.18       0.12</span></span>
-<span id="cb6-34"><span class="co">#&gt; empty    0.09       0.04</span></span>
-<span id="cb6-35"><span class="co">#&gt; never    0.13       0.07</span></span>
-<span id="cb6-36"><span class="co">#&gt; same     0.15       0.09</span></span>
-<span id="cb6-37"><span class="co">#&gt; anything 0.09       0.04</span></span>
-<span id="cb6-38"><span class="co">#&gt; how      0.14       0.09</span></span>
-<span id="cb6-39"><span class="co">#&gt; screens  0.11       0.06</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="code"><code class="sourceCode r"><span id="cb7-1">tokens <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">strsplit</span>(<span class="fu">tolower</span>(x<span class="sc">$</span>text), <span class="st">&quot;[^a-z&#39;]+&quot;</span>), <span class="cf">function</span>(w) <span class="fu">unique</span>(w[<span class="fu">nchar</span>(w) <span class="sc">&gt;</span> <span class="dv">2</span>]))</span>
+<span id="cb7-2">stop <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;the&quot;</span>, <span class="st">&quot;and&quot;</span>, <span class="st">&quot;you&quot;</span>, <span class="st">&quot;that&quot;</span>, <span class="st">&quot;this&quot;</span>, <span class="st">&quot;with&quot;</span>, <span class="st">&quot;for&quot;</span>, <span class="st">&quot;but&quot;</span>, <span class="st">&quot;are&quot;</span>, <span class="st">&quot;was&quot;</span>, <span class="st">&quot;have&quot;</span>, <span class="st">&quot;has&quot;</span>, <span class="st">&quot;its&quot;</span>, <span class="st">&quot;it&#39;s&quot;</span>, <span class="st">&quot;not&quot;</span>,</span>
+<span id="cb7-3">          <span class="st">&quot;all&quot;</span>, <span class="st">&quot;just&quot;</span>, <span class="st">&quot;game&quot;</span>, <span class="st">&quot;from&quot;</span>, <span class="st">&quot;they&quot;</span>, <span class="st">&quot;your&quot;</span>, <span class="st">&quot;can&quot;</span>, <span class="st">&quot;will&quot;</span>, <span class="st">&quot;would&quot;</span>, <span class="st">&quot;there&quot;</span>, <span class="st">&quot;their&quot;</span>, <span class="st">&quot;what&quot;</span>, <span class="st">&quot;when&quot;</span>,</span>
+<span id="cb7-4">          <span class="st">&quot;which&quot;</span>, <span class="st">&quot;about&quot;</span>, <span class="st">&quot;out&quot;</span>, <span class="st">&quot;some&quot;</span>, <span class="st">&quot;than&quot;</span>, <span class="st">&quot;then&quot;</span>, <span class="st">&quot;them&quot;</span>, <span class="st">&quot;were&quot;</span>, <span class="st">&quot;been&quot;</span>, <span class="st">&quot;into&quot;</span>, <span class="st">&quot;also&quot;</span>, <span class="st">&quot;get&quot;</span>, <span class="st">&quot;one&quot;</span>,</span>
+<span id="cb7-5">          <span class="st">&quot;like&quot;</span>, <span class="st">&quot;very&quot;</span>, <span class="st">&quot;more&quot;</span>, <span class="st">&quot;really&quot;</span>, <span class="st">&quot;don&#39;t&quot;</span>, <span class="st">&quot;i&#39;m&quot;</span>, <span class="st">&quot;i&#39;ve&quot;</span>, <span class="st">&quot;only&quot;</span>, <span class="st">&quot;even&quot;</span>, <span class="st">&quot;much&quot;</span>, <span class="st">&quot;starfield&quot;</span>)</span>
+<span id="cb7-6">all_words <span class="ot">&lt;-</span> <span class="fu">unlist</span>(tokens)</span>
+<span id="cb7-7">common <span class="ot">&lt;-</span> <span class="fu">names</span>(<span class="fu">which</span>(<span class="fu">table</span>(all_words) <span class="sc">&gt;=</span> <span class="dv">40</span>))</span>
+<span id="cb7-8">common <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(common, stop)</span>
+<span id="cb7-9">share <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>, <span class="cf">function</span>(g) <span class="fu">table</span>(<span class="fu">factor</span>(<span class="fu">unlist</span>(tokens[x<span class="sc">$</span>rating <span class="sc">==</span> g]), <span class="at">levels =</span> common)) <span class="sc">/</span> <span class="fu">sum</span>(x<span class="sc">$</span>rating <span class="sc">==</span> g))</span>
+<span id="cb7-10"><span class="fu">colnames</span>(share) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;not&quot;</span>, <span class="st">&quot;recommends&quot;</span>)</span>
+<span id="cb7-11">difference <span class="ot">&lt;-</span> share[, <span class="st">&quot;recommends&quot;</span>] <span class="sc">-</span> share[, <span class="st">&quot;not&quot;</span>]</span>
+<span id="cb7-12"><span class="fu">round</span>(share[<span class="fu">order</span>(difference, <span class="at">decreasing =</span> <span class="cn">TRUE</span>)[<span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>], ], <span class="dv">2</span>)    <span class="co"># more in favourable reviews</span></span>
+<span id="cb7-13"><span class="co">#&gt;         not recommends</span></span>
+<span id="cb7-14"><span class="co">#&gt; great  0.10       0.22</span></span>
+<span id="cb7-15"><span class="co">#&gt; fun    0.15       0.27</span></span>
+<span id="cb7-16"><span class="co">#&gt; lot    0.08       0.20</span></span>
+<span id="cb7-17"><span class="co">#&gt; love   0.07       0.16</span></span>
+<span id="cb7-18"><span class="co">#&gt; space  0.24       0.32</span></span>
+<span id="cb7-19"><span class="co">#&gt; hate   0.02       0.09</span></span>
+<span id="cb7-20"><span class="co">#&gt; enjoy  0.06       0.12</span></span>
+<span id="cb7-21"><span class="co">#&gt; pretty 0.05       0.11</span></span>
+<span id="cb7-22"><span class="co">#&gt; well   0.09       0.15</span></span>
+<span id="cb7-23"><span class="co">#&gt; people 0.08       0.13</span></span>
+<span id="cb7-24"><span class="co">#&gt; own    0.06       0.11</span></span>
+<span id="cb7-25"><span class="co">#&gt; best   0.06       0.11</span></span>
+<span id="cb7-26"><span class="fu">round</span>(share[<span class="fu">order</span>(difference)[<span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>], ], <span class="dv">2</span>)                       <span class="co"># more in unfavourable reviews</span></span>
+<span id="cb7-27"><span class="co">#&gt;           not recommends</span></span>
+<span id="cb7-28"><span class="co">#&gt; boring   0.19       0.04</span></span>
+<span id="cb7-29"><span class="co">#&gt; nothing  0.14       0.05</span></span>
+<span id="cb7-30"><span class="co">#&gt; tried    0.10       0.02</span></span>
+<span id="cb7-31"><span class="co">#&gt; can&#39;t    0.13       0.05</span></span>
+<span id="cb7-32"><span class="co">#&gt; loading  0.14       0.07</span></span>
+<span id="cb7-33"><span class="co">#&gt; after    0.18       0.12</span></span>
+<span id="cb7-34"><span class="co">#&gt; empty    0.09       0.04</span></span>
+<span id="cb7-35"><span class="co">#&gt; never    0.13       0.07</span></span>
+<span id="cb7-36"><span class="co">#&gt; same     0.15       0.09</span></span>
+<span id="cb7-37"><span class="co">#&gt; anything 0.09       0.04</span></span>
+<span id="cb7-38"><span class="co">#&gt; how      0.14       0.09</span></span>
+<span id="cb7-39"><span class="co">#&gt; screens  0.11       0.06</span></span></code></pre></div>
 <p>A list like this tells you where to look, not what people mean.
 Notice that “hate” is more common in <em>favourable</em> reviews: read
 them before you guess why. “Fun” can stand in “not fun”. Before you
@@ -109,26 +121,26 @@ it.</p>
 <div><h2 id="compare-themes">7. Compare themes</h2>
 <p>Words suggest themes. A theme is a set of words you choose, and
 writing them down makes your choice open to others:</p>
-<div class="sourceCode" id="cb7"><pre class="code"><code class="sourceCode r"><span id="cb7-1">themes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">boring =</span> <span class="st">&quot;boring|bland|repetitive&quot;</span>,</span>
-<span id="cb7-2">            <span class="at">bugs =</span> <span class="st">&quot;bug|crash|glitch&quot;</span>,</span>
-<span id="cb7-3">            <span class="at">performance =</span> <span class="st">&quot;performance|fps|stutter|optimi&quot;</span>,</span>
-<span id="cb7-4">            <span class="at">loading =</span> <span class="st">&quot;loading screen&quot;</span>,</span>
-<span id="cb7-5">            <span class="at">price =</span> <span class="st">&quot;price|money|worth|refund&quot;</span>,</span>
-<span id="cb7-6">            <span class="at">exploration =</span> <span class="st">&quot;explor|planet|empty|procedural&quot;</span>,</span>
-<span id="cb7-7">            <span class="at">building =</span> <span class="st">&quot;ship build|shipbuild|outpost|base build&quot;</span>,</span>
-<span id="cb7-8">            <span class="at">combat =</span> <span class="st">&quot;combat|gun|shooting&quot;</span>,</span>
-<span id="cb7-9">            <span class="at">story =</span> <span class="st">&quot;story|writing|quest|character&quot;</span>)</span>
-<span id="cb7-10">share <span class="ot">&lt;-</span> <span class="fu">sapply</span>(themes, <span class="cf">function</span>(p) <span class="fu">tapply</span>(<span class="fu">grepl</span>(p, <span class="fu">tolower</span>(x<span class="sc">$</span>text)), x<span class="sc">$</span>rating, mean))</span>
-<span id="cb7-11"><span class="fu">rownames</span>(share) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;not&quot;</span>, <span class="st">&quot;recommends&quot;</span>)</span>
-<span id="cb7-12"><span class="fu">round</span>(share, <span class="dv">2</span>)</span>
-<span id="cb7-13"><span class="co">#&gt;            boring bugs performance loading price exploration building combat story</span></span>
-<span id="cb7-14"><span class="co">#&gt; not          0.25 0.17        0.07    0.13  0.22        0.27     0.12   0.17  0.40</span></span>
-<span id="cb7-15"><span class="co">#&gt; recommends   0.10 0.10        0.05    0.07  0.15        0.30     0.17   0.15  0.41</span></span>
-<span id="cb7-16">op <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">7</span>, <span class="dv">4</span>, <span class="dv">2</span>, <span class="dv">1</span>))</span>
-<span id="cb7-17"><span class="fu">barplot</span>(share, <span class="at">beside =</span> <span class="cn">TRUE</span>, <span class="at">las =</span> <span class="dv">2</span>, <span class="at">legend.text =</span> <span class="cn">TRUE</span>, <span class="at">ylab =</span> <span class="st">&quot;share of reviews&quot;</span>, <span class="at">border =</span> <span class="cn">NA</span>,</span>
-<span id="cb7-18">        <span class="at">args.legend =</span> <span class="fu">list</span>(<span class="at">x =</span> <span class="st">&quot;topleft&quot;</span>, <span class="at">bty =</span> <span class="st">&quot;n&quot;</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="code"><code class="sourceCode r"><span id="cb8-1">themes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">boring =</span> <span class="st">&quot;boring|bland|repetitive&quot;</span>,</span>
+<span id="cb8-2">            <span class="at">bugs =</span> <span class="st">&quot;bug|crash|glitch&quot;</span>,</span>
+<span id="cb8-3">            <span class="at">performance =</span> <span class="st">&quot;performance|fps|stutter|optimi&quot;</span>,</span>
+<span id="cb8-4">            <span class="at">loading =</span> <span class="st">&quot;loading screen&quot;</span>,</span>
+<span id="cb8-5">            <span class="at">price =</span> <span class="st">&quot;price|money|worth|refund&quot;</span>,</span>
+<span id="cb8-6">            <span class="at">exploration =</span> <span class="st">&quot;explor|planet|empty|procedural&quot;</span>,</span>
+<span id="cb8-7">            <span class="at">building =</span> <span class="st">&quot;ship build|shipbuild|outpost|base build&quot;</span>,</span>
+<span id="cb8-8">            <span class="at">combat =</span> <span class="st">&quot;combat|gun|shooting&quot;</span>,</span>
+<span id="cb8-9">            <span class="at">story =</span> <span class="st">&quot;story|writing|quest|character&quot;</span>)</span>
+<span id="cb8-10">share <span class="ot">&lt;-</span> <span class="fu">sapply</span>(themes, <span class="cf">function</span>(p) <span class="fu">tapply</span>(<span class="fu">grepl</span>(p, <span class="fu">tolower</span>(x<span class="sc">$</span>text)), x<span class="sc">$</span>rating, mean))</span>
+<span id="cb8-11"><span class="fu">rownames</span>(share) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;not&quot;</span>, <span class="st">&quot;recommends&quot;</span>)</span>
+<span id="cb8-12"><span class="fu">round</span>(share, <span class="dv">2</span>)</span>
+<span id="cb8-13"><span class="co">#&gt;            boring bugs performance loading price exploration building combat story</span></span>
+<span id="cb8-14"><span class="co">#&gt; not          0.25 0.17        0.07    0.13  0.22        0.27     0.12   0.17  0.40</span></span>
+<span id="cb8-15"><span class="co">#&gt; recommends   0.10 0.10        0.05    0.07  0.15        0.30     0.17   0.15  0.41</span></span>
+<span id="cb8-16">op <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">7</span>, <span class="dv">4</span>, <span class="dv">2</span>, <span class="dv">1</span>))</span>
+<span id="cb8-17"><span class="fu">barplot</span>(share, <span class="at">beside =</span> <span class="cn">TRUE</span>, <span class="at">las =</span> <span class="dv">2</span>, <span class="at">legend.text =</span> <span class="cn">TRUE</span>, <span class="at">ylab =</span> <span class="st">&quot;share of reviews&quot;</span>, <span class="at">border =</span> <span class="cn">NA</span>,</span>
+<span id="cb8-18">        <span class="at">args.legend =</span> <span class="fu">list</span>(<span class="at">x =</span> <span class="st">&quot;topleft&quot;</span>, <span class="at">bty =</span> <span class="st">&quot;n&quot;</span>))</span></code></pre></div>
 <p><img role="img" src="img/reviews-1.png" alt="Plot 1"></p>
-<div class="sourceCode" id="cb8"><pre class="code"><code class="sourceCode r"><span id="cb8-1"><span class="fu">par</span>(op)</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="code"><code class="sourceCode r"><span id="cb9-1"><span class="fu">par</span>(op)</span></code></pre></div>
 <p>Complaints of being boring or repetitive, of bugs and of loading
 screens are clearly more frequent among those who do not recommend the
 game. Building ships and outposts comes up more among those who do.
@@ -139,8 +151,8 @@ of them they liked.</p>
 <div><h2 id="check-the-themes">8. Check the themes</h2>
 <p>Does a theme catch what you think? Read a few matches, every
 time:</p>
-<div class="sourceCode" id="cb9"><pre class="code"><code class="sourceCode r"><span id="cb9-1">hit <span class="ot">&lt;-</span> x[<span class="fu">grepl</span>(<span class="st">&quot;worth&quot;</span>, <span class="fu">tolower</span>(x<span class="sc">$</span>text)), <span class="st">&quot;text&quot;</span>]</span>
-<span id="cb9-2"><span class="fu">sample</span>(hit, <span class="dv">5</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="code"><code class="sourceCode r"><span id="cb10-1">hit <span class="ot">&lt;-</span> x[<span class="fu">grepl</span>(<span class="st">&quot;worth&quot;</span>, <span class="fu">tolower</span>(x<span class="sc">$</span>text)), <span class="st">&quot;text&quot;</span>]</span>
+<span id="cb10-2"><span class="fu">sample</span>(hit, <span class="dv">5</span>)</span></code></pre></div>
 <p>“Worth” matches both “not worth it” and “well worth it”. So the theme
 <em>price</em> shows that value for money is discussed, not whether the
 judgement is good.</p>
@@ -148,8 +160,8 @@ judgement is good.</p>
 <div><h2 id="save-your-work">9. Save your work</h2>
 <p>Reviews are edited and removed, so keep what you collected and note
 the date.</p>
-<div class="sourceCode" id="cb10"><pre class="code"><code class="sourceCode r"><span id="cb10-1"><span class="fu">saveRDS</span>(d, <span class="st">&quot;reviews.rds&quot;</span>)</span>
-<span id="cb10-2"><span class="fu">write.csv</span>(d, <span class="st">&quot;reviews.csv&quot;</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">fileEncoding =</span> <span class="st">&quot;UTF-8&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="code"><code class="sourceCode r"><span id="cb11-1"><span class="fu">saveRDS</span>(d, <span class="st">&quot;reviews.rds&quot;</span>)</span>
+<span id="cb11-2"><span class="fu">write.csv</span>(d, <span class="st">&quot;reviews.csv&quot;</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">fileEncoding =</span> <span class="st">&quot;UTF-8&quot;</span>)</span></code></pre></div>
 </div>
 <div><h2 id="what-this-sample-is-not">10. What this sample is not</h2>
 <p>Write this down before you interpret anything.</p>

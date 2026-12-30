@@ -59,6 +59,14 @@ attr(d, "gleanly")$state    # "done": the service had nothing more; "limit": the
 all(d$replyto == "")        # only questions
 ```
 
+Here are the first rows, with the titles cut short so that they fit:
+
+```{r}
+first <- head(d)
+first$title <- substr(first$title, 1, 45)
+first[, c("author", "replies", "likes", "title")]
+```
+
 The run ended because there was nothing more, not because of the limit, so this is everything the search found.
 
 ## 5. How many are answered?

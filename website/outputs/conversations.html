@@ -32,14 +32,16 @@ of a discussion, you do not need names.</p>
 <div class="sourceCode" id="cb3"><pre class="code"><code class="sourceCode r"><span id="cb3-1">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;hackernews&quot;</span>, <span class="at">thread =</span> <span class="st">&quot;51088098&quot;</span>, <span class="at">pseudonymize =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="code"><code class="sourceCode r"><span id="cb4-1"><span class="fu">dim</span>(d)</span>
 <span id="cb4-2"><span class="co">#&gt; [1] 177  25</span></span>
-<span id="cb4-3">d[<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="fu">c</span>(<span class="st">&quot;id&quot;</span>, <span class="st">&quot;replyto&quot;</span>, <span class="st">&quot;author&quot;</span>)]</span>
-<span id="cb4-4"><span class="co">#&gt;      id replyto  author</span></span>
-<span id="cb4-5"><span class="co">#&gt; 1 post1         p000044</span></span>
-<span id="cb4-6"><span class="co">#&gt; 2 post2   post1 p000102</span></span>
-<span id="cb4-7"><span class="co">#&gt; 3 post3   post1 p000016</span></span>
-<span id="cb4-8"><span class="co">#&gt; 4 post4   post2 p000016</span></span>
-<span id="cb4-9"><span class="co">#&gt; 5 post5   post1 p000018</span></span>
-<span id="cb4-10"><span class="co">#&gt; 6 post6   post2 p000018</span></span></code></pre></div>
+<span id="cb4-3">first <span class="ot">&lt;-</span> <span class="fu">head</span>(d)</span>
+<span id="cb4-4">first<span class="sc">$</span>text <span class="ot">&lt;-</span> <span class="fu">substr</span>(<span class="fu">gsub</span>(<span class="st">&quot;[[:space:]]+&quot;</span>, <span class="st">&quot; &quot;</span>, first<span class="sc">$</span>text), <span class="dv">1</span>, <span class="dv">55</span>)</span>
+<span id="cb4-5">first[, <span class="fu">c</span>(<span class="st">&quot;id&quot;</span>, <span class="st">&quot;replyto&quot;</span>, <span class="st">&quot;author&quot;</span>, <span class="st">&quot;text&quot;</span>)]</span>
+<span id="cb4-6"><span class="co">#&gt;      id replyto  author                                                    text</span></span>
+<span id="cb4-7"><span class="co">#&gt; 1 post1         p000044 Ask HN: What&#39;s your optimistic take on software enginee</span></span>
+<span id="cb4-8"><span class="co">#&gt; 2 post2   post1 p000102 An optimistic outlook is that AI-as-a-Software-Engineer</span></span>
+<span id="cb4-9"><span class="co">#&gt; 3 post3   post1 p000016 Full disclosure: I&#39;m not very optimistic at all about t</span></span>
+<span id="cb4-10"><span class="co">#&gt; 4 post4   post2 p000016 &gt; And most of all, I pray Dirty Sam Altman goes bankrup</span></span>
+<span id="cb4-11"><span class="co">#&gt; 5 post5   post1 p000018 The job being automated away :)Sorry, but your life pla</span></span>
+<span id="cb4-12"><span class="co">#&gt; 6 post6   post2 p000018 I think the fact that Big AI is releasing less and less</span></span></code></pre></div>
 <p>With <code>pseudonymize = TRUE</code> the ids are replaced as well
 (<code>post1</code>, <code>post2</code>, …), and the links between them
 are kept.</p>

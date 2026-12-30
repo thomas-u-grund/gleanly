@@ -80,13 +80,25 @@ Parliament Licence v3.0.</em></p>
 <p>Never skip this. A collection that runs without an error can still
 differ from what you had in mind, and every later number inherits the
 difference. Look at the period, the lengths and some of the texts.</p>
+<p>Here are the first rows, with the text cut short so that they
+fit:</p>
+<div class="sourceCode" id="cb6"><pre class="code"><code class="sourceCode r"><span id="cb6-1">first <span class="ot">&lt;-</span> <span class="fu">head</span>(d)</span>
+<span id="cb6-2">first<span class="sc">$</span>text <span class="ot">&lt;-</span> <span class="fu">substr</span>(<span class="fu">gsub</span>(<span class="st">&quot;[[:space:]]+&quot;</span>, <span class="st">&quot; &quot;</span>, first<span class="sc">$</span>text), <span class="dv">1</span>, <span class="dv">55</span>)</span>
+<span id="cb6-3">first[, <span class="fu">c</span>(<span class="st">&quot;author&quot;</span>, <span class="st">&quot;party&quot;</span>, <span class="st">&quot;text&quot;</span>)]</span>
+<span id="cb6-4"><span class="co">#&gt;           author party                                                    text</span></span>
+<span id="cb6-5"><span class="co">#&gt; 1     Joe Powell   Lab The £42 billion on housing benefit that is spent mainly</span></span>
+<span id="cb6-6"><span class="co">#&gt; 2   Bob Blackman   Con For more than 30 years, Governments of all persuasions—</span></span>
+<span id="cb6-7"><span class="co">#&gt; 3 Yasmin Qureshi   Lab The Prime Minister’s 10-year plan tackles the big issue</span></span>
+<span id="cb6-8"><span class="co">#&gt; 4    Gideon Amos    LD If or when the Government match the Liberal Democrats’ </span></span>
+<span id="cb6-9"><span class="co">#&gt; 5  Richard Baker   Lab Scotland faces a housing crisis—in Fife, our local auth</span></span>
+<span id="cb6-10"><span class="co">#&gt; 6   Andy Burnham   Lab With your permission, Mr Speaker, I wish to make a stat</span></span></code></pre></div>
 <p>First, the period:</p>
-<div class="sourceCode" id="cb6"><pre class="code"><code class="sourceCode r"><span id="cb6-1"><span class="fu">range</span>(<span class="fu">as.Date</span>(d<span class="sc">$</span>date))</span>
-<span id="cb6-2"><span class="co">#&gt; [1] &quot;2026-11-02&quot; &quot;2026-12-17&quot;</span></span>
-<span id="cb6-3"><span class="fu">table</span>(<span class="fu">format</span>(d<span class="sc">$</span>date, <span class="st">&quot;%Y-%m&quot;</span>))</span>
-<span id="cb6-4"><span class="co">#&gt; </span></span>
-<span id="cb6-5"><span class="co">#&gt; 2026-11 2026-12 </span></span>
-<span id="cb6-6"><span class="co">#&gt;     550     250</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="code"><code class="sourceCode r"><span id="cb7-1"><span class="fu">range</span>(<span class="fu">as.Date</span>(d<span class="sc">$</span>date))</span>
+<span id="cb7-2"><span class="co">#&gt; [1] &quot;2026-11-02&quot; &quot;2026-12-17&quot;</span></span>
+<span id="cb7-3"><span class="fu">table</span>(<span class="fu">format</span>(d<span class="sc">$</span>date, <span class="st">&quot;%Y-%m&quot;</span>))</span>
+<span id="cb7-4"><span class="co">#&gt; </span></span>
+<span id="cb7-5"><span class="co">#&gt; 2026-11 2026-12 </span></span>
+<span id="cb7-6"><span class="co">#&gt;     550     250</span></span></code></pre></div>
 <p>We asked for September to December, but the speeches start in
 November. The limit of 800 was reached first: the newest speeches come
 first. To cover the whole period, raise <code>limit</code>, or collect
@@ -95,27 +107,27 @@ month by month.</p>
 interruption and a long speech each count as one row, and because very
 long texts can dominate word counts. A search finds every contribution
 that holds the word, including short interventions.</p>
-<div class="sourceCode" id="cb7"><pre class="code"><code class="sourceCode r"><span id="cb7-1">d<span class="sc">$</span>words <span class="ot">&lt;-</span> <span class="fu">lengths</span>(<span class="fu">strsplit</span>(d<span class="sc">$</span>text, <span class="st">&quot;[[:space:]]+&quot;</span>))</span>
-<span id="cb7-2"><span class="fu">summary</span>(d<span class="sc">$</span>words)</span>
-<span id="cb7-3"><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
-<span id="cb7-4"><span class="co">#&gt;     1.0    66.0   153.5   342.4   481.2 20193.0</span></span>
-<span id="cb7-5"><span class="fu">hist</span>(d<span class="sc">$</span>words[d<span class="sc">$</span>words <span class="sc">&lt;=</span> <span class="dv">2000</span>], <span class="at">breaks =</span> <span class="dv">40</span>, <span class="at">main =</span> <span class="st">&quot;Contributions of up to 2,000 words&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;words&quot;</span>,</span>
-<span id="cb7-6">     <span class="at">col =</span> <span class="st">&quot;grey70&quot;</span>, <span class="at">border =</span> <span class="st">&quot;white&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="code"><code class="sourceCode r"><span id="cb8-1">d<span class="sc">$</span>words <span class="ot">&lt;-</span> <span class="fu">lengths</span>(<span class="fu">strsplit</span>(d<span class="sc">$</span>text, <span class="st">&quot;[[:space:]]+&quot;</span>))</span>
+<span id="cb8-2"><span class="fu">summary</span>(d<span class="sc">$</span>words)</span>
+<span id="cb8-3"><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
+<span id="cb8-4"><span class="co">#&gt;     1.0    66.0   153.5   342.4   481.2 20193.0</span></span>
+<span id="cb8-5"><span class="fu">hist</span>(d<span class="sc">$</span>words[d<span class="sc">$</span>words <span class="sc">&lt;=</span> <span class="dv">2000</span>], <span class="at">breaks =</span> <span class="dv">40</span>, <span class="at">main =</span> <span class="st">&quot;Contributions of up to 2,000 words&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;words&quot;</span>,</span>
+<span id="cb8-6">     <span class="at">col =</span> <span class="st">&quot;grey70&quot;</span>, <span class="at">border =</span> <span class="st">&quot;white&quot;</span>)</span></code></pre></div>
 <p><img role="img" src="img/example-1.png" alt="Plot 1"></p>
 <p>Look at the extremes too. The longest one here is not a speech but
 the chair reading out new clauses of a bill:</p>
-<div class="sourceCode" id="cb8"><pre class="code"><code class="sourceCode r"><span id="cb8-1">i <span class="ot">&lt;-</span> <span class="fu">which.max</span>(d<span class="sc">$</span>words)</span>
-<span id="cb8-2">d<span class="sc">$</span>words[i]</span>
-<span id="cb8-3"><span class="co">#&gt; [1] 20193</span></span>
-<span id="cb8-4"><span class="fu">cat</span>(<span class="fu">substr</span>(d<span class="sc">$</span>text[i], <span class="dv">1</span>, <span class="dv">200</span>), <span class="st">&quot;...</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb8-5"><span class="co">#&gt; With this it will be convenient to discuss the following: Government new clause 10—Notice in advance of removal. Government new clause 11—Article 31(1) of the Refugee Convention. Government new clause ...</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="code"><code class="sourceCode r"><span id="cb9-1">i <span class="ot">&lt;-</span> <span class="fu">which.max</span>(d<span class="sc">$</span>words)</span>
+<span id="cb9-2">d<span class="sc">$</span>words[i]</span>
+<span id="cb9-3"><span class="co">#&gt; [1] 20193</span></span>
+<span id="cb9-4"><span class="fu">cat</span>(<span class="fu">substr</span>(d<span class="sc">$</span>text[i], <span class="dv">1</span>, <span class="dv">200</span>), <span class="st">&quot;...</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb9-5"><span class="co">#&gt; With this it will be convenient to discuss the following: Government new clause 10—Notice in advance of removal. Government new clause 11—Article 31(1) of the Refugee Convention. Government new clause ...</span></span></code></pre></div>
 <p>Third, read some. Numbers will not tell you whether “housing” is the
 subject of a speech or a passing remark, or whether some rows are
 procedure rather than argument. Here is the start of the newest one:</p>
-<div class="sourceCode" id="cb9"><pre class="code"><code class="sourceCode r"><span id="cb9-1"><span class="fu">cat</span>(d<span class="sc">$</span>author[<span class="dv">1</span>], <span class="st">&quot;-&quot;</span>, <span class="fu">trimws</span>(d<span class="sc">$</span>title[<span class="dv">1</span>]), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb9-2"><span class="co">#&gt; Joe Powell - Government 10-year Plan</span></span>
-<span id="cb9-3"><span class="fu">cat</span>(<span class="fu">substr</span>(d<span class="sc">$</span>text[<span class="dv">1</span>], <span class="dv">1</span>, <span class="dv">300</span>), <span class="st">&quot;...</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb9-4"><span class="co">#&gt; The £42 billion on housing benefit that is spent mainly on private rents and the tenfold increase in temporary accommodation are the fiscal symptoms of the failure to build enough council and social housing. They are a direct consequence of Tory housing policy over decades. The human cost is familie ...</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="code"><code class="sourceCode r"><span id="cb10-1"><span class="fu">cat</span>(d<span class="sc">$</span>author[<span class="dv">1</span>], <span class="st">&quot;-&quot;</span>, <span class="fu">trimws</span>(d<span class="sc">$</span>title[<span class="dv">1</span>]), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb10-2"><span class="co">#&gt; Joe Powell - Government 10-year Plan</span></span>
+<span id="cb10-3"><span class="fu">cat</span>(<span class="fu">substr</span>(d<span class="sc">$</span>text[<span class="dv">1</span>], <span class="dv">1</span>, <span class="dv">300</span>), <span class="st">&quot;...</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb10-4"><span class="co">#&gt; The £42 billion on housing benefit that is spent mainly on private rents and the tenfold increase in temporary accommodation are the fiscal symptoms of the failure to build enough council and social housing. They are a direct consequence of Tory housing policy over decades. The human cost is familie ...</span></span></code></pre></div>
 </div>
 <div><h2 id="know-what-is-missing">5. Know what is missing</h2>
 <p>To compare parties we need to know each speaker’s party. Hansard
@@ -124,25 +136,25 @@ carries it to the member’s other contributions and, for members it never
 saw labelled, asks Parliament’s records for the party they belonged to
 on that day. That is one extra request per such member, and the reason
 the run prints “looking up the party of … members”.</p>
-<div class="sourceCode" id="cb10"><pre class="code"><code class="sourceCode r"><span id="cb10-1"><span class="fu">mean</span>(d<span class="sc">$</span>party <span class="sc">==</span> <span class="st">&quot;&quot;</span>)</span>
-<span id="cb10-2"><span class="co">#&gt; [1] 0.2025</span></span>
-<span id="cb10-3"><span class="fu">table</span>(d<span class="sc">$</span>author[d<span class="sc">$</span>party <span class="sc">==</span> <span class="st">&quot;&quot;</span>] <span class="sc">==</span> <span class="st">&quot;&quot;</span>)    <span class="co"># TRUE: no speaker is named</span></span>
-<span id="cb10-4"><span class="co">#&gt; </span></span>
-<span id="cb10-5"><span class="co">#&gt; FALSE  TRUE </span></span>
-<span id="cb10-6"><span class="co">#&gt;    11   151</span></span>
-<span id="cb10-7"><span class="fu">head</span>(<span class="fu">sort</span>(<span class="fu">table</span>(d<span class="sc">$</span>author[d<span class="sc">$</span>party <span class="sc">==</span> <span class="st">&quot;&quot;</span>]), <span class="at">decreasing =</span> <span class="cn">TRUE</span>), <span class="dv">3</span>)</span>
-<span id="cb10-8"><span class="co">#&gt; </span></span>
-<span id="cb10-9"><span class="co">#&gt;           The Chair </span></span>
-<span id="cb10-10"><span class="co">#&gt;       151        11</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="code"><code class="sourceCode r"><span id="cb11-1"><span class="fu">mean</span>(d<span class="sc">$</span>party <span class="sc">==</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb11-2"><span class="co">#&gt; [1] 0.2025</span></span>
+<span id="cb11-3"><span class="fu">table</span>(d<span class="sc">$</span>author[d<span class="sc">$</span>party <span class="sc">==</span> <span class="st">&quot;&quot;</span>] <span class="sc">==</span> <span class="st">&quot;&quot;</span>)    <span class="co"># TRUE: no speaker is named</span></span>
+<span id="cb11-4"><span class="co">#&gt; </span></span>
+<span id="cb11-5"><span class="co">#&gt; FALSE  TRUE </span></span>
+<span id="cb11-6"><span class="co">#&gt;    11   151</span></span>
+<span id="cb11-7"><span class="fu">head</span>(<span class="fu">sort</span>(<span class="fu">table</span>(d<span class="sc">$</span>author[d<span class="sc">$</span>party <span class="sc">==</span> <span class="st">&quot;&quot;</span>]), <span class="at">decreasing =</span> <span class="cn">TRUE</span>), <span class="dv">3</span>)</span>
+<span id="cb11-8"><span class="co">#&gt; </span></span>
+<span id="cb11-9"><span class="co">#&gt;           The Chair </span></span>
+<span id="cb11-10"><span class="co">#&gt;       151        11</span></span></code></pre></div>
 <p>What is left has no party to find: committee sittings where Hansard
 records no speaker, and the chair. Say in your report how many there
 are, and do not assume they are like the rest. Before counting, we treat
 the joint Labour and Co-operative label as Labour:</p>
-<div class="sourceCode" id="cb11"><pre class="code"><code class="sourceCode r"><span id="cb11-1">d<span class="sc">$</span>party2 <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(d<span class="sc">$</span>party <span class="sc">==</span> <span class="st">&quot;Lab/Co-op&quot;</span>, <span class="st">&quot;Lab&quot;</span>, d<span class="sc">$</span>party)</span>
-<span id="cb11-2"><span class="fu">sort</span>(<span class="fu">table</span>(d<span class="sc">$</span>party2[d<span class="sc">$</span>party2 <span class="sc">!=</span> <span class="st">&quot;&quot;</span>]), <span class="at">decreasing =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb11-3"><span class="co">#&gt; </span></span>
-<span id="cb11-4"><span class="co">#&gt;    Lab    Con     LD    Ind    DUP  Green    SNP Reform     PC    Spk </span></span>
-<span id="cb11-5"><span class="co">#&gt;    371    119    115     10      5      5      5      4      2      2</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="code"><code class="sourceCode r"><span id="cb12-1">d<span class="sc">$</span>party2 <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(d<span class="sc">$</span>party <span class="sc">==</span> <span class="st">&quot;Lab/Co-op&quot;</span>, <span class="st">&quot;Lab&quot;</span>, d<span class="sc">$</span>party)</span>
+<span id="cb12-2"><span class="fu">sort</span>(<span class="fu">table</span>(d<span class="sc">$</span>party2[d<span class="sc">$</span>party2 <span class="sc">!=</span> <span class="st">&quot;&quot;</span>]), <span class="at">decreasing =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb12-3"><span class="co">#&gt; </span></span>
+<span id="cb12-4"><span class="co">#&gt;    Lab    Con     LD    Ind    DUP  Green    SNP Reform     PC    Spk </span></span>
+<span id="cb12-5"><span class="co">#&gt;    371    119    115     10      5      5      5      4      2      2</span></span></code></pre></div>
 </div>
 <div><h2 id="a-first-look-at-the-words">6. A first look at the words</h2>
 <p>Now we can ask a first substantive question: do the parties bring up
@@ -152,23 +164,23 @@ are mostly interventions with little content, and keep the three parties
 with the most contributions. We compare the share of each party’s
 contributions that mention a theme rather than raw counts, because some
 parties speak far more often than others.</p>
-<div class="sourceCode" id="cb12"><pre class="code"><code class="sourceCode r"><span id="cb12-1">x <span class="ot">&lt;-</span> d[d<span class="sc">$</span>words <span class="sc">&gt;=</span> <span class="dv">50</span> <span class="sc">&amp;</span> d<span class="sc">$</span>party2 <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;Lab&quot;</span>, <span class="st">&quot;Con&quot;</span>, <span class="st">&quot;LD&quot;</span>), ]</span>
-<span id="cb12-2">x<span class="sc">$</span>party2 <span class="ot">&lt;-</span> <span class="fu">factor</span>(x<span class="sc">$</span>party2, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;Lab&quot;</span>, <span class="st">&quot;Con&quot;</span>, <span class="st">&quot;LD&quot;</span>))</span>
-<span id="cb12-3"><span class="fu">table</span>(x<span class="sc">$</span>party2)</span>
-<span id="cb12-4"><span class="co">#&gt; </span></span>
-<span id="cb12-5"><span class="co">#&gt; Lab Con  LD </span></span>
-<span id="cb12-6"><span class="co">#&gt; 358 115 109</span></span>
-<span id="cb12-7"></span>
-<span id="cb12-8">themes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">rent =</span> <span class="st">&quot;</span><span class="sc">\\</span><span class="st">brent(s|al|ers?|ing)?</span><span class="sc">\\</span><span class="st">b&quot;</span>, <span class="at">building =</span> <span class="st">&quot;</span><span class="sc">\\</span><span class="st">bbuil(d|ds|ding|t)</span><span class="sc">\\</span><span class="st">b&quot;</span>,</span>
-<span id="cb12-9">            <span class="at">homelessness =</span> <span class="st">&quot;</span><span class="sc">\\</span><span class="st">bhomeless&quot;</span>, <span class="at">affordability =</span> <span class="st">&quot;</span><span class="sc">\\</span><span class="st">bafford&quot;</span>)</span>
-<span id="cb12-10">share <span class="ot">&lt;-</span> <span class="fu">sapply</span>(themes, <span class="cf">function</span>(p) <span class="fu">tapply</span>(<span class="fu">grepl</span>(p, x<span class="sc">$</span>text, <span class="at">ignore.case =</span> <span class="cn">TRUE</span>), x<span class="sc">$</span>party2, mean))</span>
-<span id="cb12-11"><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> share)</span>
-<span id="cb12-12"><span class="co">#&gt;     rent building homelessness affordability</span></span>
-<span id="cb12-13"><span class="co">#&gt; Lab   15       37            6            20</span></span>
-<span id="cb12-14"><span class="co">#&gt; Con    9       43            8            15</span></span>
-<span id="cb12-15"><span class="co">#&gt; LD    18       39            5            28</span></span>
-<span id="cb12-16"><span class="fu">barplot</span>(<span class="dv">100</span> <span class="sc">*</span> share, <span class="at">beside =</span> <span class="cn">TRUE</span>, <span class="at">legend.text =</span> <span class="fu">rownames</span>(share), <span class="at">ylab =</span> <span class="st">&quot;% of contributions&quot;</span>,</span>
-<span id="cb12-17">        <span class="at">args.legend =</span> <span class="fu">list</span>(<span class="at">x =</span> <span class="st">&quot;topleft&quot;</span>, <span class="at">bty =</span> <span class="st">&quot;n&quot;</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">100</span> <span class="sc">*</span> <span class="fu">max</span>(share) <span class="sc">*</span> <span class="fl">1.25</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="code"><code class="sourceCode r"><span id="cb13-1">x <span class="ot">&lt;-</span> d[d<span class="sc">$</span>words <span class="sc">&gt;=</span> <span class="dv">50</span> <span class="sc">&amp;</span> d<span class="sc">$</span>party2 <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;Lab&quot;</span>, <span class="st">&quot;Con&quot;</span>, <span class="st">&quot;LD&quot;</span>), ]</span>
+<span id="cb13-2">x<span class="sc">$</span>party2 <span class="ot">&lt;-</span> <span class="fu">factor</span>(x<span class="sc">$</span>party2, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;Lab&quot;</span>, <span class="st">&quot;Con&quot;</span>, <span class="st">&quot;LD&quot;</span>))</span>
+<span id="cb13-3"><span class="fu">table</span>(x<span class="sc">$</span>party2)</span>
+<span id="cb13-4"><span class="co">#&gt; </span></span>
+<span id="cb13-5"><span class="co">#&gt; Lab Con  LD </span></span>
+<span id="cb13-6"><span class="co">#&gt; 358 115 109</span></span>
+<span id="cb13-7"></span>
+<span id="cb13-8">themes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">rent =</span> <span class="st">&quot;</span><span class="sc">\\</span><span class="st">brent(s|al|ers?|ing)?</span><span class="sc">\\</span><span class="st">b&quot;</span>, <span class="at">building =</span> <span class="st">&quot;</span><span class="sc">\\</span><span class="st">bbuil(d|ds|ding|t)</span><span class="sc">\\</span><span class="st">b&quot;</span>,</span>
+<span id="cb13-9">            <span class="at">homelessness =</span> <span class="st">&quot;</span><span class="sc">\\</span><span class="st">bhomeless&quot;</span>, <span class="at">affordability =</span> <span class="st">&quot;</span><span class="sc">\\</span><span class="st">bafford&quot;</span>)</span>
+<span id="cb13-10">share <span class="ot">&lt;-</span> <span class="fu">sapply</span>(themes, <span class="cf">function</span>(p) <span class="fu">tapply</span>(<span class="fu">grepl</span>(p, x<span class="sc">$</span>text, <span class="at">ignore.case =</span> <span class="cn">TRUE</span>), x<span class="sc">$</span>party2, mean))</span>
+<span id="cb13-11"><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> share)</span>
+<span id="cb13-12"><span class="co">#&gt;     rent building homelessness affordability</span></span>
+<span id="cb13-13"><span class="co">#&gt; Lab   15       37            6            20</span></span>
+<span id="cb13-14"><span class="co">#&gt; Con    9       43            8            15</span></span>
+<span id="cb13-15"><span class="co">#&gt; LD    18       39            5            28</span></span>
+<span id="cb13-16"><span class="fu">barplot</span>(<span class="dv">100</span> <span class="sc">*</span> share, <span class="at">beside =</span> <span class="cn">TRUE</span>, <span class="at">legend.text =</span> <span class="fu">rownames</span>(share), <span class="at">ylab =</span> <span class="st">&quot;% of contributions&quot;</span>,</span>
+<span id="cb13-17">        <span class="at">args.legend =</span> <span class="fu">list</span>(<span class="at">x =</span> <span class="st">&quot;topleft&quot;</span>, <span class="at">bty =</span> <span class="st">&quot;n&quot;</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">100</span> <span class="sc">*</span> <span class="fu">max</span>(share) <span class="sc">*</span> <span class="fl">1.25</span>))</span></code></pre></div>
 <p><img role="img" src="img/example-2.png" alt="Plot 2"></p>
 <p>Read the table by columns: for each theme, which party mentions it
 more often? In this sample, Labour and Liberal Democrat members mention
@@ -178,14 +190,14 @@ homelessness comes up about equally often. Differences of a few points
 between groups this small can easily be chance. And this counts words,
 not positions: two parties can both mention rents and say opposite
 things. Read examples before you interpret a difference.</p>
-<div class="sourceCode" id="cb13"><pre class="code"><code class="sourceCode r"><span id="cb13-1">hit <span class="ot">&lt;-</span> <span class="fu">grep</span>(themes[<span class="st">&quot;homelessness&quot;</span>], x<span class="sc">$</span>text, <span class="at">ignore.case =</span> <span class="cn">TRUE</span>)[<span class="dv">1</span>]</span>
-<span id="cb13-2">at <span class="ot">&lt;-</span> <span class="fu">regexpr</span>(<span class="st">&quot;homeless&quot;</span>, x<span class="sc">$</span>text[hit], <span class="at">ignore.case =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb13-3"><span class="fu">cat</span>(x<span class="sc">$</span>author[hit], <span class="st">&quot;: ...&quot;</span>, <span class="fu">substr</span>(x<span class="sc">$</span>text[hit], <span class="fu">max</span>(<span class="dv">1</span>, at <span class="sc">-</span> <span class="dv">120</span>), at <span class="sc">+</span> <span class="dv">160</span>), <span class="st">&quot;...</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="at">sep =</span> <span class="st">&quot;&quot;</span>)</span>
-<span id="cb13-4"><span class="co">#&gt; Andy Burnham: .... Because of the statutory commitment, when housing allowance is frozen, local government receives people presenting as homeless, and it has no choice. It is an unfunded pressure on local government and is completely unfair. That is why we are proposing a root-and-branch change to...</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="code"><code class="sourceCode r"><span id="cb14-1">hit <span class="ot">&lt;-</span> <span class="fu">grep</span>(themes[<span class="st">&quot;homelessness&quot;</span>], x<span class="sc">$</span>text, <span class="at">ignore.case =</span> <span class="cn">TRUE</span>)[<span class="dv">1</span>]</span>
+<span id="cb14-2">at <span class="ot">&lt;-</span> <span class="fu">regexpr</span>(<span class="st">&quot;homeless&quot;</span>, x<span class="sc">$</span>text[hit], <span class="at">ignore.case =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb14-3"><span class="fu">cat</span>(x<span class="sc">$</span>author[hit], <span class="st">&quot;: ...&quot;</span>, <span class="fu">substr</span>(x<span class="sc">$</span>text[hit], <span class="fu">max</span>(<span class="dv">1</span>, at <span class="sc">-</span> <span class="dv">120</span>), at <span class="sc">+</span> <span class="dv">160</span>), <span class="st">&quot;...</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="at">sep =</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb14-4"><span class="co">#&gt; Andy Burnham: .... Because of the statutory commitment, when housing allowance is frozen, local government receives people presenting as homeless, and it has no choice. It is an unfunded pressure on local government and is completely unfair. That is why we are proposing a root-and-branch change to...</span></span></code></pre></div>
 </div>
 <div><h2 id="save-your-work">7. Save your work</h2>
-<div class="sourceCode" id="cb14"><pre class="code"><code class="sourceCode r"><span id="cb14-1"><span class="fu">saveRDS</span>(d, <span class="st">&quot;housing.rds&quot;</span>)                                   <span class="co"># keeps everything, for R</span></span>
-<span id="cb14-2"><span class="fu">write.csv</span>(d, <span class="st">&quot;housing.csv&quot;</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">fileEncoding =</span> <span class="st">&quot;UTF-8&quot;</span>)   <span class="co"># for other programs</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="code"><code class="sourceCode r"><span id="cb15-1"><span class="fu">saveRDS</span>(d, <span class="st">&quot;housing.rds&quot;</span>)                                   <span class="co"># keeps everything, for R</span></span>
+<span id="cb15-2"><span class="fu">write.csv</span>(d, <span class="st">&quot;housing.csv&quot;</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">fileEncoding =</span> <span class="st">&quot;UTF-8&quot;</span>)   <span class="co"># for other programs</span></span></code></pre></div>
 <p>Save the data as soon as you have it, before any cleaning, so that
 you can always go back. Saving also matters for others: a reader can
 only check your results if you can say what you collected and when.</p>
@@ -196,9 +208,9 @@ later.</p>
 <p>For long collections, keep every answer in a folder. If the
 connection breaks, run the same call with <code>resume = TRUE</code>;
 <code>update = TRUE</code> later adds what is new.</p>
-<div class="sourceCode" id="cb15"><pre class="code"><code class="sourceCode r"><span id="cb15-1">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;hansard&quot;</span>, <span class="at">search =</span> <span class="st">&quot;housing&quot;</span>, <span class="at">house =</span> <span class="st">&quot;commons&quot;</span>, <span class="at">limit =</span> <span class="dv">5000</span>, <span class="at">saving =</span> <span class="st">&quot;housing_folder&quot;</span>)</span>
-<span id="cb15-2">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;hansard&quot;</span>, <span class="at">search =</span> <span class="st">&quot;housing&quot;</span>, <span class="at">house =</span> <span class="st">&quot;commons&quot;</span>, <span class="at">limit =</span> <span class="dv">5000</span>, <span class="at">saving =</span> <span class="st">&quot;housing_folder&quot;</span>,</span>
-<span id="cb15-3">             <span class="at">resume =</span> <span class="cn">TRUE</span>)   <span class="co"># only if the first run broke off</span></span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="code"><code class="sourceCode r"><span id="cb16-1">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;hansard&quot;</span>, <span class="at">search =</span> <span class="st">&quot;housing&quot;</span>, <span class="at">house =</span> <span class="st">&quot;commons&quot;</span>, <span class="at">limit =</span> <span class="dv">5000</span>, <span class="at">saving =</span> <span class="st">&quot;housing_folder&quot;</span>)</span>
+<span id="cb16-2">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;hansard&quot;</span>, <span class="at">search =</span> <span class="st">&quot;housing&quot;</span>, <span class="at">house =</span> <span class="st">&quot;commons&quot;</span>, <span class="at">limit =</span> <span class="dv">5000</span>, <span class="at">saving =</span> <span class="st">&quot;housing_folder&quot;</span>,</span>
+<span id="cb16-3">             <span class="at">resume =</span> <span class="cn">TRUE</span>)   <span class="co"># only if the first run broke off</span></span></code></pre></div>
 <p>If the limit was too low, run the same call with a higher
 <code>limit</code> and <code>resume = TRUE</code>: the folder keeps what
 it has and gains what is new to it.</p>

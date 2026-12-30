@@ -90,6 +90,15 @@ check any quotation. Columns a source does not fill stay empty.
 Never skip this. A collection that runs without an error can still differ from what you had in mind, and every
 later number inherits the difference. Look at the period, the lengths and some of the texts.
 
+Here are the first rows, with the text cut short so that they fit:
+
+```{r}
+first <- head(d)
+first$text <- substr(gsub("[[:space:]]+", " ", first$text), 1, 55)
+first[, c("author", "party", "text")]
+```
+
+
 First, the period:
 
 ```{r}
