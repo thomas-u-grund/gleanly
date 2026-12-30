@@ -106,7 +106,7 @@ SOCIAL = [("replyto_author", "who wrote the text answered"), ("repost_of, repost
 ACCOUNTS = [("platform, author, name", "source and account"), ("date", "when the account was made"), ("text", "the profile text"),
             ("followers, following, statuses", "counts"), ("url, urls, author_id", "addresses and number"), ("from, to, target", "the tie: who follows, likes or reposts whom, and what was asked for")]
 
-NAV = [("", [("index.html", "Start here"), ("choose.html", "Sources"), ("larger.html", "Larger collections"), ("keys.html", "Keys and logins"),
+NAV = [("", [("index.html", "Start here"), ("example.html", "A worked example"), ("choose.html", "Sources"), ("larger.html", "Larger collections"), ("keys.html", "Keys and logins"),
              ("troubleshooting.html", "Troubleshooting"), ("ethics.html", "Terms and data protection"), ("news.html", "What's new"), ("about.html", "About and contact")]),
        ("Reference", [("reference.html", "Commands"), ("options.html", "Options"), ("data.html", "Columns"), ("limits.html", "Limits")])]
 PAGES = {}
@@ -245,7 +245,7 @@ def write_page(name, title, body, toc):
         body = body.replace(contents_link, '<a class="lang-%s" href="#%s">' % (lang, i)) if contents else body
     doc = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>%s - gleanly</title><meta property="og:type" content="website"><meta property="og:site_name" content="gleanly"><meta property="og:title" content="%s"><meta property="og:description" content="Collect texts from the web as data: posts, comments, reviews, speeches, documents and abstracts, in R."><meta property="og:image" content="https://thomas-u-grund.github.io/gleanly/img/card-r.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="627"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="%sstyle.css?v=8"><link rel="icon" type="image/png" sizes="32x32" href="%simg/favicon-32.png"><link rel="apple-touch-icon" href="%simg/favicon-180.png">
+<title>%s - gleanly</title><meta property="og:type" content="website"><meta property="og:site_name" content="gleanly"><meta property="og:title" content="%s"><meta property="og:description" content="Collect texts from the web as data: posts, comments, reviews, speeches, documents and abstracts, in R."><meta property="og:image" content="https://thomas-u-grund.github.io/gleanly/img/card-r.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="627"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="%sstyle.css?v=9"><link rel="icon" type="image/png" sizes="32x32" href="%simg/favicon-32.png"><link rel="apple-touch-icon" href="%simg/favicon-180.png">
 <script>(function(){var l=null;try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("gly-lang2")}catch(e){}document.documentElement.dataset.lang=l==="st"?"st":"r"})()</script></head>
 <body>
 <header class="top"><a class="brand" href="%sindex.html">%s<span>gleanly</span></a><a class="gh" href="https://github.com/thomas-u-grund/gleanly">GitHub</a><div class="switch"><button type="button" data-set="st" class="lang-r">Stata version</button><button type="button" data-set="r" class="lang-st">Back to R</button></div><button class="menu" aria-expanded="false">Menu</button></header>
@@ -390,6 +390,10 @@ def build_pages():
     page("news.html", "What's new", "<h1>What's new</h1><p>Services change their rules and interfaces. This lists what was added, changed or removed, newest first. "
          "To see it from your computer, and whether there is something newer:</p>"
          + '<div class="lang-st">%s</div><div class="lang-r">%s</div>' % (block("gleanly news", "Stata"), block('gleanly("news")', "R")) + block(news, "", "out"), False)
+
+    page("example.html", "A worked example", '<h1>A worked example</h1>'
+         '<p class="note lang-st">This example is in R. In Stata, start with <a href="index.html">Start here</a> and <a href="larger.html">Larger collections</a>.</p>'
+         '<div class="vig">' + (OUT / "worked_example.html").read_text() + '</div>')
 
     page("report.html", "Report a problem", report_form(), False)
     page("suggest.html", "Suggest a source", suggest_form(), False)

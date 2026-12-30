@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A worked example - gleanly</title><meta property="og:type" content="website"><meta property="og:site_name" content="gleanly"><meta property="og:title" content="A worked example - gleanly"><meta property="og:description" content="Collect texts from the web as data: posts, comments, reviews, speeches, documents and abstracts, in R."><meta property="og:image" content="https://thomas-u-grund.github.io/gleanly/img/card-r.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="627"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="style.css?v=9"><link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png"><link rel="apple-touch-icon" href="img/favicon-180.png">
+<script>(function(){var l=null;try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("gly-lang2")}catch(e){}document.documentElement.dataset.lang=l==="st"?"st":"r"})()</script></head>
+<body>
+<header class="top"><a class="brand" href="index.html"><img class="logo lang-st" src="img/logo.png" alt=""><img class="logo lang-r" src="img/hero.png" alt=""><span>gleanly</span></a><a class="gh" href="https://github.com/thomas-u-grund/gleanly">GitHub</a><div class="switch"><button type="button" data-set="st" class="lang-r">Stata version</button><button type="button" data-set="r" class="lang-st">Back to R</button></div><button class="menu" aria-expanded="false">Menu</button></header>
+<div class="frame"><nav class="side"><a href="index.html">Start here</a><a href="example.html" class="here">A worked example</a><a href="choose.html">Sources</a><a href="larger.html">Larger collections</a><a href="keys.html">Keys and logins</a><a href="troubleshooting.html">Troubleshooting</a><a href="ethics.html">Terms and data protection</a><a href="news.html">What's new</a><a href="about.html">About and contact</a><div class="group">Reference</div><a href="reference.html">Commands</a><a href="options.html">Options</a><a href="data.html">Columns</a><a href="limits.html">Limits</a></nav>
+<main>
+<h1>A worked example</h1><p class="note lang-st">This example is in R. In Stata, start with <a href="index.html">Start here</a> and <a href="larger.html">Larger collections</a>.</p><div class="vig"><div><nav class="toc">On this page: <a href="#choose-a-source">1. Choose a source</a> · <a href="#try-it-small">2. Try it small</a> · <a href="#collect">3. Collect</a> · <a href="#check-what-arrived">4. Check what arrived</a> · <a href="#fill-what-is-missing">5. Fill what is missing</a> · <a href="#a-first-look-at-the-words">6. A first look at the words</a> · <a href="#save-your-work">7. Save your work</a> · <a href="#what-this-sample-is-not">8. What this sample is not</a> · <a href="#other-sources">Other sources</a> · <a href="#keys-and-logins">Keys and logins</a> · <a href="#personal-data">Personal data</a></nav><h2 id="choose-a-source">1. Choose a source</h2>
+<p>One function, <code>gleanly()</code>, collects from every source and
+returns a data frame with the same columns. You say the source and what
+to look for. <code>gly_sources()</code> lists what each source offers
+and which key it needs.</p>
+<div class="sourceCode" id="cb2"><pre class="code"><code class="sourceCode r"><span id="cb2-1">s <span class="ot">&lt;-</span> <span class="fu">gly_sources</span>()</span>
+<span id="cb2-2"><span class="fu">nrow</span>(s)</span>
+<span id="cb2-3"><span class="co">#&gt; [1] 39</span></span>
+<span id="cb2-4">s[<span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>, <span class="fu">c</span>(<span class="st">&quot;source&quot;</span>, <span class="st">&quot;key&quot;</span>)]</span>
+<span id="cb2-5"><span class="co">#&gt;          source                                          key</span></span>
+<span id="cb2-6"><span class="co">#&gt; 1       bluesky bluesky_app_password (search, hashtag, home)</span></span>
+<span id="cb2-7"><span class="co">#&gt; 2      mastodon                        mastodon_token (home)</span></span>
+<span id="cb2-8"><span class="co">#&gt; 3    hackernews                                             </span></span>
+<span id="cb2-9"><span class="co">#&gt; 4         lemmy                                             </span></span>
+<span id="cb2-10"><span class="co">#&gt; 5       youtube                                      youtube</span></span>
+<span id="cb2-11"><span class="co">#&gt; 6        github                            github (optional)</span></span>
+<span id="cb2-12"><span class="co">#&gt; 7 stackexchange                     stackexchange (optional)</span></span>
+<span id="cb2-13"><span class="co">#&gt; 8     wikipedia</span></span></code></pre></div>
+</div>
+<div><h2 id="try-it-small">2. Try it small</h2>
+<p>Always start with a few texts and read them. It takes seconds and
+shows whether the source gives what you think.</p>
+<div class="sourceCode" id="cb3"><pre class="code"><code class="sourceCode r"><span id="cb3-1">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;hansard&quot;</span>, <span class="at">search =</span> <span class="st">&quot;housing&quot;</span>, <span class="at">house =</span> <span class="st">&quot;commons&quot;</span>, <span class="at">limit =</span> <span class="dv">20</span>)</span>
+<span id="cb3-2"><span class="fu">View</span>(d)</span></code></pre></div>
+</div>
+<div><h2 id="collect">3. Collect</h2>
+<div class="sourceCode" id="cb4"><pre class="code"><code class="sourceCode r"><span id="cb4-1">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;hansard&quot;</span>, <span class="at">search =</span> <span class="st">&quot;housing&quot;</span>, <span class="at">house =</span> <span class="st">&quot;commons&quot;</span>,</span>
+<span id="cb4-2">             <span class="at">since =</span> <span class="st">&quot;2026-09-01&quot;</span>, <span class="at">until =</span> <span class="st">&quot;2026-12-18&quot;</span>, <span class="at">limit =</span> <span class="dv">800</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="code"><code class="sourceCode r"><span id="cb5-1"><span class="fu">dim</span>(d)</span>
+<span id="cb5-2"><span class="co">#&gt; [1] 800  17</span></span>
+<span id="cb5-3"><span class="fu">names</span>(d)</span>
+<span id="cb5-4"><span class="co">#&gt;  [1] &quot;platform&quot; &quot;id&quot;       &quot;author&quot;   &quot;name&quot;     &quot;date&quot;     &quot;text&quot;    </span></span>
+<span id="cb5-5"><span class="co">#&gt;  [7] &quot;replyto&quot;  &quot;url&quot;      &quot;likes&quot;    &quot;reposts&quot;  &quot;replies&quot;  &quot;language&quot;</span></span>
+<span id="cb5-6"><span class="co">#&gt; [13] &quot;repost&quot;   &quot;rating&quot;   &quot;party&quot;    &quot;title&quot;    &quot;category&quot;</span></span></code></pre></div>
+<p>One row is one spoken contribution. Columns a source does not fill
+stay empty.</p>
+<p><em>Contains Parliamentary information licensed under the Open
+Parliament Licence v3.0.</em></p>
+</div>
+<div><h2 id="check-what-arrived">4. Check what arrived</h2>
+<p>Never skip this. First, the period:</p>
+<div class="sourceCode" id="cb6"><pre class="code"><code class="sourceCode r"><span id="cb6-1"><span class="fu">range</span>(<span class="fu">as.Date</span>(d<span class="sc">$</span>date))</span>
+<span id="cb6-2"><span class="co">#&gt; [1] &quot;2026-11-02&quot; &quot;2026-12-17&quot;</span></span>
+<span id="cb6-3"><span class="fu">table</span>(<span class="fu">format</span>(d<span class="sc">$</span>date, <span class="st">&quot;%Y-%m&quot;</span>))</span>
+<span id="cb6-4"><span class="co">#&gt; </span></span>
+<span id="cb6-5"><span class="co">#&gt; 2026-11 2026-12 </span></span>
+<span id="cb6-6"><span class="co">#&gt;     550     250</span></span></code></pre></div>
+<p>We asked for September to December, but the speeches start in
+November. The limit of 800 was reached first: the newest speeches come
+first. To cover the whole period, raise <code>limit</code>, or collect
+month by month.</p>
+<p>Second, how long the texts are. A search finds every contribution
+that holds the word, including short interventions.</p>
+<div class="sourceCode" id="cb7"><pre class="code"><code class="sourceCode r"><span id="cb7-1">d<span class="sc">$</span>words <span class="ot">&lt;-</span> <span class="fu">lengths</span>(<span class="fu">strsplit</span>(d<span class="sc">$</span>text, <span class="st">&quot;[[:space:]]+&quot;</span>))</span>
+<span id="cb7-2"><span class="fu">summary</span>(d<span class="sc">$</span>words)</span>
+<span id="cb7-3"><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
+<span id="cb7-4"><span class="co">#&gt;     1.0    66.0   153.5   342.4   481.2 20193.0</span></span>
+<span id="cb7-5"><span class="fu">hist</span>(d<span class="sc">$</span>words[d<span class="sc">$</span>words <span class="sc">&lt;=</span> <span class="dv">2000</span>], <span class="at">breaks =</span> <span class="dv">40</span>, <span class="at">main =</span> <span class="st">&quot;Contributions of up to 2,000 words&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;words&quot;</span>,</span>
+<span id="cb7-6">     <span class="at">col =</span> <span class="st">&quot;grey70&quot;</span>, <span class="at">border =</span> <span class="st">&quot;white&quot;</span>)</span></code></pre></div>
+<p><img role="img" src="img/example-1.png" alt="Plot 1 of the example"></p>
+<p>Look at the extremes too. The longest one here is not a speech but
+the chair reading out new clauses of a bill:</p>
+<div class="sourceCode" id="cb8"><pre class="code"><code class="sourceCode r"><span id="cb8-1">i <span class="ot">&lt;-</span> <span class="fu">which.max</span>(d<span class="sc">$</span>words)</span>
+<span id="cb8-2">d<span class="sc">$</span>words[i]</span>
+<span id="cb8-3"><span class="co">#&gt; [1] 20193</span></span>
+<span id="cb8-4"><span class="fu">cat</span>(<span class="fu">substr</span>(d<span class="sc">$</span>text[i], <span class="dv">1</span>, <span class="dv">200</span>), <span class="st">&quot;...</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb8-5"><span class="co">#&gt; With this it will be convenient to discuss the following: Government new clause 10—Notice in advance of removal. Government new clause 11—Article 31(1) of the Refugee Convention. Government new clause ...</span></span></code></pre></div>
+<p>Third, read some. Here is the start of the newest one:</p>
+<div class="sourceCode" id="cb9"><pre class="code"><code class="sourceCode r"><span id="cb9-1"><span class="fu">cat</span>(d<span class="sc">$</span>author[<span class="dv">1</span>], <span class="st">&quot;-&quot;</span>, <span class="fu">trimws</span>(d<span class="sc">$</span>title[<span class="dv">1</span>]), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb9-2"><span class="co">#&gt; Joe Powell - Government 10-year Plan</span></span>
+<span id="cb9-3"><span class="fu">cat</span>(<span class="fu">substr</span>(d<span class="sc">$</span>text[<span class="dv">1</span>], <span class="dv">1</span>, <span class="dv">300</span>), <span class="st">&quot;...</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb9-4"><span class="co">#&gt; The £42 billion on housing benefit that is spent mainly on private rents and the tenfold increase in temporary accommodation are the fiscal symptoms of the failure to build enough council and social housing. They are a direct consequence of Tory housing policy over decades. The human cost is familie ...</span></span></code></pre></div>
+</div>
+<div><h2 id="fill-what-is-missing">5. Fill what is missing</h2>
+<p><code>party</code> is filled only where the speaker’s label in
+Hansard ends in a party abbreviation, usually the first time someone
+speaks in a debate.</p>
+<div class="sourceCode" id="cb10"><pre class="code"><code class="sourceCode r"><span id="cb10-1"><span class="fu">mean</span>(d<span class="sc">$</span>party <span class="sc">==</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb10-2"><span class="co">#&gt; [1] 0.68125</span></span></code></pre></div>
+<p>The same person is often labelled elsewhere in the collection, so we
+can carry the label over:</p>
+<div class="sourceCode" id="cb11"><pre class="code"><code class="sourceCode r"><span id="cb11-1">known <span class="ot">&lt;-</span> d[d<span class="sc">$</span>party <span class="sc">!=</span> <span class="st">&quot;&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;author&quot;</span>, <span class="st">&quot;party&quot;</span>)]</span>
+<span id="cb11-2">known <span class="ot">&lt;-</span> known[<span class="sc">!</span><span class="fu">duplicated</span>(known<span class="sc">$</span>author), ]</span>
+<span id="cb11-3">d<span class="sc">$</span>party2 <span class="ot">&lt;-</span> known<span class="sc">$</span>party[<span class="fu">match</span>(d<span class="sc">$</span>author, known<span class="sc">$</span>author)]</span>
+<span id="cb11-4">d<span class="sc">$</span>party2[d<span class="sc">$</span>party2 <span class="sc">%in%</span> <span class="st">&quot;Lab/Co-op&quot;</span>] <span class="ot">&lt;-</span> <span class="st">&quot;Lab&quot;</span></span>
+<span id="cb11-5"><span class="fu">mean</span>(<span class="fu">is.na</span>(d<span class="sc">$</span>party2))</span>
+<span id="cb11-6"><span class="co">#&gt; [1] 0.49</span></span>
+<span id="cb11-7"><span class="fu">table</span>(d<span class="sc">$</span>party2, <span class="at">useNA =</span> <span class="st">&quot;ifany&quot;</span>)</span>
+<span id="cb11-8"><span class="co">#&gt; </span></span>
+<span id="cb11-9"><span class="co">#&gt;    Con    DUP  Green    Ind     LD    Lab Reform    SNP   &lt;NA&gt; </span></span>
+<span id="cb11-10"><span class="co">#&gt;    100      5      5      5    108    176      4      5    392</span></span></code></pre></div>
+<p>Those still missing were never labelled here; many are ministers or
+the chair. Do not treat them as a party, and say in your report how many
+there are.</p>
+</div>
+<div><h2 id="a-first-look-at-the-words">6. A first look at the words</h2>
+<p>Take the contributions of at least 50 words and ask which share
+mentions a few themes:</p>
+<div class="sourceCode" id="cb12"><pre class="code"><code class="sourceCode r"><span id="cb12-1">x <span class="ot">&lt;-</span> d[d<span class="sc">$</span>words <span class="sc">&gt;=</span> <span class="dv">50</span> <span class="sc">&amp;</span> d<span class="sc">$</span>party2 <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;Lab&quot;</span>, <span class="st">&quot;Con&quot;</span>, <span class="st">&quot;LD&quot;</span>), ]</span>
+<span id="cb12-2">x<span class="sc">$</span>party2 <span class="ot">&lt;-</span> <span class="fu">factor</span>(x<span class="sc">$</span>party2, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;Lab&quot;</span>, <span class="st">&quot;Con&quot;</span>, <span class="st">&quot;LD&quot;</span>))</span>
+<span id="cb12-3"><span class="fu">table</span>(x<span class="sc">$</span>party2)</span>
+<span id="cb12-4"><span class="co">#&gt; </span></span>
+<span id="cb12-5"><span class="co">#&gt; Lab Con  LD </span></span>
+<span id="cb12-6"><span class="co">#&gt; 170  97 102</span></span>
+<span id="cb12-7"></span>
+<span id="cb12-8">themes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">rent =</span> <span class="st">&quot;</span><span class="sc">\\</span><span class="st">brent(s|al|ers?|ing)?</span><span class="sc">\\</span><span class="st">b&quot;</span>, <span class="at">building =</span> <span class="st">&quot;</span><span class="sc">\\</span><span class="st">bbuil(d|ds|ding|t)</span><span class="sc">\\</span><span class="st">b&quot;</span>,</span>
+<span id="cb12-9">            <span class="at">homelessness =</span> <span class="st">&quot;</span><span class="sc">\\</span><span class="st">bhomeless&quot;</span>, <span class="at">affordability =</span> <span class="st">&quot;</span><span class="sc">\\</span><span class="st">bafford&quot;</span>)</span>
+<span id="cb12-10">share <span class="ot">&lt;-</span> <span class="fu">sapply</span>(themes, <span class="cf">function</span>(p) <span class="fu">tapply</span>(<span class="fu">grepl</span>(p, x<span class="sc">$</span>text, <span class="at">ignore.case =</span> <span class="cn">TRUE</span>), x<span class="sc">$</span>party2, mean))</span>
+<span id="cb12-11"><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> share)</span>
+<span id="cb12-12"><span class="co">#&gt;     rent building homelessness affordability</span></span>
+<span id="cb12-13"><span class="co">#&gt; Lab   20       37            6            21</span></span>
+<span id="cb12-14"><span class="co">#&gt; Con    8       41            6            13</span></span>
+<span id="cb12-15"><span class="co">#&gt; LD    19       39            5            29</span></span>
+<span id="cb12-16"><span class="fu">barplot</span>(<span class="dv">100</span> <span class="sc">*</span> share, <span class="at">beside =</span> <span class="cn">TRUE</span>, <span class="at">legend.text =</span> <span class="fu">rownames</span>(share), <span class="at">ylab =</span> <span class="st">&quot;% of contributions&quot;</span>,</span>
+<span id="cb12-17">        <span class="at">args.legend =</span> <span class="fu">list</span>(<span class="at">x =</span> <span class="st">&quot;topleft&quot;</span>, <span class="at">bty =</span> <span class="st">&quot;n&quot;</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">100</span> <span class="sc">*</span> <span class="fu">max</span>(share) <span class="sc">*</span> <span class="fl">1.25</span>))</span></code></pre></div>
+<p><img role="img" src="img/example-2.png" alt="Plot 2 of the example"></p>
+<p>This counts words, not positions: two parties can both mention rents
+and say opposite things. Read examples before you interpret a
+difference.</p>
+<div class="sourceCode" id="cb13"><pre class="code"><code class="sourceCode r"><span id="cb13-1">hit <span class="ot">&lt;-</span> <span class="fu">grep</span>(themes[<span class="st">&quot;homelessness&quot;</span>], x<span class="sc">$</span>text, <span class="at">ignore.case =</span> <span class="cn">TRUE</span>)[<span class="dv">1</span>]</span>
+<span id="cb13-2">at <span class="ot">&lt;-</span> <span class="fu">regexpr</span>(<span class="st">&quot;homeless&quot;</span>, x<span class="sc">$</span>text[hit], <span class="at">ignore.case =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb13-3"><span class="fu">cat</span>(x<span class="sc">$</span>author[hit], <span class="st">&quot;: ...&quot;</span>, <span class="fu">substr</span>(x<span class="sc">$</span>text[hit], <span class="fu">max</span>(<span class="dv">1</span>, at <span class="sc">-</span> <span class="dv">120</span>), at <span class="sc">+</span> <span class="dv">160</span>), <span class="st">&quot;...</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="at">sep =</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb13-4"><span class="co">#&gt; Bob Blackman: ...lastic chair is not a bed, and certainly not a home. Crisis has welcomed the £874 million rough sleeping programme, but homelessness continues to rise, with 300,000 people and families having experienced its worst forms in 2024. As temperatures fall, nobody—but nobody—should be le...</span></span></code></pre></div>
+</div>
+<div><h2 id="save-your-work">7. Save your work</h2>
+<div class="sourceCode" id="cb14"><pre class="code"><code class="sourceCode r"><span id="cb14-1"><span class="fu">saveRDS</span>(d, <span class="st">&quot;housing.rds&quot;</span>)                                   <span class="co"># keeps everything, for R</span></span>
+<span id="cb14-2"><span class="fu">write.csv</span>(d, <span class="st">&quot;housing.csv&quot;</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">fileEncoding =</span> <span class="st">&quot;UTF-8&quot;</span>)   <span class="co"># for other programs</span></span></code></pre></div>
+<p>Note the command, the date you ran it and the version of gleanly
+(<code>packageVersion(&quot;gleanly&quot;)</code>). Services change and speeches
+are corrected, so the same command can give slightly different data
+later.</p>
+<p>For long collections, keep every answer in a folder. If the
+connection breaks, run the same call with <code>resume = TRUE</code>;
+<code>update = TRUE</code> later adds what is new.</p>
+<div class="sourceCode" id="cb15"><pre class="code"><code class="sourceCode r"><span id="cb15-1">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;hansard&quot;</span>, <span class="at">search =</span> <span class="st">&quot;housing&quot;</span>, <span class="at">house =</span> <span class="st">&quot;commons&quot;</span>, <span class="at">limit =</span> <span class="dv">5000</span>, <span class="at">saving =</span> <span class="st">&quot;housing_folder&quot;</span>)</span>
+<span id="cb15-2">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;hansard&quot;</span>, <span class="at">search =</span> <span class="st">&quot;housing&quot;</span>, <span class="at">house =</span> <span class="st">&quot;commons&quot;</span>, <span class="at">limit =</span> <span class="dv">5000</span>, <span class="at">saving =</span> <span class="st">&quot;housing_folder&quot;</span>,</span>
+<span id="cb15-3">             <span class="at">resume =</span> <span class="cn">TRUE</span>)   <span class="co"># only if the first run broke off</span></span></code></pre></div>
+<p>Choose the limit you need from the start: a folder that is complete
+is not extended by <code>resume</code>.</p>
+</div>
+<div><h2 id="what-this-sample-is-not">8. What this sample is not</h2>
+<ul>
+<li>It holds contributions that contain the word “housing”, not all that
+was said about homes.</li>
+<li>It is the newest 800 of the period, not a random sample of it.</li>
+<li>Frequent speakers, such as ministers answering questions, weigh
+more.</li>
+<li>Speeches in parliament are not what the public thinks.</li>
+</ul>
+</div>
+<div><h2 id="other-sources">Other sources</h2>
+<p>The same steps work elsewhere. These send requests, so they are not
+run here.</p>
+<div class="sourceCode" id="cb16"><pre class="code"><code class="sourceCode r"><span id="cb16-1">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;bundestag&quot;</span>, <span class="at">latest =</span> <span class="cn">TRUE</span>, <span class="at">sittings =</span> <span class="dv">1</span>)</span>
+<span id="cb16-2">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;hackernews&quot;</span>, <span class="at">search =</span> <span class="st">&quot;spreadsheet&quot;</span>, <span class="at">limit =</span> <span class="dv">200</span>)</span>
+<span id="cb16-3">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;mastodon&quot;</span>, <span class="at">server =</span> <span class="st">&quot;mastodon.social&quot;</span>, <span class="at">hashtag =</span> <span class="st">&quot;rstats&quot;</span>, <span class="at">limit =</span> <span class="dv">200</span>)</span>
+<span id="cb16-4">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;federalregister&quot;</span>, <span class="at">search =</span> <span class="st">&quot;artificial intelligence&quot;</span>, <span class="at">since =</span> <span class="st">&quot;2026-01-01&quot;</span>)</span>
+<span id="cb16-5">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;openalex&quot;</span>, <span class="at">search =</span> <span class="st">&quot;text analysis&quot;</span>, <span class="at">limit =</span> <span class="dv">200</span>)</span></code></pre></div>
+</div>
+<div><h2 id="keys-and-logins">Keys and logins</h2>
+<p>Some sources ask for a key, which you get from the service.
+<code>gly_keys()</code> makes and opens a file that only you can read;
+write the keys there, not into your scripts. It is the same file the
+Stata package uses.</p>
+<div class="sourceCode" id="cb17"><pre class="code"><code class="sourceCode r"><span id="cb17-1"><span class="fu">gly_keys</span>()</span>
+<span id="cb17-2">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;youtube&quot;</span>, <span class="at">thread =</span> <span class="st">&quot;jNQXAC9IVRw&quot;</span>)</span></code></pre></div>
+<p>A key is sent only to its own service and is never stored in your
+data or in a saved collection.</p>
+</div>
+<div><h2 id="personal-data">Personal data</h2>
+<p>Posts are personal data, also when they are public. Speeches in
+parliament are public acts of public figures; a comment under a video is
+not. Use <code>pseudonymize = TRUE</code> when you do not need names, or
+<code>gly_pseudonymize()</code> afterwards:</p>
+<div class="sourceCode" id="cb18"><pre class="code"><code class="sourceCode r"><span id="cb18-1">p <span class="ot">&lt;-</span> <span class="fu">gly_pseudonymize</span>(<span class="fu">data.frame</span>(<span class="at">platform =</span> <span class="st">&quot;x&quot;</span>, <span class="at">id =</span> <span class="fu">c</span>(<span class="st">&quot;1&quot;</span>, <span class="st">&quot;2&quot;</span>), <span class="at">author =</span> <span class="fu">c</span>(<span class="st">&quot;ada&quot;</span>, <span class="st">&quot;ben&quot;</span>),</span>
+<span id="cb18-2">                                 <span class="at">replyto =</span> <span class="fu">c</span>(<span class="st">&quot;&quot;</span>, <span class="st">&quot;1&quot;</span>), <span class="at">text =</span> <span class="fu">c</span>(<span class="st">&quot;Hello&quot;</span>, <span class="st">&quot;@ada I agree&quot;</span>)))</span>
+<span id="cb18-3">p</span>
+<span id="cb18-4"><span class="co">#&gt;   platform    id  author replyto             text</span></span>
+<span id="cb18-5"><span class="co">#&gt; 1        x post1 p000001                    Hello</span></span>
+<span id="cb18-6"><span class="co">#&gt; 2        x post2 p000002   post1 @someone I agree</span></span></code></pre></div>
+<p>It does not make data anonymous: the words themselves can be searched
+for, and it cannot find every name in a text. What you may collect and
+analyse depends on the terms of each source, on data protection law and
+on the ethics review of your institution.</p>
+</div>
+</div>
+<footer>Thomas U. Grund, RWTH Aachen University. Free software under <a href="licence.html">GPL-3</a>.</footer>
+</main></div>
+<script src="copy.js?v=4"></script>
+</body></html>

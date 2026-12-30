@@ -1,50 +1,190 @@
 ---
-title: "Collecting texts with gleanly"
+title: "Collecting texts with gleanly: a worked example"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Collecting texts with gleanly}
+  %\VignetteIndexEntry{Collecting texts with gleanly: a worked example}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
 
 ```{r, include = FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
 ```
 
-One function, `gleanly()`, collects from every source and returns a data frame with the same columns.
-You say the source and exactly one thing to collect. `gly_sources()` lists what each source offers and
-which key it needs.
+This example follows one question from start to end: **how did members of the British House of Commons talk about
+housing in late 2026?** You need no key and no account. You need only base R and gleanly.
+
+The collection step was run once and its result saved with the package, so that this page always shows the same
+numbers. Run the calls yourself to get newer speeches.
 
 ```{r}
 library(gleanly)
-head(gly_sources(), 8)
 ```
 
-## A first collection, without a network
+## 1. Choose a source
 
-The UN General Debate corpus and ParlaMint are files you have on your computer. Here two small made-up files
-stand in for the corpus:
+One function, `gleanly()`, collects from every source and returns a data frame with the same columns. You say
+the source and what to look for. `gly_sources()` lists what each source offers and which key it needs.
 
 ```{r}
-dir <- tempfile()
-dir.create(dir)
-writeLines("We meet in the cause of peace.", file.path(dir, "NOR_78_2023.txt"))
-writeLines("Trade must be fair.", file.path(dir, "KEN_78_2023.txt"))
-d <- gleanly("ungd", folder = dir)
-d[, c("author", "date", "title", "text")]
+s <- gly_sources()
+nrow(s)
+s[1:8, c("source", "key")]
 ```
 
-## From the web
+## 2. Try it small
 
-The calls below send requests, so they are not run when this page is built.
+Always start with a few texts and read them. It takes seconds and shows whether the source gives what you think.
 
 ```{r, eval = FALSE}
-d <- gleanly("hackernews", search = "stata", limit = 50)
-d <- gleanly("mastodon", server = "mastodon.social", hashtag = "rstats", limit = 200)
-d <- gleanly("bluesky", account = "bsky.app", limit = 100)
-d <- gleanly("federalregister", search = "artificial intelligence", since = "2026-01-01")
-d <- gleanly("arxiv", search = "text analysis", limit = 100)
+d <- gleanly("hansard", search = "housing", house = "commons", limit = 20)
+View(d)
+```
+
+## 3. Collect
+
+```{r, eval = FALSE}
+d <- gleanly("hansard", search = "housing", house = "commons",
+             since = "2026-09-01", until = "2026-12-18", limit = 800)
+```
+
+```{r, include = FALSE}
+d <- readRDS("hansard_housing.rds")    # the saved result of the call above
+```
+
+```{r}
+dim(d)
+names(d)
+```
+
+One row is one spoken contribution. Columns a source does not fill stay empty.
+
+*Contains Parliamentary information licensed under the Open Parliament Licence v3.0.*
+
+## 4. Check what arrived
+
+Never skip this. First, the period:
+
+```{r}
+range(as.Date(d$date))
+table(format(d$date, "%Y-%m"))
+```
+
+We asked for September to December, but the speeches start in November. The limit of 800 was reached first: the
+newest speeches come first. To cover the whole period, raise `limit`, or collect month by month.
+
+Second, how long the texts are. A search finds every contribution that holds the word, including short
+interventions.
+
+```{r}
+d$words <- lengths(strsplit(d$text, "[[:space:]]+"))
+summary(d$words)
+hist(d$words[d$words <= 2000], breaks = 40, main = "Contributions of up to 2,000 words", xlab = "words",
+     col = "grey70", border = "white")
+```
+
+Look at the extremes too. The longest one here is not a speech but the chair reading out new clauses of a bill:
+
+```{r}
+i <- which.max(d$words)
+d$words[i]
+cat(substr(d$text[i], 1, 200), "...\n")
+```
+
+Third, read some. Here is the start of the newest one:
+
+```{r}
+cat(d$author[1], "-", trimws(d$title[1]), "\n")
+cat(substr(d$text[1], 1, 300), "...\n")
+```
+
+## 5. Fill what is missing
+
+`party` is filled only where the speaker's label in Hansard ends in a party abbreviation, usually the first
+time someone speaks in a debate.
+
+```{r}
+mean(d$party == "")
+```
+
+The same person is often labelled elsewhere in the collection, so we can carry the label over:
+
+```{r}
+known <- d[d$party != "", c("author", "party")]
+known <- known[!duplicated(known$author), ]
+d$party2 <- known$party[match(d$author, known$author)]
+d$party2[d$party2 %in% "Lab/Co-op"] <- "Lab"
+mean(is.na(d$party2))
+table(d$party2, useNA = "ifany")
+```
+
+Those still missing were never labelled here; many are ministers or the chair. Do not treat them as a party, and
+say in your report how many there are.
+
+## 6. A first look at the words
+
+Take the contributions of at least 50 words and ask which share mentions a few themes:
+
+```{r}
+x <- d[d$words >= 50 & d$party2 %in% c("Lab", "Con", "LD"), ]
+x$party2 <- factor(x$party2, levels = c("Lab", "Con", "LD"))
+table(x$party2)
+
+themes <- c(rent = "\\brent(s|al|ers?|ing)?\\b", building = "\\bbuil(d|ds|ding|t)\\b",
+            homelessness = "\\bhomeless", affordability = "\\bafford")
+share <- sapply(themes, function(p) tapply(grepl(p, x$text, ignore.case = TRUE), x$party2, mean))
+round(100 * share)
+barplot(100 * share, beside = TRUE, legend.text = rownames(share), ylab = "% of contributions",
+        args.legend = list(x = "topleft", bty = "n"), ylim = c(0, 100 * max(share) * 1.25))
+```
+
+This counts words, not positions: two parties can both mention rents and say opposite things. Read examples before
+you interpret a difference.
+
+```{r}
+hit <- grep(themes["homelessness"], x$text, ignore.case = TRUE)[1]
+at <- regexpr("homeless", x$text[hit], ignore.case = TRUE)
+cat(x$author[hit], ": ...", substr(x$text[hit], max(1, at - 120), at + 160), "...\n", sep = "")
+```
+
+## 7. Save your work
+
+```{r, eval = FALSE}
+saveRDS(d, "housing.rds")                                   # keeps everything, for R
+write.csv(d, "housing.csv", row.names = FALSE, fileEncoding = "UTF-8")   # for other programs
+```
+
+Note the command, the date you ran it and the version of gleanly (`packageVersion("gleanly")`). Services change
+and speeches are corrected, so the same command can give slightly different data later.
+
+For long collections, keep every answer in a folder. If the connection breaks, run the same call with
+`resume = TRUE`; `update = TRUE` later adds what is new.
+
+```{r, eval = FALSE}
+d <- gleanly("hansard", search = "housing", house = "commons", limit = 5000, saving = "housing_folder")
+d <- gleanly("hansard", search = "housing", house = "commons", limit = 5000, saving = "housing_folder",
+             resume = TRUE)   # only if the first run broke off
+```
+
+Choose the limit you need from the start: a folder that is complete is not extended by `resume`.
+
+## 8. What this sample is not
+
+- It holds contributions that contain the word "housing", not all that was said about homes.
+- It is the newest 800 of the period, not a random sample of it.
+- Frequent speakers, such as ministers answering questions, weigh more.
+- Speeches in parliament are not what the public thinks.
+
+## Other sources
+
+The same steps work elsewhere. These send requests, so they are not run here.
+
+```{r, eval = FALSE}
 d <- gleanly("bundestag", latest = TRUE, sittings = 1)
+d <- gleanly("hackernews", search = "spreadsheet", limit = 200)
+d <- gleanly("mastodon", server = "mastodon.social", hashtag = "rstats", limit = 200)
+d <- gleanly("federalregister", search = "artificial intelligence", since = "2026-01-01")
+d <- gleanly("openalex", search = "text analysis", limit = 200)
 ```
 
 ## Keys and logins
@@ -59,33 +199,18 @@ d <- gleanly("youtube", thread = "jNQXAC9IVRw")
 
 A key is sent only to its own service and is never stored in your data or in a saved collection.
 
-## Keeping, resuming and updating a collection
-
-With `saving`, every answer is kept in a folder.
-
-```{r, eval = FALSE}
-d <- gleanly("bluesky", account = "bsky.app", saving = "bsky", limit = 500)
-d <- gleanly("bluesky", account = "bsky.app", saving = "bsky", limit = 2000, resume = TRUE)
-gly_status("bsky")
-d <- gly_update("bsky")    # what is new
-d <- gly_read("bsky", pseudonymize = TRUE)
-```
-
-Other sources can be resumed too: with `saving`, every answer is kept until the collection is complete, and a run that broke off is carried on with `resume = TRUE`. `update = TRUE` adds what is new to what is kept.
-The folders are not interchangeable with those of the Stata package.
-
 ## Personal data
 
-Posts are personal data, also when they are public. `pseudonymize = TRUE` (or `gly_pseudonymize()`) replaces
-names in the author columns and in the texts, and removes links and profile names. It does not make data
-anonymous: the words themselves can be searched for. The pseudonym numbering differs from the Stata package's.
+Posts are personal data, also when they are public. Speeches in parliament are public acts of public figures;
+a comment under a video is not. Use `pseudonymize = TRUE` when you do not need names, or `gly_pseudonymize()`
+afterwards:
 
 ```{r}
 p <- gly_pseudonymize(data.frame(platform = "x", id = c("1", "2"), author = c("ada", "ben"),
                                  replyto = c("", "1"), text = c("Hello", "@ada I agree")))
 p
-gly_attributes(p)
 ```
 
-What you may collect and analyse depends on the terms of each source, on data protection law and on the
+It does not make data anonymous: the words themselves can be searched for, and it cannot find every name in a
+text. What you may collect and analyse depends on the terms of each source, on data protection law and on the
 ethics review of your institution.
