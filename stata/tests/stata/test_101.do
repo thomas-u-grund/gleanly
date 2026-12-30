@@ -22,6 +22,10 @@ gleanly hansard, search(homes) pause(0) clear
 sort id
 assert _N == 3 & party[1] == "Lab" & party[2] == "Lab" & party[3] == "Con"
 
+gleanly hansard, search(homes) limit(3) pause(0) clear
+sort id
+assert party[3] == "LD" | party[3] == "Con"
+
 gleanly openalex, search(text as data) since(2024-01-01) until(2024-12-31) titleabstract pause(0) clear
 assert _N == 1 & text == "" & title == "Only a title"
 capture gleanly hansard, search(x) titleabstract clear

@@ -268,6 +268,14 @@ program define _gly_docs, rclass
             local next `"`r(next)'"'
             local appending 1
             local total = `total' + `got'
+            * who spoke, by number: kept aside for the parties
+            if "`kind'" == "hansard.spoken" {
+                global GLY_IN : copy local page
+                global GLY_OUT : copy local who
+                global GLY_SERVER items=Results;id=ContributionExtId;author=MemberId
+                _gly_posts map.hansard `="`skip'" != "0"'
+                macro drop GLY_IN GLY_OUT GLY_SERVER
+            }
 
             if `total' >= `limit' global GLY_CUT 1
             if !`got' | `total' >= `limit' | `requests' >= 1000 continue, break
@@ -276,13 +284,6 @@ program define _gly_docs, rclass
             if "`sinced'" != "" {
                 mata: st_local("older", strofreal(_gly_allolder(st_local("page"), `sinced')))
                 if `older' continue, break
-            }
-            if "`kind'" == "hansard.spoken" {
-                global GLY_IN : copy local page
-                global GLY_OUT : copy local who
-                global GLY_SERVER items=Results;id=ContributionExtId;author=MemberId
-                _gly_posts map.hansard `="`skip'" != "0"'
-                macro drop GLY_IN GLY_OUT GLY_SERVER
             }
             if "`kind'" == "hansard.spoken" {
                 local skip = `skip' + 100
