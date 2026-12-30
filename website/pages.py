@@ -303,7 +303,7 @@ def build_pages():
 <p>An option <code>name(value)</code> of Stata is the argument <code>name = "value"</code> in R; a bare option such as <code>latest</code> is <code>latest = TRUE</code>.</p>
 <div class="lang-st">%s</div><div class="lang-r">%s</div>
 """ % (table(["", "R", "Stata"], [[a, c, b] for a, b, c in [
-        ["Needs", "Stata 17 or later and the curl program of your system", "R 4.1 or later; curl, jsonlite, Rcpp; a C++17 compiler only where R builds from source (Linux, older R)"],
+        ["Needs", "Stata 17 or later and the curl program of your system", "R 4.5 or later on Windows and Mac (4.1 on Linux, with a C++17 compiler); curl, jsonlite, Rcpp"],
         ["Call", code("gleanly source, what options"), code('gleanly("source", ...)')],
         ["Result", "the dataset in memory (say <code>clear</code> or <code>append</code>)", "a data frame"],
         ["Dates", "a Stata datetime, UTC", "POSIXct, UTC"],
