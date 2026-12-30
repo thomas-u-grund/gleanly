@@ -68,11 +68,23 @@ def local_copy(prefix):
     return lang(st, r)
 
 
+def older_r():
+    """R 4.1 to 4.4 on Windows and Mac: no ready-built gleanly, so build it from GitHub."""
+    return fold("R 4.4 or older and you cannot update? Build gleanly yourself",
+                '<p>This works with R 4.1 or newer. First install a compiler, a free helper program, once:</p>'
+                '<ul><li><b>Mac:</b> open the app <b>Terminal</b> (in Applications, Utilities), type <code>xcode-select --install</code>, press Enter, and follow the window that appears.</li>'
+                '<li><b>Windows:</b> install <b>Rtools</b> for your R version from <code>cran.r-project.org/bin/windows/Rtools</code>.</li></ul>'
+                '<p>Then, in place of step 1 below, run:</p>'
+                + block('install.packages("remotes")\nremotes::install_github("%s", subdir = "r")' % OWNER, "R")
+                + see("* DONE (gleanly)"), "older")
+
+
 def need(prefix):
     st = ('<ul><li><b>Stata 17 or newer.</b> Check: type this in the Command window.</li></ul>' + block("display c(stata_version)", "Stata")
           + see("19.5") + '<p>Any number from 17 upwards is fine.</p><ul><li><b>An internet connection.</b></li></ul>')
     r = ('<ul><li><b>R 4.5 or newer on Windows and Mac</b> (on Linux, 4.1 or newer). Check: type this in the Console.</li></ul>' + block("R.version.string", "R")
-         + see('[1] "R version 4.6.0 (2026-04-24)"') + '<p>On Windows or a Mac with R 4.4 or older, install the current R from <code>cran.r-project.org</code> first.</p>'
+         + see('[1] "R version 4.6.0 (2026-04-24)"') + '<p>On Windows or a Mac with R 4.4 or older, the easiest way is to install the current R from <code>cran.r-project.org</code>. '
+         'If you cannot, build gleanly yourself (below).</p>' + older_r() + ''
          '<ul><li><b>No other programs on Windows and Mac</b>: gleanly comes ready-built.</li>'
          '<li><b>Linux only:</b> R builds gleanly on your computer, so install a C++ compiler once (on Ubuntu: <code>sudo apt install build-essential libcurl4-openssl-dev</code>).</li>'
          '<li><b>An internet connection.</b></li></ul>')
@@ -89,7 +101,7 @@ def install_step(prefix):
          + '<p>On Linux the last line is <code>* DONE (gleanly)</code> instead.</p>'
          + else_(("<code>ERROR: compilation failed for package ‘gleanly’</code>", "The compiler is missing (Linux, or an older R): see &quot;Before you start&quot;."),
                  ("<code>package ‘gleanly’ was built under R version ...</code>", "Only a note. Go on."),
-                 ("<code>Package which is only available in source form ... These will not be installed</code>", "Your R is older than 4.5. Install the current R and repeat this step."),
+                 ("<code>Package which is only available in source form ... These will not be installed</code>", 'Your R is older than 4.5. Install the current R and repeat this step, or <a href="#older">build gleanly yourself</a>.'),
                  ("A question whether to update other packages", "Press Enter to skip.")))
     return lang(st, r)
 
