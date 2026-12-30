@@ -69,12 +69,15 @@ def local_copy(prefix):
 
 
 def older_r():
-    """R 4.1 to 4.4 on Windows and Mac: no ready-built gleanly, so build it from GitHub."""
-    return fold("R 4.4 or older and you cannot update? Build gleanly yourself",
-                '<p>This works with R 4.1 or newer. First install a compiler, a free helper program, once:</p>'
+    """The route for Linux and for R 4.1 to 4.4 on Windows and Mac: R builds gleanly, so a compiler is needed."""
+    return fold("R 4.4 or older, or Linux?",
+                '<p>The easiest way on Windows and Mac is to install the current R from <code>cran.r-project.org</code> and use the line above. '
+                'On Linux, or if you cannot update, R builds gleanly on your computer. This works with R 4.1 or newer.</p>'
+                '<p><b>First</b>, install a compiler, a free helper program, once:</p>'
                 '<ul><li><b>Mac:</b> open the app <b>Terminal</b> (in Applications, Utilities), type <code>xcode-select --install</code>, press Enter, and follow the window that appears.</li>'
-                '<li><b>Windows:</b> install <b>Rtools</b> for your R version from <code>cran.r-project.org/bin/windows/Rtools</code>.</li></ul>'
-                '<p>Then, in place of step 1 below, run:</p>'
+                '<li><b>Windows:</b> install <b>Rtools</b> for your R version from <code>cran.r-project.org/bin/windows/Rtools</code>.</li>'
+                '<li><b>Linux</b> (Ubuntu): <code>sudo apt install build-essential libcurl4-openssl-dev</code></li></ul>'
+                '<p><b>Then</b> run:</p>'
                 + block('install.packages("remotes")\nremotes::install_github("%s", subdir = "r")' % OWNER, "R")
                 + see("* DONE (gleanly)"), "older")
 
@@ -82,12 +85,8 @@ def older_r():
 def need(prefix):
     st = ('<ul><li><b>Stata 17 or newer.</b> Check: type this in the Command window.</li></ul>' + block("display c(stata_version)", "Stata")
           + see("19.5") + '<p>Any number from 17 upwards is fine.</p><ul><li><b>An internet connection.</b></li></ul>')
-    r = ('<ul><li><b>R 4.5 or newer on Windows and Mac</b> (on Linux, 4.1 or newer). Check: type this in the Console.</li></ul>' + block("R.version.string", "R")
-         + see('[1] "R version 4.6.0 (2026-04-24)"') + '<p>On Windows or a Mac with R 4.4 or older, the easiest way is to install the current R from <code>cran.r-project.org</code>. '
-         'If you cannot, build gleanly yourself (below).</p>' + older_r() + ''
-         '<ul><li><b>No other programs on Windows and Mac</b>: gleanly comes ready-built.</li>'
-         '<li><b>Linux only:</b> R builds gleanly on your computer, so install a C++ compiler once (on Ubuntu: <code>sudo apt install build-essential libcurl4-openssl-dev</code>).</li>'
-         '<li><b>An internet connection.</b></li></ul>')
+    r = ('<ul><li><b>R</b>, in a recent version. <code>R.version.string</code> in the Console shows yours: 4.5 or newer is ready to go '
+         '(older, or Linux: see under step 1).</li><li><b>An internet connection.</b></li></ul>')
     return lang(st, r)
 
 
@@ -98,11 +97,11 @@ def install_step(prefix):
     st = (where(WHERE_ST) + block(ST_PUBLIC, "Stata") + see("installation complete.")
           + else_(("<code>all files already exist and are up to date</code>", "gleanly is already installed. Go on.")))
     r = (where(WHERE_R) + block(R_PUBLIC, "R") + see("The downloaded binary packages are in ...")
-         + '<p>On Linux the last line is <code>* DONE (gleanly)</code> instead.</p>'
-         + else_(("<code>ERROR: compilation failed for package ‘gleanly’</code>", "The compiler is missing (Linux, or an older R): see &quot;Before you start&quot;."),
+         + else_(("<code>Package which is only available in source form ... These will not be installed</code>", 'Your R is older than 4.5: open the box below.'),
+                 ("<code>ERROR: compilation failed for package ‘gleanly’</code>", "The compiler is missing: open the box below."),
                  ("<code>package ‘gleanly’ was built under R version ...</code>", "Only a note. Go on."),
-                 ("<code>Package which is only available in source form ... These will not be installed</code>", 'Your R is older than 4.5. Install the current R and repeat this step, or <a href="#older">build gleanly yourself</a>.'),
-                 ("A question whether to update other packages", "Press Enter to skip.")))
+                 ("A question whether to update other packages", "Press Enter to skip."))
+         + older_r())
     return lang(st, r)
 
 
@@ -421,7 +420,7 @@ R_ERRORS = [
     ("there is no package called ‘gleanly’", "gleanly is not installed.", 'Do the <a href="index.html#path">installation</a>.', "library(gleanly)"),
     ("package ‘gleanly’ is not available for this version of R", "R did not find gleanly where it looked.", "Copy the whole installation line, with <code>repos = ...</code>, and check your connection.", 'install.packages("gleanly")'),
     ("Warning: invalid package ‘r’", "R is not in the folder gleanly-main.", "Set the working directory to gleanly-main; <code>getwd()</code> shows it.", 'install.packages("r", repos = NULL, type = "source")'),
-    ("ERROR: compilation failed for package ‘gleanly’", "The compiler is missing or broken.", 'Install it: see <a href="index.html#need">what you need</a>.', "install.packages(...)"),
+    ("ERROR: compilation failed for package ‘gleanly’", "The compiler is missing or broken.", 'Install it: see <a href="index.html#older">R 4.4 or older, or Linux</a>.', "install.packages(...)"),
     ("unexpected symbol", "A comma or bracket is missing.", "Compare your line with the example.", 'd <- gleanly("hackernews" search = "spreadsheet")'),
     ("unexpected input", "Curly quotes “ ” copied from a word processor or web page.", "Replace them with straight quotes.", "d <- gleanly(“hackernews”, search = “spreadsheet”)"),
     ("object 'spreadsheet' not found", "Quotes are missing around a word.", 'Write <code>search = "spreadsheet"</code>.', 'd <- gleanly("hackernews", search = spreadsheet)'),
