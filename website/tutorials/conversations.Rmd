@@ -1,5 +1,5 @@
 ---
-title: "Tutorial: who replies to whom in a discussion"
+title: "How people reply to each other"
 output: rmarkdown::html_vignette
 ---
 
@@ -11,17 +11,31 @@ options(width = 90)
 **Question:** what does a discussion look like? Do a few comments draw most of the replies, how deep do exchanges go,
 and do people answer each other back? You need no key and no account.
 
-You will learn to collect a whole thread, to rebuild its reply tree from the columns `id` and `replyto`, and to turn
-it into a network of who answers whom.
+A single open question makes a good case: everyone starts from the same prompt, so what follows shows how people react
+to each other. The same steps work for comments under a video or a post: choose a source, try it, collect the whole
+thread, check it, measure its shape, save, and say what the data cannot tell you.
 
-## Collect one thread
+```{r}
+library(gleanly)
+```
 
-The example is a thread on Hacker News, a discussion site: "Ask HN: What's your optimistic take on software
+## 1. Choose a source
+
+You need a source that says which comment answers which. Without that you have a pile of comments, not a discussion.
+Hacker News, a discussion site, records it for every comment and needs no key.
+
+## 2. Try it small
+
+Open the thread in your browser first and read some of it. Is it a discussion, or a list of separate answers? Is it
+small enough that you can check your results by eye? A thread of a couple of hundred comments is a good size to learn on.
+
+## 3. Collect
+
+The example is the thread "Ask HN: What's your optimistic take on software
 engineering going forward?". `thread =` takes the number in the page's address. `pseudonymize = TRUE` replaces
 account names by codes right away. For a study of the *structure* of a discussion, you do not need names.
 
 ```{r, eval = FALSE}
-library(gleanly)
 d <- gleanly("hackernews", thread = "51088098", pseudonymize = TRUE)
 ```
 ```{r, include = FALSE}
@@ -38,13 +52,15 @@ With `pseudonymize = TRUE` the ids are replaced as well (`post1`, `post2`, ...),
 This is all you need to know the shape of the discussion. Every row has its own `id`. `replyto` holds the `id` of the
 text it answers, and is empty for the post that started the thread.
 
-Check that the tree is complete: every parent should be in the data.
+## 4. Check what arrived
+
+Every later step follows the links between comments, so first check that the tree is complete: every parent should be in the data.
 
 ```{r}
 all(d$replyto == "" | d$replyto %in% d$id)
 ```
 
-## How deep does it go?
+## 5. How deep does it go?
 
 The depth of a comment is the number of steps up to the first post. We follow `replyto` upwards until nothing is left:
 
@@ -63,7 +79,7 @@ barplot(table(depth), xlab = "steps below the first post", ylab = "texts", col =
 Depth 1 is a direct answer to the question: 73 texts here. The other 103 comments are people talking to each other,
 in exchanges up to seven steps long.
 
-## Which comments started exchanges?
+## 6. Which comments started exchanges?
 
 ```{r}
 direct <- table(factor(d$replyto[d$replyto != ""], levels = d$id))
@@ -84,7 +100,7 @@ head(c(branch), 5)
 round(sum(head(branch, 5)) / sum(branch), 2)    # share of all comments in the five largest branches
 ```
 
-## Who answers whom
+## 7. Who answers whom
 
 Put the author of the parent next to the author of each reply. The result is an edge list, the usual form of network
 data.
@@ -109,7 +125,7 @@ table(pmin(activity, 4))                        # texts per person (4 means 4 or
 So about one pair in five answered in both directions, and most people wrote only once. That is a discussion made
 mostly of single contributions, with a few real exchanges.
 
-## Join the text being answered
+## 8. Read replies next to what they answer
 
 For coding replies, for instance as agreement or disagreement, you usually need to see what was answered:
 
@@ -118,15 +134,27 @@ d$parent_text <- d$text[parent]
 sum(!is.na(d$parent_text))
 ```
 
-`write.csv(d, "thread.csv", row.names = FALSE, fileEncoding = "UTF-8")` gives you a table to code by hand.
+## 9. Save your work
 
-## What you can and cannot conclude
+Comments get edited and deleted, so keep what you collected and note the date. The `.csv` file is a table you can code
+by hand.
+
+```{r, eval = FALSE}
+saveRDS(d, "thread.rds")
+write.csv(d, "thread.csv", row.names = FALSE, fileEncoding = "UTF-8")
+```
+
+## 10. What this sample is not
+
+Write this down before you interpret anything.
 
 - One thread is a case, not a sample of discussions.
 - Deleted and hidden comments may be missing.
 - Readers who do not write are invisible.
 - Pseudonyms are not anonymity: a quoted sentence can be searched for. Do not publish quotations without thinking
   this through.
+
+## Other sources
 
 **Next steps:** collect several threads and compare their shape. The same columns come from other sources with
 `thread =`, such as Bluesky, Mastodon, Lemmy and YouTube (which needs a free key).

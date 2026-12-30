@@ -1,5 +1,5 @@
 ---
-title: "Tutorial: how a research topic grows"
+title: "How research on text as data grew"
 output: rmarkdown::html_vignette
 ---
 
@@ -11,17 +11,36 @@ options(width = 90)
 **Question:** how has research using the phrase "text as data" grown, and where is it published? You need no key and
 no account. The data come from OpenAlex, an open index of research.
 
-You will learn to collect a complete result set with a saved, resumable run, to check what a search really matched,
-and to count by year and journal.
+Counting publications is a common first step in a literature review, and it is easy to get wrong. This case shows why:
+choose a source, try it, collect everything, check what matched, compare with a baseline, save, and say what the data
+cannot tell you.
 
-## Collect everything, and keep it
+```{r}
+library(gleanly)
+```
+
+## 1. Choose a source
+
+To count research you need an index that covers many publishers and gives a date for each work. OpenAlex is open and
+needs no key for a modest collection; without one it allows only a limited number of requests a day, shared by everyone
+on your network. A free key raises that (see [Keys and logins](keys.html)).
+
+## 2. Try it small
+
+Look at twenty results first. Are they about what you mean? Do they have abstracts and dates?
+
+```{r, eval = FALSE}
+d <- gleanly("openalex", search = "\"text as data\"", limit = 20)
+View(d[, c("date", "title", "category")])
+```
+
+## 3. Collect everything, and keep it
 
 A trend needs *all* results, not the first few hundred: results are ordered by relevance, so a cut-off list is not a
 fair sample of years. We set `limit` well above what we expect and check afterwards that the run reached the end.
 `saving` keeps every answer in a folder, so a broken connection costs nothing.
 
 ```{r, eval = FALSE}
-library(gleanly)
 d <- gleanly("openalex", search = "\"text as data\"", since = "2015-01-01", until = "2025-12-31",
              limit = 8000, saving = "openalex_tad")
 # if it broke off, run the same line with resume = TRUE
@@ -36,7 +55,7 @@ d$year <- as.integer(substr(format(d$date), 1, 4))
 table(d$year)
 ```
 
-## Check what the search matched
+## 4. Check what arrived
 
 Read some titles. A search engine matches more than you may think: it can look beyond titles and abstracts and treat
 words loosely. So test the phrase yourself:
@@ -58,7 +77,7 @@ plot(2015:2025, counts[2, ], type = "b", pch = 16, xlab = "year", ylab = "works 
 
 Works with the phrase went from 4 in 2015 to 76 in 2025.
 
-## Is it growth, or just more publishing?
+## 5. Is it growth, or just more publishing?
 
 Research output grows in general, and databases add older work over time. A rising count alone does not show that a
 topic has become *relatively* more common. One rough comparison is the share of the strict set within all results:
@@ -70,7 +89,7 @@ round(100 * counts[2, ] / counts[1, ], 1)
 The share rose from about 2 to about 10 per cent, so the phrase grew faster than the wider set of results.
 For a paper, compare with a proper baseline, such as all works in the same fields and years.
 
-## Where it appears
+## 6. Where it appears
 
 For OpenAlex, `category` holds the journal or other place of publication, and `likes` the number of citations.
 
@@ -82,7 +101,7 @@ data.frame(year = top$year, citations = top$likes, title = substr(top$title, 1, 
 
 Older works have had longer to be cited, so compare citations only within a year.
 
-## Missing abstracts
+## 7. Missing abstracts
 
 ```{r}
 mean(d$text == d$title)        # share of results with no abstract
@@ -91,7 +110,18 @@ mean(d$text == d$title)        # share of results with no abstract
 Where OpenAlex has no abstract, `text` holds the title. Such a work can only match on its title. If abstracts are missing more often in some years or fields,
 your counts are biased in the same direction.
 
-## What you can and cannot conclude
+## 8. Save your work
+
+The index changes every day. Keep the table you counted, with the date.
+
+```{r, eval = FALSE}
+saveRDS(d, "text_as_data.rds")
+write.csv(d, "text_as_data.csv", row.names = FALSE, fileEncoding = "UTF-8")
+```
+
+## 9. What this sample is not
+
+Write this down before you interpret anything.
 
 - The count is of one phrase. Much research analyses text without using it.
 - OpenAlex is broad but not complete, and it changes. Note the date of your collection.
@@ -100,5 +130,7 @@ your counts are biased in the same direction.
 ```{r}
 sum(duplicated(tolower(s$title)))
 ```
+
+## Other sources
 
 **Next steps:** try your own phrase, or use `pubmed`, `crossref` or `arxiv` and compare what each one finds.

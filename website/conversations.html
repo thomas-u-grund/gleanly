@@ -1,36 +1,48 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Who replies to whom - gleanly</title><meta property="og:type" content="website"><meta property="og:site_name" content="gleanly"><meta property="og:title" content="Who replies to whom - gleanly"><meta property="og:description" content="Collect texts from the web as data: posts, comments, reviews, speeches, documents and abstracts, in R."><meta property="og:image" content="https://thomas-u-grund.github.io/gleanly/img/card-r.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="627"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="style.css?v=9"><link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png"><link rel="apple-touch-icon" href="img/favicon-180.png">
+<title>How people reply to each other - gleanly</title><meta property="og:type" content="website"><meta property="og:site_name" content="gleanly"><meta property="og:title" content="How people reply to each other - gleanly"><meta property="og:description" content="Collect texts from the web as data: posts, comments, reviews, speeches, documents and abstracts, in R."><meta property="og:image" content="https://thomas-u-grund.github.io/gleanly/img/card-r.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="627"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="style.css?v=9"><link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png"><link rel="apple-touch-icon" href="img/favicon-180.png">
 <script>(function(){var l=null;try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("gly-lang2")}catch(e){}document.documentElement.dataset.lang=l==="st"?"st":"r"})()</script></head>
 <body>
 <header class="top"><a class="brand" href="index.html"><img class="logo lang-st" src="img/logo.png" alt=""><img class="logo lang-r" src="img/hero.png" alt=""><span>gleanly</span></a><a class="gh" href="https://github.com/thomas-u-grund/gleanly">GitHub</a><div class="switch"><button type="button" data-set="st" class="lang-r">Stata version</button><button type="button" data-set="r" class="lang-st">Back to R</button></div><button class="menu" aria-expanded="false">Menu</button></header>
-<div class="frame"><nav class="side"><a href="index.html">Start here</a><a href="choose.html">Sources</a><a href="larger.html">Larger collections</a><a href="keys.html">Keys and logins</a><a href="troubleshooting.html">Troubleshooting</a><a href="ethics.html">Terms and data protection</a><a href="news.html">What's new</a><a href="about.html">About and contact</a><div class="group">Tutorials</div><a href="example.html">How MPs talk about housing</a><a href="parliament.html">Parliament speeches</a><a href="conversations.html" class="here">Replies in a discussion</a><a href="literature.html">A research topic over time</a><div class="group">Reference</div><a href="reference.html">Commands</a><a href="options.html">Options</a><a href="data.html">Columns</a><a href="limits.html">Limits</a></nav>
+<div class="frame"><nav class="side"><a href="index.html">Start here</a><a href="choose.html">Sources</a><a href="larger.html">Larger collections</a><a href="keys.html">Keys and logins</a><a href="troubleshooting.html">Troubleshooting</a><a href="ethics.html">Terms and data protection</a><a href="news.html">What's new</a><a href="about.html">About and contact</a><div class="group">Tutorials</div><a href="example.html">How MPs talk about housing</a><a href="parliament.html">What German parties talk about</a><a href="conversations.html" class="here">How people reply to each other</a><a href="literature.html">How research on text as data grew</a><div class="group">Reference</div><a href="reference.html">Commands</a><a href="options.html">Options</a><a href="data.html">Columns</a><a href="limits.html">Limits</a></nav>
 <main>
-<h1>Who replies to whom</h1><p class="note lang-st">This tutorial is in R. In Stata, start with <a href="index.html">Start here</a> and <a href="larger.html">Larger collections</a>.</p><div class="vig"><p><strong>Question:</strong> what does a discussion look like? Do a few
+<h1>How people reply to each other</h1><p class="note lang-st">This tutorial is in R. In Stata, start with <a href="index.html">Start here</a> and <a href="larger.html">Larger collections</a>.</p><div class="vig"><p><strong>Question:</strong> what does a discussion look like? Do a few
 comments draw most of the replies, how deep do exchanges go, and do
 people answer each other back? You need no key and no account.</p>
-<p>You will learn to collect a whole thread, to rebuild its reply tree
-from the columns <code>id</code> and <code>replyto</code>, and to turn
-it into a network of who answers whom.</p>
-<div><nav class="toc">On this page: <a href="#collect-one-thread">Collect one thread</a> · <a href="#how-deep-does-it-go">How deep does it go?</a> · <a href="#which-comments-started-exchanges">Which comments started exchanges?</a> · <a href="#who-answers-whom">Who answers whom</a> · <a href="#join-the-text-being-answered">Join the text being answered</a> · <a href="#what-you-can-and-cannot-conclude">What you can and cannot conclude</a></nav><h2 id="collect-one-thread">Collect one thread</h2>
-<p>The example is a thread on Hacker News, a discussion site: “Ask HN:
-What’s your optimistic take on software engineering going forward?”.
-<code>thread =</code> takes the number in the page’s address.
-<code>pseudonymize = TRUE</code> replaces account names by codes right
-away. For a study of the <em>structure</em> of a discussion, you do not
-need names.</p>
-<div class="sourceCode" id="cb1"><pre class="code"><code class="sourceCode r"><span id="cb1-1"><span class="fu">library</span>(gleanly)</span>
-<span id="cb1-2">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;hackernews&quot;</span>, <span class="at">thread =</span> <span class="st">&quot;51088098&quot;</span>, <span class="at">pseudonymize =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
-<div class="sourceCode" id="cb2"><pre class="code"><code class="sourceCode r"><span id="cb2-1"><span class="fu">dim</span>(d)</span>
-<span id="cb2-2"><span class="co">#&gt; [1] 177  25</span></span>
-<span id="cb2-3">d[<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="fu">c</span>(<span class="st">&quot;id&quot;</span>, <span class="st">&quot;replyto&quot;</span>, <span class="st">&quot;author&quot;</span>)]</span>
-<span id="cb2-4"><span class="co">#&gt;      id replyto  author</span></span>
-<span id="cb2-5"><span class="co">#&gt; 1 post1         p000044</span></span>
-<span id="cb2-6"><span class="co">#&gt; 2 post2   post1 p000102</span></span>
-<span id="cb2-7"><span class="co">#&gt; 3 post3   post1 p000016</span></span>
-<span id="cb2-8"><span class="co">#&gt; 4 post4   post2 p000016</span></span>
-<span id="cb2-9"><span class="co">#&gt; 5 post5   post1 p000018</span></span>
-<span id="cb2-10"><span class="co">#&gt; 6 post6   post2 p000018</span></span></code></pre></div>
+<p>A single open question makes a good case: everyone starts from the
+same prompt, so what follows shows how people react to each other. The
+same steps work for comments under a video or a post: choose a source,
+try it, collect the whole thread, check it, measure its shape, save, and
+say what the data cannot tell you.</p>
+<div class="sourceCode" id="cb1"><pre class="code"><code class="sourceCode r"><span id="cb1-1"><span class="fu">library</span>(gleanly)</span></code></pre></div>
+<div><nav class="toc">On this page: <a href="#choose-a-source">1. Choose a source</a> · <a href="#try-it-small">2. Try it small</a> · <a href="#collect">3. Collect</a> · <a href="#check-what-arrived">4. Check what arrived</a> · <a href="#how-deep-does-it-go">5. How deep does it go?</a> · <a href="#which-comments-started-exchanges">6. Which comments started exchanges?</a> · <a href="#who-answers-whom">7. Who answers whom</a> · <a href="#read-replies-next-to-what-they-answer">8. Read replies next to what they answer</a> · <a href="#save-your-work">9. Save your work</a> · <a href="#what-this-sample-is-not">10. What this sample is not</a> · <a href="#other-sources">Other sources</a></nav><h2 id="choose-a-source">1. Choose a source</h2>
+<p>You need a source that says which comment answers which. Without that
+you have a pile of comments, not a discussion. Hacker News, a discussion
+site, records it for every comment and needs no key.</p>
+</div>
+<div><h2 id="try-it-small">2. Try it small</h2>
+<p>Open the thread in your browser first and read some of it. Is it a
+discussion, or a list of separate answers? Is it small enough that you
+can check your results by eye? A thread of a couple of hundred comments
+is a good size to learn on.</p>
+</div>
+<div><h2 id="collect">3. Collect</h2>
+<p>The example is the thread “Ask HN: What’s your optimistic take on
+software engineering going forward?”. <code>thread =</code> takes the
+number in the page’s address. <code>pseudonymize = TRUE</code> replaces
+account names by codes right away. For a study of the <em>structure</em>
+of a discussion, you do not need names.</p>
+<div class="sourceCode" id="cb2"><pre class="code"><code class="sourceCode r"><span id="cb2-1">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;hackernews&quot;</span>, <span class="at">thread =</span> <span class="st">&quot;51088098&quot;</span>, <span class="at">pseudonymize =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="code"><code class="sourceCode r"><span id="cb3-1"><span class="fu">dim</span>(d)</span>
+<span id="cb3-2"><span class="co">#&gt; [1] 177  25</span></span>
+<span id="cb3-3">d[<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="fu">c</span>(<span class="st">&quot;id&quot;</span>, <span class="st">&quot;replyto&quot;</span>, <span class="st">&quot;author&quot;</span>)]</span>
+<span id="cb3-4"><span class="co">#&gt;      id replyto  author</span></span>
+<span id="cb3-5"><span class="co">#&gt; 1 post1         p000044</span></span>
+<span id="cb3-6"><span class="co">#&gt; 2 post2   post1 p000102</span></span>
+<span id="cb3-7"><span class="co">#&gt; 3 post3   post1 p000016</span></span>
+<span id="cb3-8"><span class="co">#&gt; 4 post4   post2 p000016</span></span>
+<span id="cb3-9"><span class="co">#&gt; 5 post5   post1 p000018</span></span>
+<span id="cb3-10"><span class="co">#&gt; 6 post6   post2 p000018</span></span></code></pre></div>
 <p>With <code>pseudonymize = TRUE</code> the ids are replaced as well
 (<code>post1</code>, <code>post2</code>, …), and the links between them
 are kept.</p>
@@ -38,90 +50,98 @@ are kept.</p>
 has its own <code>id</code>. <code>replyto</code> holds the
 <code>id</code> of the text it answers, and is empty for the post that
 started the thread.</p>
-<p>Check that the tree is complete: every parent should be in the
-data.</p>
-<div class="sourceCode" id="cb3"><pre class="code"><code class="sourceCode r"><span id="cb3-1"><span class="fu">all</span>(d<span class="sc">$</span>replyto <span class="sc">==</span> <span class="st">&quot;&quot;</span> <span class="sc">|</span> d<span class="sc">$</span>replyto <span class="sc">%in%</span> d<span class="sc">$</span>id)</span>
-<span id="cb3-2"><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
 </div>
-<div><h2 id="how-deep-does-it-go">How deep does it go?</h2>
+<div><h2 id="check-what-arrived">4. Check what arrived</h2>
+<p>Every later step follows the links between comments, so first check
+that the tree is complete: every parent should be in the data.</p>
+<div class="sourceCode" id="cb4"><pre class="code"><code class="sourceCode r"><span id="cb4-1"><span class="fu">all</span>(d<span class="sc">$</span>replyto <span class="sc">==</span> <span class="st">&quot;&quot;</span> <span class="sc">|</span> d<span class="sc">$</span>replyto <span class="sc">%in%</span> d<span class="sc">$</span>id)</span>
+<span id="cb4-2"><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+</div>
+<div><h2 id="how-deep-does-it-go">5. How deep does it go?</h2>
 <p>The depth of a comment is the number of steps up to the first post.
 We follow <code>replyto</code> upwards until nothing is left:</p>
-<div class="sourceCode" id="cb4"><pre class="code"><code class="sourceCode r"><span id="cb4-1">parent <span class="ot">&lt;-</span> <span class="fu">match</span>(d<span class="sc">$</span>replyto, d<span class="sc">$</span>id)        <span class="co"># the row each comment answers</span></span>
-<span id="cb4-2">depth <span class="ot">&lt;-</span> <span class="fu">integer</span>(<span class="fu">nrow</span>(d))</span>
-<span id="cb4-3">up <span class="ot">&lt;-</span> parent</span>
-<span id="cb4-4"><span class="cf">while</span> (<span class="fu">any</span>(<span class="sc">!</span><span class="fu">is.na</span>(up))) {</span>
-<span id="cb4-5">  depth <span class="ot">&lt;-</span> depth <span class="sc">+</span> <span class="sc">!</span><span class="fu">is.na</span>(up)</span>
-<span id="cb4-6">  up <span class="ot">&lt;-</span> parent[up]</span>
-<span id="cb4-7">}</span>
-<span id="cb4-8"><span class="fu">table</span>(depth)</span>
-<span id="cb4-9"><span class="co">#&gt; depth</span></span>
-<span id="cb4-10"><span class="co">#&gt;  0  1  2  3  4  5  6  7 </span></span>
-<span id="cb4-11"><span class="co">#&gt;  1 73 42 26 16 11  5  3</span></span>
-<span id="cb4-12"><span class="fu">barplot</span>(<span class="fu">table</span>(depth), <span class="at">xlab =</span> <span class="st">&quot;steps below the first post&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;texts&quot;</span>, <span class="at">col =</span> <span class="st">&quot;grey70&quot;</span>, <span class="at">border =</span> <span class="cn">NA</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="code"><code class="sourceCode r"><span id="cb5-1">parent <span class="ot">&lt;-</span> <span class="fu">match</span>(d<span class="sc">$</span>replyto, d<span class="sc">$</span>id)        <span class="co"># the row each comment answers</span></span>
+<span id="cb5-2">depth <span class="ot">&lt;-</span> <span class="fu">integer</span>(<span class="fu">nrow</span>(d))</span>
+<span id="cb5-3">up <span class="ot">&lt;-</span> parent</span>
+<span id="cb5-4"><span class="cf">while</span> (<span class="fu">any</span>(<span class="sc">!</span><span class="fu">is.na</span>(up))) {</span>
+<span id="cb5-5">  depth <span class="ot">&lt;-</span> depth <span class="sc">+</span> <span class="sc">!</span><span class="fu">is.na</span>(up)</span>
+<span id="cb5-6">  up <span class="ot">&lt;-</span> parent[up]</span>
+<span id="cb5-7">}</span>
+<span id="cb5-8"><span class="fu">table</span>(depth)</span>
+<span id="cb5-9"><span class="co">#&gt; depth</span></span>
+<span id="cb5-10"><span class="co">#&gt;  0  1  2  3  4  5  6  7 </span></span>
+<span id="cb5-11"><span class="co">#&gt;  1 73 42 26 16 11  5  3</span></span>
+<span id="cb5-12"><span class="fu">barplot</span>(<span class="fu">table</span>(depth), <span class="at">xlab =</span> <span class="st">&quot;steps below the first post&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;texts&quot;</span>, <span class="at">col =</span> <span class="st">&quot;grey70&quot;</span>, <span class="at">border =</span> <span class="cn">NA</span>)</span></code></pre></div>
 <p><img role="img" src="img/conversations-1.png" alt="Plot 1"></p>
 <p>Depth 1 is a direct answer to the question: 73 texts here. The other
 103 comments are people talking to each other, in exchanges up to seven
 steps long.</p>
 </div>
-<div><h2 id="which-comments-started-exchanges">Which comments started exchanges?</h2>
-<div class="sourceCode" id="cb5"><pre class="code"><code class="sourceCode r"><span id="cb5-1">direct <span class="ot">&lt;-</span> <span class="fu">table</span>(<span class="fu">factor</span>(d<span class="sc">$</span>replyto[d<span class="sc">$</span>replyto <span class="sc">!=</span> <span class="st">&quot;&quot;</span>], <span class="at">levels =</span> d<span class="sc">$</span>id))</span>
-<span id="cb5-2"><span class="fu">table</span>(<span class="fu">pmin</span>(direct[d<span class="sc">$</span>replyto <span class="sc">!=</span> <span class="st">&quot;&quot;</span>], <span class="dv">5</span>))       <span class="co"># direct replies per comment (5 means 5 or more)</span></span>
-<span id="cb5-3"><span class="co">#&gt; </span></span>
-<span id="cb5-4"><span class="co">#&gt;   0   1   2   3   4   5 </span></span>
-<span id="cb5-5"><span class="co">#&gt; 103  55  11   4   1   2</span></span></code></pre></div>
+<div><h2 id="which-comments-started-exchanges">6. Which comments started exchanges?</h2>
+<div class="sourceCode" id="cb6"><pre class="code"><code class="sourceCode r"><span id="cb6-1">direct <span class="ot">&lt;-</span> <span class="fu">table</span>(<span class="fu">factor</span>(d<span class="sc">$</span>replyto[d<span class="sc">$</span>replyto <span class="sc">!=</span> <span class="st">&quot;&quot;</span>], <span class="at">levels =</span> d<span class="sc">$</span>id))</span>
+<span id="cb6-2"><span class="fu">table</span>(<span class="fu">pmin</span>(direct[d<span class="sc">$</span>replyto <span class="sc">!=</span> <span class="st">&quot;&quot;</span>], <span class="dv">5</span>))       <span class="co"># direct replies per comment (5 means 5 or more)</span></span>
+<span id="cb6-3"><span class="co">#&gt; </span></span>
+<span id="cb6-4"><span class="co">#&gt;   0   1   2   3   4   5 </span></span>
+<span id="cb6-5"><span class="co">#&gt; 103  55  11   4   1   2</span></span></code></pre></div>
 <p>Most comments get no reply at all, and very few get many. To measure
 a whole branch, find for each comment the direct answer it descends from
 (the table names each branch by its row number):</p>
-<div class="sourceCode" id="cb6"><pre class="code"><code class="sourceCode r"><span id="cb6-1">top <span class="ot">&lt;-</span> <span class="fu">seq_len</span>(<span class="fu">nrow</span>(d))</span>
-<span id="cb6-2"><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(<span class="fu">max</span>(depth))) {</span>
-<span id="cb6-3">  deeper <span class="ot">&lt;-</span> depth[top] <span class="sc">&gt;</span> <span class="dv">1</span></span>
-<span id="cb6-4">  top[deeper] <span class="ot">&lt;-</span> parent[top[deeper]]</span>
-<span id="cb6-5">}</span>
-<span id="cb6-6">branch <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">table</span>(top[depth <span class="sc">&gt;=</span> <span class="dv">1</span>]), <span class="at">decreasing =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb6-7"><span class="fu">head</span>(<span class="fu">c</span>(branch), <span class="dv">5</span>)</span>
-<span id="cb6-8"><span class="co">#&gt; 11 34 24 38  5 </span></span>
-<span id="cb6-9"><span class="co">#&gt; 21 20 14 10  8</span></span>
-<span id="cb6-10"><span class="fu">round</span>(<span class="fu">sum</span>(<span class="fu">head</span>(branch, <span class="dv">5</span>)) <span class="sc">/</span> <span class="fu">sum</span>(branch), <span class="dv">2</span>)    <span class="co"># share of all comments in the five largest branches</span></span>
-<span id="cb6-11"><span class="co">#&gt; [1] 0.41</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="code"><code class="sourceCode r"><span id="cb7-1">top <span class="ot">&lt;-</span> <span class="fu">seq_len</span>(<span class="fu">nrow</span>(d))</span>
+<span id="cb7-2"><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(<span class="fu">max</span>(depth))) {</span>
+<span id="cb7-3">  deeper <span class="ot">&lt;-</span> depth[top] <span class="sc">&gt;</span> <span class="dv">1</span></span>
+<span id="cb7-4">  top[deeper] <span class="ot">&lt;-</span> parent[top[deeper]]</span>
+<span id="cb7-5">}</span>
+<span id="cb7-6">branch <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">table</span>(top[depth <span class="sc">&gt;=</span> <span class="dv">1</span>]), <span class="at">decreasing =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb7-7"><span class="fu">head</span>(<span class="fu">c</span>(branch), <span class="dv">5</span>)</span>
+<span id="cb7-8"><span class="co">#&gt; 11 34 24 38  5 </span></span>
+<span id="cb7-9"><span class="co">#&gt; 21 20 14 10  8</span></span>
+<span id="cb7-10"><span class="fu">round</span>(<span class="fu">sum</span>(<span class="fu">head</span>(branch, <span class="dv">5</span>)) <span class="sc">/</span> <span class="fu">sum</span>(branch), <span class="dv">2</span>)    <span class="co"># share of all comments in the five largest branches</span></span>
+<span id="cb7-11"><span class="co">#&gt; [1] 0.41</span></span></code></pre></div>
 </div>
-<div><h2 id="who-answers-whom">Who answers whom</h2>
+<div><h2 id="who-answers-whom">7. Who answers whom</h2>
 <p>Put the author of the parent next to the author of each reply. The
 result is an edge list, the usual form of network data.</p>
-<div class="sourceCode" id="cb7"><pre class="code"><code class="sourceCode r"><span id="cb7-1">edges <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">from =</span> d<span class="sc">$</span>author[<span class="sc">!</span><span class="fu">is.na</span>(parent)], <span class="at">to =</span> d<span class="sc">$</span>author[parent[<span class="sc">!</span><span class="fu">is.na</span>(parent)]])</span>
-<span id="cb7-2">edges <span class="ot">&lt;-</span> edges[edges<span class="sc">$</span>from <span class="sc">!=</span> edges<span class="sc">$</span>to, ]        <span class="co"># ignore people adding to their own comment</span></span>
-<span id="cb7-3"><span class="fu">head</span>(edges, <span class="dv">3</span>)</span>
-<span id="cb7-4"><span class="co">#&gt;      from      to</span></span>
-<span id="cb7-5"><span class="co">#&gt; 1 p000102 p000044</span></span>
-<span id="cb7-6"><span class="co">#&gt; 2 p000016 p000044</span></span>
-<span id="cb7-7"><span class="co">#&gt; 3 p000016 p000102</span></span>
-<span id="cb7-8"><span class="fu">c</span>(<span class="at">people =</span> <span class="fu">length</span>(<span class="fu">unique</span>(d<span class="sc">$</span>author)), <span class="at">replies =</span> <span class="fu">nrow</span>(edges))</span>
-<span id="cb7-9"><span class="co">#&gt;  people replies </span></span>
-<span id="cb7-10"><span class="co">#&gt;     117     176</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="code"><code class="sourceCode r"><span id="cb8-1">edges <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">from =</span> d<span class="sc">$</span>author[<span class="sc">!</span><span class="fu">is.na</span>(parent)], <span class="at">to =</span> d<span class="sc">$</span>author[parent[<span class="sc">!</span><span class="fu">is.na</span>(parent)]])</span>
+<span id="cb8-2">edges <span class="ot">&lt;-</span> edges[edges<span class="sc">$</span>from <span class="sc">!=</span> edges<span class="sc">$</span>to, ]        <span class="co"># ignore people adding to their own comment</span></span>
+<span id="cb8-3"><span class="fu">head</span>(edges, <span class="dv">3</span>)</span>
+<span id="cb8-4"><span class="co">#&gt;      from      to</span></span>
+<span id="cb8-5"><span class="co">#&gt; 1 p000102 p000044</span></span>
+<span id="cb8-6"><span class="co">#&gt; 2 p000016 p000044</span></span>
+<span id="cb8-7"><span class="co">#&gt; 3 p000016 p000102</span></span>
+<span id="cb8-8"><span class="fu">c</span>(<span class="at">people =</span> <span class="fu">length</span>(<span class="fu">unique</span>(d<span class="sc">$</span>author)), <span class="at">replies =</span> <span class="fu">nrow</span>(edges))</span>
+<span id="cb8-9"><span class="co">#&gt;  people replies </span></span>
+<span id="cb8-10"><span class="co">#&gt;     117     176</span></span></code></pre></div>
 <p>Do people answer back? A pair is reciprocal if each of the two has
 replied to the other at least once.</p>
-<div class="sourceCode" id="cb8"><pre class="code"><code class="sourceCode r"><span id="cb8-1">pairs <span class="ot">&lt;-</span> <span class="fu">unique</span>(edges)</span>
-<span id="cb8-2">back <span class="ot">&lt;-</span> <span class="fu">paste</span>(pairs<span class="sc">$</span>to, pairs<span class="sc">$</span>from) <span class="sc">%in%</span> <span class="fu">paste</span>(pairs<span class="sc">$</span>from, pairs<span class="sc">$</span>to)</span>
-<span id="cb8-3"><span class="fu">round</span>(<span class="fu">mean</span>(back), <span class="dv">2</span>)</span>
-<span id="cb8-4"><span class="co">#&gt; [1] 0.22</span></span>
-<span id="cb8-5">activity <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">table</span>(d<span class="sc">$</span>author), <span class="at">decreasing =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb8-6"><span class="fu">table</span>(<span class="fu">pmin</span>(activity, <span class="dv">4</span>))                        <span class="co"># texts per person (4 means 4 or more)</span></span>
-<span id="cb8-7"><span class="co">#&gt; </span></span>
-<span id="cb8-8"><span class="co">#&gt;  1  2  3  4 </span></span>
-<span id="cb8-9"><span class="co">#&gt; 84 18 11  4</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="code"><code class="sourceCode r"><span id="cb9-1">pairs <span class="ot">&lt;-</span> <span class="fu">unique</span>(edges)</span>
+<span id="cb9-2">back <span class="ot">&lt;-</span> <span class="fu">paste</span>(pairs<span class="sc">$</span>to, pairs<span class="sc">$</span>from) <span class="sc">%in%</span> <span class="fu">paste</span>(pairs<span class="sc">$</span>from, pairs<span class="sc">$</span>to)</span>
+<span id="cb9-3"><span class="fu">round</span>(<span class="fu">mean</span>(back), <span class="dv">2</span>)</span>
+<span id="cb9-4"><span class="co">#&gt; [1] 0.22</span></span>
+<span id="cb9-5">activity <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">table</span>(d<span class="sc">$</span>author), <span class="at">decreasing =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb9-6"><span class="fu">table</span>(<span class="fu">pmin</span>(activity, <span class="dv">4</span>))                        <span class="co"># texts per person (4 means 4 or more)</span></span>
+<span id="cb9-7"><span class="co">#&gt; </span></span>
+<span id="cb9-8"><span class="co">#&gt;  1  2  3  4 </span></span>
+<span id="cb9-9"><span class="co">#&gt; 84 18 11  4</span></span></code></pre></div>
 <p>So about one pair in five answered in both directions, and most
 people wrote only once. That is a discussion made mostly of single
 contributions, with a few real exchanges.</p>
 </div>
-<div><h2 id="join-the-text-being-answered">Join the text being answered</h2>
+<div><h2 id="read-replies-next-to-what-they-answer">8. Read replies next to what they answer</h2>
 <p>For coding replies, for instance as agreement or disagreement, you
 usually need to see what was answered:</p>
-<div class="sourceCode" id="cb9"><pre class="code"><code class="sourceCode r"><span id="cb9-1">d<span class="sc">$</span>parent_text <span class="ot">&lt;-</span> d<span class="sc">$</span>text[parent]</span>
-<span id="cb9-2"><span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(d<span class="sc">$</span>parent_text))</span>
-<span id="cb9-3"><span class="co">#&gt; [1] 176</span></span></code></pre></div>
-<p><code>write.csv(d, &quot;thread.csv&quot;, row.names = FALSE, fileEncoding = &quot;UTF-8&quot;)</code>
-gives you a table to code by hand.</p>
+<div class="sourceCode" id="cb10"><pre class="code"><code class="sourceCode r"><span id="cb10-1">d<span class="sc">$</span>parent_text <span class="ot">&lt;-</span> d<span class="sc">$</span>text[parent]</span>
+<span id="cb10-2"><span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(d<span class="sc">$</span>parent_text))</span>
+<span id="cb10-3"><span class="co">#&gt; [1] 176</span></span></code></pre></div>
 </div>
-<div><h2 id="what-you-can-and-cannot-conclude">What you can and cannot conclude</h2>
+<div><h2 id="save-your-work">9. Save your work</h2>
+<p>Comments get edited and deleted, so keep what you collected and note
+the date. The <code>.csv</code> file is a table you can code by
+hand.</p>
+<div class="sourceCode" id="cb11"><pre class="code"><code class="sourceCode r"><span id="cb11-1"><span class="fu">saveRDS</span>(d, <span class="st">&quot;thread.rds&quot;</span>)</span>
+<span id="cb11-2"><span class="fu">write.csv</span>(d, <span class="st">&quot;thread.csv&quot;</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">fileEncoding =</span> <span class="st">&quot;UTF-8&quot;</span>)</span></code></pre></div>
+</div>
+<div><h2 id="what-this-sample-is-not">10. What this sample is not</h2>
+<p>Write this down before you interpret anything.</p>
 <ul>
 <li>One thread is a case, not a sample of discussions.</li>
 <li>Deleted and hidden comments may be missing.</li>
@@ -129,6 +149,8 @@ gives you a table to code by hand.</p>
 <li>Pseudonyms are not anonymity: a quoted sentence can be searched for.
 Do not publish quotations without thinking this through.</li>
 </ul>
+</div>
+<div><h2 id="other-sources">Other sources</h2>
 <p><strong>Next steps:</strong> collect several threads and compare
 their shape. The same columns come from other sources with
 <code>thread =</code>, such as Bluesky, Mastodon, Lemmy and YouTube

@@ -1,94 +1,115 @@
 <p><strong>Question:</strong> how has research using the phrase “text as
 data” grown, and where is it published? You need no key and no account.
 The data come from OpenAlex, an open index of research.</p>
-<p>You will learn to collect a complete result set with a saved,
-resumable run, to check what a search really matched, and to count by
-year and journal.</p>
-<div><h2 id="collect-everything-and-keep-it">Collect everything, and keep it</h2>
+<p>Counting publications is a common first step in a literature review,
+and it is easy to get wrong. This case shows why: choose a source, try
+it, collect everything, check what matched, compare with a baseline,
+save, and say what the data cannot tell you.</p>
+<div class="sourceCode" id="cb1"><pre class="code"><code class="sourceCode r"><span id="cb1-1"><span class="fu">library</span>(gleanly)</span></code></pre></div>
+<div><h2 id="choose-a-source">1. Choose a source</h2>
+<p>To count research you need an index that covers many publishers and
+gives a date for each work. OpenAlex is open and needs no key for a
+modest collection; without one it allows only a limited number of
+requests a day, shared by everyone on your network. A free key raises
+that (see <a href="keys.html">Keys and logins</a>).</p>
+</div>
+<div><h2 id="try-it-small">2. Try it small</h2>
+<p>Look at twenty results first. Are they about what you mean? Do they
+have abstracts and dates?</p>
+<div class="sourceCode" id="cb2"><pre class="code"><code class="sourceCode r"><span id="cb2-1">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;openalex&quot;</span>, <span class="at">search =</span> <span class="st">&quot;</span><span class="sc">\&quot;</span><span class="st">text as data</span><span class="sc">\&quot;</span><span class="st">&quot;</span>, <span class="at">limit =</span> <span class="dv">20</span>)</span>
+<span id="cb2-2"><span class="fu">View</span>(d[, <span class="fu">c</span>(<span class="st">&quot;date&quot;</span>, <span class="st">&quot;title&quot;</span>, <span class="st">&quot;category&quot;</span>)])</span></code></pre></div>
+</div>
+<div><h2 id="collect-everything-and-keep-it">3. Collect everything, and keep it</h2>
 <p>A trend needs <em>all</em> results, not the first few hundred:
 results are ordered by relevance, so a cut-off list is not a fair sample
 of years. We set <code>limit</code> well above what we expect and check
 afterwards that the run reached the end. <code>saving</code> keeps every
 answer in a folder, so a broken connection costs nothing.</p>
-<div class="sourceCode" id="cb1"><pre class="code"><code class="sourceCode r"><span id="cb1-1"><span class="fu">library</span>(gleanly)</span>
-<span id="cb1-2">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;openalex&quot;</span>, <span class="at">search =</span> <span class="st">&quot;</span><span class="sc">\&quot;</span><span class="st">text as data</span><span class="sc">\&quot;</span><span class="st">&quot;</span>, <span class="at">since =</span> <span class="st">&quot;2015-01-01&quot;</span>, <span class="at">until =</span> <span class="st">&quot;2025-12-31&quot;</span>,</span>
-<span id="cb1-3">             <span class="at">limit =</span> <span class="dv">8000</span>, <span class="at">saving =</span> <span class="st">&quot;openalex_tad&quot;</span>)</span>
-<span id="cb1-4"><span class="co"># if it broke off, run the same line with resume = TRUE</span></span></code></pre></div>
-<div class="sourceCode" id="cb2"><pre class="code"><code class="sourceCode r"><span id="cb2-1"><span class="fu">nrow</span>(d)                       <span class="co"># below the limit, so this is the whole result</span></span>
-<span id="cb2-2"><span class="co">#&gt; [1] 4892</span></span>
-<span id="cb2-3">d<span class="sc">$</span>year <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(<span class="fu">substr</span>(<span class="fu">format</span>(d<span class="sc">$</span>date), <span class="dv">1</span>, <span class="dv">4</span>))</span>
-<span id="cb2-4"><span class="fu">table</span>(d<span class="sc">$</span>year)</span>
-<span id="cb2-5"><span class="co">#&gt; </span></span>
-<span id="cb2-6"><span class="co">#&gt; 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 </span></span>
-<span id="cb2-7"><span class="co">#&gt;  189  259  304  329  423  448  479  501  550  626  784</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="code"><code class="sourceCode r"><span id="cb3-1">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;openalex&quot;</span>, <span class="at">search =</span> <span class="st">&quot;</span><span class="sc">\&quot;</span><span class="st">text as data</span><span class="sc">\&quot;</span><span class="st">&quot;</span>, <span class="at">since =</span> <span class="st">&quot;2015-01-01&quot;</span>, <span class="at">until =</span> <span class="st">&quot;2025-12-31&quot;</span>,</span>
+<span id="cb3-2">             <span class="at">limit =</span> <span class="dv">8000</span>, <span class="at">saving =</span> <span class="st">&quot;openalex_tad&quot;</span>)</span>
+<span id="cb3-3"><span class="co"># if it broke off, run the same line with resume = TRUE</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="code"><code class="sourceCode r"><span id="cb4-1"><span class="fu">nrow</span>(d)                       <span class="co"># below the limit, so this is the whole result</span></span>
+<span id="cb4-2"><span class="co">#&gt; [1] 4892</span></span>
+<span id="cb4-3">d<span class="sc">$</span>year <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(<span class="fu">substr</span>(<span class="fu">format</span>(d<span class="sc">$</span>date), <span class="dv">1</span>, <span class="dv">4</span>))</span>
+<span id="cb4-4"><span class="fu">table</span>(d<span class="sc">$</span>year)</span>
+<span id="cb4-5"><span class="co">#&gt; </span></span>
+<span id="cb4-6"><span class="co">#&gt; 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 </span></span>
+<span id="cb4-7"><span class="co">#&gt;  189  259  304  329  423  448  479  501  550  626  784</span></span></code></pre></div>
 </div>
-<div><h2 id="check-what-the-search-matched">Check what the search matched</h2>
+<div><h2 id="check-what-arrived">4. Check what arrived</h2>
 <p>Read some titles. A search engine matches more than you may think: it
 can look beyond titles and abstracts and treat words loosely. So test
 the phrase yourself:</p>
-<div class="sourceCode" id="cb3"><pre class="code"><code class="sourceCode r"><span id="cb3-1">hit <span class="ot">&lt;-</span> <span class="fu">grepl</span>(<span class="st">&quot;text[- ]as[- ]data&quot;</span>, <span class="fu">paste</span>(d<span class="sc">$</span>title, d<span class="sc">$</span>text), <span class="at">ignore.case =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb3-2"><span class="fu">table</span>(hit)</span>
-<span id="cb3-3"><span class="co">#&gt; hit</span></span>
-<span id="cb3-4"><span class="co">#&gt; FALSE  TRUE </span></span>
-<span id="cb3-5"><span class="co">#&gt;  4518   374</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="code"><code class="sourceCode r"><span id="cb5-1">hit <span class="ot">&lt;-</span> <span class="fu">grepl</span>(<span class="st">&quot;text[- ]as[- ]data&quot;</span>, <span class="fu">paste</span>(d<span class="sc">$</span>title, d<span class="sc">$</span>text), <span class="at">ignore.case =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb5-2"><span class="fu">table</span>(hit)</span>
+<span id="cb5-3"><span class="co">#&gt; hit</span></span>
+<span id="cb5-4"><span class="co">#&gt; FALSE  TRUE </span></span>
+<span id="cb5-5"><span class="co">#&gt;  4518   374</span></span></code></pre></div>
 <p>Most results do <em>not</em> have the phrase in their title or
 abstract. This changes the answer to our question, so we use the strict
 set and report both numbers.</p>
-<div class="sourceCode" id="cb4"><pre class="code"><code class="sourceCode r"><span id="cb4-1">s <span class="ot">&lt;-</span> d[hit, ]</span>
-<span id="cb4-2">counts <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="at">all_results =</span> <span class="fu">table</span>(<span class="fu">factor</span>(d<span class="sc">$</span>year, <span class="dv">2015</span><span class="sc">:</span><span class="dv">2025</span>)), <span class="at">phrase_in_title_or_abstract =</span> <span class="fu">table</span>(<span class="fu">factor</span>(s<span class="sc">$</span>year, <span class="dv">2015</span><span class="sc">:</span><span class="dv">2025</span>)))</span>
-<span id="cb4-3">counts</span>
-<span id="cb4-4"><span class="co">#&gt;                             2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025</span></span>
-<span id="cb4-5"><span class="co">#&gt; all_results                  189  259  304  329  423  448  479  501  550  626  784</span></span>
-<span id="cb4-6"><span class="co">#&gt; phrase_in_title_or_abstract    4    8   19   21   29   37   34   43   45   58   76</span></span>
-<span id="cb4-7"><span class="fu">plot</span>(<span class="dv">2015</span><span class="sc">:</span><span class="dv">2025</span>, counts[<span class="dv">2</span>, ], <span class="at">type =</span> <span class="st">&quot;b&quot;</span>, <span class="at">pch =</span> <span class="dv">16</span>, <span class="at">xlab =</span> <span class="st">&quot;year&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;works with the phrase&quot;</span>, <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">max</span>(counts[<span class="dv">2</span>, ])))</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="code"><code class="sourceCode r"><span id="cb6-1">s <span class="ot">&lt;-</span> d[hit, ]</span>
+<span id="cb6-2">counts <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="at">all_results =</span> <span class="fu">table</span>(<span class="fu">factor</span>(d<span class="sc">$</span>year, <span class="dv">2015</span><span class="sc">:</span><span class="dv">2025</span>)), <span class="at">phrase_in_title_or_abstract =</span> <span class="fu">table</span>(<span class="fu">factor</span>(s<span class="sc">$</span>year, <span class="dv">2015</span><span class="sc">:</span><span class="dv">2025</span>)))</span>
+<span id="cb6-3">counts</span>
+<span id="cb6-4"><span class="co">#&gt;                             2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025</span></span>
+<span id="cb6-5"><span class="co">#&gt; all_results                  189  259  304  329  423  448  479  501  550  626  784</span></span>
+<span id="cb6-6"><span class="co">#&gt; phrase_in_title_or_abstract    4    8   19   21   29   37   34   43   45   58   76</span></span>
+<span id="cb6-7"><span class="fu">plot</span>(<span class="dv">2015</span><span class="sc">:</span><span class="dv">2025</span>, counts[<span class="dv">2</span>, ], <span class="at">type =</span> <span class="st">&quot;b&quot;</span>, <span class="at">pch =</span> <span class="dv">16</span>, <span class="at">xlab =</span> <span class="st">&quot;year&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;works with the phrase&quot;</span>, <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">max</span>(counts[<span class="dv">2</span>, ])))</span></code></pre></div>
 <p><img role="img" src="img/literature-1.png" alt="Plot 1"></p>
 <p>Works with the phrase went from 4 in 2015 to 76 in 2025.</p>
 </div>
-<div><h2 id="is-it-growth-or-just-more-publishing">Is it growth, or just more publishing?</h2>
+<div><h2 id="is-it-growth-or-just-more-publishing">5. Is it growth, or just more publishing?</h2>
 <p>Research output grows in general, and databases add older work over
 time. A rising count alone does not show that a topic has become
 <em>relatively</em> more common. One rough comparison is the share of
 the strict set within all results:</p>
-<div class="sourceCode" id="cb5"><pre class="code"><code class="sourceCode r"><span id="cb5-1"><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> counts[<span class="dv">2</span>, ] <span class="sc">/</span> counts[<span class="dv">1</span>, ], <span class="dv">1</span>)</span>
-<span id="cb5-2"><span class="co">#&gt; 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 </span></span>
-<span id="cb5-3"><span class="co">#&gt;  2.1  3.1  6.2  6.4  6.9  8.3  7.1  8.6  8.2  9.3  9.7</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="code"><code class="sourceCode r"><span id="cb7-1"><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> counts[<span class="dv">2</span>, ] <span class="sc">/</span> counts[<span class="dv">1</span>, ], <span class="dv">1</span>)</span>
+<span id="cb7-2"><span class="co">#&gt; 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 </span></span>
+<span id="cb7-3"><span class="co">#&gt;  2.1  3.1  6.2  6.4  6.9  8.3  7.1  8.6  8.2  9.3  9.7</span></span></code></pre></div>
 <p>The share rose from about 2 to about 10 per cent, so the phrase grew
 faster than the wider set of results. For a paper, compare with a proper
 baseline, such as all works in the same fields and years.</p>
 </div>
-<div><h2 id="where-it-appears">Where it appears</h2>
+<div><h2 id="where-it-appears">6. Where it appears</h2>
 <p>For OpenAlex, <code>category</code> holds the journal or other place
 of publication, and <code>likes</code> the number of citations.</p>
-<div class="sourceCode" id="cb6"><pre class="code"><code class="sourceCode r"><span id="cb6-1"><span class="fu">head</span>(<span class="fu">sort</span>(<span class="fu">table</span>(s<span class="sc">$</span>category[s<span class="sc">$</span>category <span class="sc">!=</span> <span class="st">&quot;&quot;</span>]), <span class="at">decreasing =</span> <span class="cn">TRUE</span>), <span class="dv">8</span>)</span>
-<span id="cb6-2"><span class="co">#&gt; </span></span>
-<span id="cb6-3"><span class="co">#&gt;              Harvard Dataverse Edward Elgar Publishing eBooks </span></span>
-<span id="cb6-4"><span class="co">#&gt;                             24                              9 </span></span>
-<span id="cb6-5"><span class="co">#&gt;             Political Analysis               Routledge eBooks </span></span>
-<span id="cb6-6"><span class="co">#&gt;                              9                              8 </span></span>
-<span id="cb6-7"><span class="co">#&gt; Oxford University Press eBooks      Chapman &amp; Hall/CRC eBooks </span></span>
-<span id="cb6-8"><span class="co">#&gt;                              7                              5 </span></span>
-<span id="cb6-9"><span class="co">#&gt;        SSRN Electronic Journal                  Intersections </span></span>
-<span id="cb6-10"><span class="co">#&gt;                              5                              4</span></span>
-<span id="cb6-11">top <span class="ot">&lt;-</span> <span class="fu">head</span>(s[<span class="fu">order</span>(<span class="sc">-</span>s<span class="sc">$</span>likes), ], <span class="dv">5</span>)</span>
-<span id="cb6-12"><span class="fu">data.frame</span>(<span class="at">year =</span> top<span class="sc">$</span>year, <span class="at">citations =</span> top<span class="sc">$</span>likes, <span class="at">title =</span> <span class="fu">substr</span>(top<span class="sc">$</span>title, <span class="dv">1</span>, <span class="dv">60</span>), <span class="at">row.names =</span> <span class="cn">NULL</span>)</span>
-<span id="cb6-13"><span class="co">#&gt;   year citations                                                        title</span></span>
-<span id="cb6-14"><span class="co">#&gt; 1 2019      1987                                                 Text as Data</span></span>
-<span id="cb6-15"><span class="co">#&gt; 2 2017      1003    Computational Grounded Theory: A Methodological Framework</span></span>
-<span id="cb6-16"><span class="co">#&gt; 3 2017       924                          Text Mining with R: A Tidy Approach</span></span>
-<span id="cb6-17"><span class="co">#&gt; 4 2018       652 Text Preprocessing For Unsupervised Learning: Why It Matters</span></span>
-<span id="cb6-18"><span class="co">#&gt; 5 2017       431 Large-Scale Computerized Text Analysis in Political Science:</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="code"><code class="sourceCode r"><span id="cb8-1"><span class="fu">head</span>(<span class="fu">sort</span>(<span class="fu">table</span>(s<span class="sc">$</span>category[s<span class="sc">$</span>category <span class="sc">!=</span> <span class="st">&quot;&quot;</span>]), <span class="at">decreasing =</span> <span class="cn">TRUE</span>), <span class="dv">8</span>)</span>
+<span id="cb8-2"><span class="co">#&gt; </span></span>
+<span id="cb8-3"><span class="co">#&gt;              Harvard Dataverse Edward Elgar Publishing eBooks </span></span>
+<span id="cb8-4"><span class="co">#&gt;                             24                              9 </span></span>
+<span id="cb8-5"><span class="co">#&gt;             Political Analysis               Routledge eBooks </span></span>
+<span id="cb8-6"><span class="co">#&gt;                              9                              8 </span></span>
+<span id="cb8-7"><span class="co">#&gt; Oxford University Press eBooks      Chapman &amp; Hall/CRC eBooks </span></span>
+<span id="cb8-8"><span class="co">#&gt;                              7                              5 </span></span>
+<span id="cb8-9"><span class="co">#&gt;        SSRN Electronic Journal                  Intersections </span></span>
+<span id="cb8-10"><span class="co">#&gt;                              5                              4</span></span>
+<span id="cb8-11">top <span class="ot">&lt;-</span> <span class="fu">head</span>(s[<span class="fu">order</span>(<span class="sc">-</span>s<span class="sc">$</span>likes), ], <span class="dv">5</span>)</span>
+<span id="cb8-12"><span class="fu">data.frame</span>(<span class="at">year =</span> top<span class="sc">$</span>year, <span class="at">citations =</span> top<span class="sc">$</span>likes, <span class="at">title =</span> <span class="fu">substr</span>(top<span class="sc">$</span>title, <span class="dv">1</span>, <span class="dv">60</span>), <span class="at">row.names =</span> <span class="cn">NULL</span>)</span>
+<span id="cb8-13"><span class="co">#&gt;   year citations                                                        title</span></span>
+<span id="cb8-14"><span class="co">#&gt; 1 2019      1987                                                 Text as Data</span></span>
+<span id="cb8-15"><span class="co">#&gt; 2 2017      1003    Computational Grounded Theory: A Methodological Framework</span></span>
+<span id="cb8-16"><span class="co">#&gt; 3 2017       924                          Text Mining with R: A Tidy Approach</span></span>
+<span id="cb8-17"><span class="co">#&gt; 4 2018       652 Text Preprocessing For Unsupervised Learning: Why It Matters</span></span>
+<span id="cb8-18"><span class="co">#&gt; 5 2017       431 Large-Scale Computerized Text Analysis in Political Science:</span></span></code></pre></div>
 <p>Older works have had longer to be cited, so compare citations only
 within a year.</p>
 </div>
-<div><h2 id="missing-abstracts">Missing abstracts</h2>
-<div class="sourceCode" id="cb7"><pre class="code"><code class="sourceCode r"><span id="cb7-1"><span class="fu">mean</span>(d<span class="sc">$</span>text <span class="sc">==</span> d<span class="sc">$</span>title)        <span class="co"># share of results with no abstract</span></span>
-<span id="cb7-2"><span class="co">#&gt; [1] 0.1295993</span></span></code></pre></div>
+<div><h2 id="missing-abstracts">7. Missing abstracts</h2>
+<div class="sourceCode" id="cb9"><pre class="code"><code class="sourceCode r"><span id="cb9-1"><span class="fu">mean</span>(d<span class="sc">$</span>text <span class="sc">==</span> d<span class="sc">$</span>title)        <span class="co"># share of results with no abstract</span></span>
+<span id="cb9-2"><span class="co">#&gt; [1] 0.1295993</span></span></code></pre></div>
 <p>Where OpenAlex has no abstract, <code>text</code> holds the title.
 Such a work can only match on its title. If abstracts are missing more
 often in some years or fields, your counts are biased in the same
 direction.</p>
 </div>
-<div><h2 id="what-you-can-and-cannot-conclude">What you can and cannot conclude</h2>
+<div><h2 id="save-your-work">8. Save your work</h2>
+<p>The index changes every day. Keep the table you counted, with the
+date.</p>
+<div class="sourceCode" id="cb10"><pre class="code"><code class="sourceCode r"><span id="cb10-1"><span class="fu">saveRDS</span>(d, <span class="st">&quot;text_as_data.rds&quot;</span>)</span>
+<span id="cb10-2"><span class="fu">write.csv</span>(d, <span class="st">&quot;text_as_data.csv&quot;</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">fileEncoding =</span> <span class="st">&quot;UTF-8&quot;</span>)</span></code></pre></div>
+</div>
+<div><h2 id="what-this-sample-is-not">9. What this sample is not</h2>
+<p>Write this down before you interpret anything.</p>
 <ul>
 <li>The count is of one phrase. Much research analyses text without
 using it.</li>
@@ -97,8 +118,10 @@ your collection.</li>
 <li>Preprints and published versions can both be listed. Look for
 repeated titles.</li>
 </ul>
-<div class="sourceCode" id="cb8"><pre class="code"><code class="sourceCode r"><span id="cb8-1"><span class="fu">sum</span>(<span class="fu">duplicated</span>(<span class="fu">tolower</span>(s<span class="sc">$</span>title)))</span>
-<span id="cb8-2"><span class="co">#&gt; [1] 23</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="code"><code class="sourceCode r"><span id="cb11-1"><span class="fu">sum</span>(<span class="fu">duplicated</span>(<span class="fu">tolower</span>(s<span class="sc">$</span>title)))</span>
+<span id="cb11-2"><span class="co">#&gt; [1] 23</span></span></code></pre></div>
+</div>
+<div><h2 id="other-sources">Other sources</h2>
 <p><strong>Next steps:</strong> try your own phrase, or use
 <code>pubmed</code>, <code>crossref</code> or <code>arxiv</code> and
 compare what each one finds.</p>

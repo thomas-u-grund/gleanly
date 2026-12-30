@@ -1,5 +1,5 @@
 ---
-title: "Tutorial: who says what in the German Bundestag"
+title: "What German parties talk about"
 output: rmarkdown::html_vignette
 ---
 
@@ -12,17 +12,38 @@ options(width = 90)
 each parliamentary group apart? You need no key and no account. The speeches are in German; the method works in any
 language.
 
-You will learn to collect plenary protocols, to deal with speakers who belong to no group, to compare groups fairly
-and to find the words that are typical for one group.
+A sitting week makes a good case for comparing parties: all groups face the same agenda, under the same rules, on the
+same days. Differences in their words are then less likely to come from the occasion. The steps matter more than the
+topic: choose a source, try it small, collect, check what arrived, compare, read, save, and say what the data cannot
+tell you.
 
-## Collect the protocols
+```{r}
+library(gleanly)
+```
 
-The Bundestag publishes a protocol of every sitting. `latest = TRUE` starts from the newest one and `sittings = 3`
+## 1. Choose a source
+
+For what parties say in parliament, go to the official record, not to news reports, which choose what to quote. The
+Bundestag publishes a protocol of every sitting, and `gleanly` cuts it into one row for each speaker's turn, with
+name, party and agenda item.
+
+## 2. Try it small
+
+Start with one sitting and look at it. You want to know what a row is before you count rows: here it is one turn at
+the lectern or one intervention, not a whole debate.
+
+```{r, eval = FALSE}
+d <- gleanly("bundestag", latest = TRUE, sittings = 1)
+View(d)
+```
+
+## 3. Collect
+
+Now collect the whole week. `latest = TRUE` starts from the newest one and `sittings = 3`
 takes three, which here is one sitting week. Asking by sitting instead of by search word matters: you get *everything*
 that was said, so you can count without wondering what a search missed.
 
 ```{r, eval = FALSE}
-library(gleanly)
 d <- gleanly("bundestag", latest = TRUE, sittings = 3)
 saveRDS(d, "bundestag.rds")     # keep it: "latest" will mean something else next week
 ```
@@ -35,7 +56,10 @@ dim(d)
 table(as.Date(d$date))
 ```
 
-## Look before you count
+## 4. Check what arrived
+
+A collection that runs without an error can still differ from what you had in mind. Look at the lengths and at who is
+in it before any comparison.
 
 ```{r}
 d$words <- lengths(strsplit(d$text, "[[:space:]]+"))
@@ -58,7 +82,7 @@ x <- d[d$party != "" & d$words >= 100, ]
 table(x$party)
 ```
 
-## Who spoke how much
+## 5. Who spoke how much
 
 Counting speeches and counting words can give different pictures, so look at both.
 
@@ -73,7 +97,7 @@ barplot(sort(tapply(x$words, x$party, sum)) / 1000, horiz = TRUE, las = 1, xlab 
 Speaking time in parliament is shared out by agreement, largely by the size of the group. So the number of words tells
 you about the rules more than about how much a group cares.
 
-## Which words are typical for a group
+## 6. Which words are typical for a group
 
 The most frequent words are the same for everyone ("und", "die", "wir"). What we want are words that a group uses
 *more often than the others do*. First, cut each speech into words:
@@ -118,7 +142,7 @@ The lists mix two things: topics (what a group brings up) and habits of speaking
 With one week of data, both show up. A list of words to ignore, more sittings and a look at the sentences help to
 tell them apart.
 
-## Read the words in context
+## 7. Read the words in context
 
 A list of words is a starting point, not a finding. Always go back to the sentences. This small function shows a word
 where it was used:
@@ -137,11 +161,28 @@ g
 context(typical(g)[1], g)
 ```
 
-## What you can and cannot conclude
+## 8. Save your work
+
+Keep the collected data as it came, before any cleaning, and note the call and the date. "Latest" means something else
+next month, so without the file you could not repeat your own numbers.
+
+```{r, eval = FALSE}
+saveRDS(d, "bundestag.rds")
+write.csv(d, "bundestag.csv", row.names = FALSE, fileEncoding = "UTF-8")
+```
+
+## 9. What this sample is not
+
+Write this down before you interpret anything.
 
 - Three sittings are one week. The agenda of that week decides much of what is said.
 - Typical words show what a group talks about, not what it thinks about it.
 - Very common words of a group can come from a single debate. Check the `title` column (the agenda item).
+
+## Other sources
+
+The same steps work for other parliaments, for instance Hansard, the European Parliament or the Swiss Parliament;
+check again, because each fills the columns differently.
 
 **Next steps:** collect more sittings (`sittings = 20`), or one agenda topic with `search =`. For long collections
 see [Larger collections](larger.html). The protocols are official works; check the source page for how to cite them.
