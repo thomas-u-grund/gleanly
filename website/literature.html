@@ -6,7 +6,15 @@
 <header class="top"><a class="brand" href="index.html"><img class="logo lang-st" src="img/logo.png" alt=""><img class="logo lang-r" src="img/hero.png" alt=""><span>gleanly</span></a><a class="gh" href="https://github.com/thomas-u-grund/gleanly">GitHub</a><div class="switch"><button type="button" data-set="st" class="lang-r">Stata version</button><button type="button" data-set="r" class="lang-st">Back to R</button></div><button class="menu" aria-expanded="false">Menu</button></header>
 <div class="frame"><nav class="side"><a href="index.html">Start here</a><a href="choose.html">Sources</a><a href="larger.html">Larger collections</a><a href="keys.html">Keys and logins</a><a href="troubleshooting.html">Troubleshooting</a><a href="ethics.html">Terms and data protection</a><a href="news.html">What's new</a><a href="about.html">About and contact</a><div class="group">Tutorials</div><a href="example.html">How MPs talk about housing</a><a href="parliament.html">What German parties talk about</a><a href="conversations.html">How people reply to each other</a><a href="literature.html" class="here">How research on text as data grew</a><div class="group">Reference</div><a href="reference.html">Commands</a><a href="options.html">Options</a><a href="data.html">Columns</a><a href="limits.html">Limits</a></nav>
 <main>
-<h1>How research on text as data grew</h1><p class="note lang-st">This tutorial is in R. In Stata, start with <a href="index.html">Start here</a> and <a href="larger.html">Larger collections</a>.</p><div class="vig"><p><strong>Question:</strong> how has research using the phrase “text as
+<h1>How research on text as data grew</h1><p class="note lang-st">This tutorial is in R. In Stata, start with <a href="index.html">Start here</a> and <a href="larger.html">Larger collections</a>.</p><div class="vig"><blockquote>
+<p><strong>Correction (30 December 2026).</strong> The collection below
+is <strong>not complete</strong>, although this page first said so.
+OpenAlex has far more matches than the 8,000 fetched, and the dates were
+applied only afterwards. <strong>Do not read the counts or shares as a
+trend.</strong> A corrected tutorial will follow with the next version
+of gleanly.</p>
+</blockquote>
+<p><strong>Question:</strong> how has research using the phrase “text as
 data” grown, and where is it published? You need no key and no account.
 The data come from OpenAlex, an open index of research.</p>
 <p>Counting publications is a common first step in a literature review,
@@ -28,15 +36,16 @@ have abstracts and dates?</p>
 <span id="cb2-2"><span class="fu">View</span>(d[, <span class="fu">c</span>(<span class="st">&quot;date&quot;</span>, <span class="st">&quot;title&quot;</span>, <span class="st">&quot;category&quot;</span>)])</span></code></pre></div>
 </div>
 <div><h2 id="collect-everything-and-keep-it">3. Collect everything, and keep it</h2>
-<p>A trend needs <em>all</em> results, not the first few hundred:
-results are ordered by relevance, so a cut-off list is not a fair sample
-of years. We set <code>limit</code> well above what we expect and check
-afterwards that the run reached the end. <code>saving</code> keeps every
+<p>A trend needs <em>all</em> results: they are ordered by relevance, so
+a cut-off list is not a fair sample of years. <strong>This run did not
+get them all.</strong> <code>limit</code> cut it off before
+<code>since</code> and <code>until</code> were applied, so a number of
+rows below the limit proves nothing. <code>saving</code> keeps every
 answer in a folder, so a broken connection costs nothing.</p>
 <div class="sourceCode" id="cb3"><pre class="code"><code class="sourceCode r"><span id="cb3-1">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;openalex&quot;</span>, <span class="at">search =</span> <span class="st">&quot;</span><span class="sc">\&quot;</span><span class="st">text as data</span><span class="sc">\&quot;</span><span class="st">&quot;</span>, <span class="at">since =</span> <span class="st">&quot;2015-01-01&quot;</span>, <span class="at">until =</span> <span class="st">&quot;2025-12-31&quot;</span>,</span>
 <span id="cb3-2">             <span class="at">limit =</span> <span class="dv">8000</span>, <span class="at">saving =</span> <span class="st">&quot;openalex_tad&quot;</span>)</span>
 <span id="cb3-3"><span class="co"># if it broke off, run the same line with resume = TRUE</span></span></code></pre></div>
-<div class="sourceCode" id="cb4"><pre class="code"><code class="sourceCode r"><span id="cb4-1"><span class="fu">nrow</span>(d)                       <span class="co"># below the limit, so this is the whole result</span></span>
+<div class="sourceCode" id="cb4"><pre class="code"><code class="sourceCode r"><span id="cb4-1"><span class="fu">nrow</span>(d)                       <span class="co"># after the date filter; NOT the whole result (see the correction above)</span></span>
 <span id="cb4-2"><span class="co">#&gt; [1] 4892</span></span>
 <span id="cb4-3">d<span class="sc">$</span>year <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(<span class="fu">substr</span>(<span class="fu">format</span>(d<span class="sc">$</span>date), <span class="dv">1</span>, <span class="dv">4</span>))</span>
 <span id="cb4-4"><span class="fu">table</span>(d<span class="sc">$</span>year)</span>
@@ -74,8 +83,8 @@ the strict set within all results:</p>
 <div class="sourceCode" id="cb7"><pre class="code"><code class="sourceCode r"><span id="cb7-1"><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> counts[<span class="dv">2</span>, ] <span class="sc">/</span> counts[<span class="dv">1</span>, ], <span class="dv">1</span>)</span>
 <span id="cb7-2"><span class="co">#&gt; 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 </span></span>
 <span id="cb7-3"><span class="co">#&gt;  2.1  3.1  6.2  6.4  6.9  8.3  7.1  8.6  8.2  9.3  9.7</span></span></code></pre></div>
-<p>The share rose from about 2 to about 10 per cent, so the phrase grew
-faster than the wider set of results. For a paper, compare with a proper
+<p>Because the collection is cut off by relevance, these shares say
+nothing reliable about growth. For a paper, compare with a proper
 baseline, such as all works in the same fields and years.</p>
 </div>
 <div><h2 id="where-it-appears">6. Where it appears</h2>

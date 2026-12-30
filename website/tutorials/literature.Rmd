@@ -8,6 +8,10 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height
 options(width = 90)
 ```
 
+> **Correction (30 December 2026).** The collection below is **not complete**, although this page first said so.
+> OpenAlex has far more matches than the 8,000 fetched, and the dates were applied only afterwards. **Do not read the
+> counts or shares as a trend.** A corrected tutorial will follow with the next version of gleanly.
+
 **Question:** how has research using the phrase "text as data" grown, and where is it published? You need no key and
 no account. The data come from OpenAlex, an open index of research.
 
@@ -36,8 +40,9 @@ View(d[, c("date", "title", "category")])
 
 ## 3. Collect everything, and keep it
 
-A trend needs *all* results, not the first few hundred: results are ordered by relevance, so a cut-off list is not a
-fair sample of years. We set `limit` well above what we expect and check afterwards that the run reached the end.
+A trend needs *all* results: they are ordered by relevance, so a cut-off list is not a fair sample of years. **This run
+did not get them all.** `limit` cut it off before `since` and `until` were applied, so a number of rows below the limit
+proves nothing.
 `saving` keeps every answer in a folder, so a broken connection costs nothing.
 
 ```{r, eval = FALSE}
@@ -50,7 +55,7 @@ d <- readRDS("data/oa.rds")    # the saved result of the call above
 ```
 
 ```{r}
-nrow(d)                       # below the limit, so this is the whole result
+nrow(d)                       # after the date filter; NOT the whole result (see the correction above)
 d$year <- as.integer(substr(format(d$date), 1, 4))
 table(d$year)
 ```
@@ -86,8 +91,7 @@ topic has become *relatively* more common. One rough comparison is the share of 
 round(100 * counts[2, ] / counts[1, ], 1)
 ```
 
-The share rose from about 2 to about 10 per cent, so the phrase grew faster than the wider set of results.
-For a paper, compare with a proper baseline, such as all works in the same fields and years.
+Because the collection is cut off by relevance, these shares say nothing reliable about growth. For a paper, compare with a proper baseline, such as all works in the same fields and years.
 
 ## 6. Where it appears
 
