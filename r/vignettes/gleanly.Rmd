@@ -1,8 +1,8 @@
 ---
-title: "Collecting texts with gleanly: a worked example"
+title: "How MPs talk about housing"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Collecting texts with gleanly: a worked example}
+  %\VignetteIndexEntry{How MPs talk about housing}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
