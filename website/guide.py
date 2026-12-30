@@ -488,7 +488,7 @@ def start_here():
     intro = ('<div class="hero"><div><h1>Get texts from the web into a table</h1>'
              '<p>gleanly fetches texts, such as speeches, comments, reviews or news, into <span class="lang-st">Stata</span><span class="lang-r">R</span>: '
              'one row for each text, with its date, author and words. You copy a few lines and change a word.</p>'
-             '<p class="choose">I work in <span class="switch"><button type="button" data-set="st">Stata</button><button type="button" data-set="r">R</button></span></p>'
+             '<p class="small choose">This page is for <span class="lang-r">R</span><span class="lang-st">Stata</span>. <span class="switch"><button type="button" data-set="st" class="lang-r">I use Stata</button><button type="button" data-set="r" class="lang-st">Back to R</button></span></p>'
              '<p><a class="button" href="#path">Start: 4 steps</a></p></div>'
              '<img class="hero-art lang-st" src="img/logo.png" alt=""><img class="hero-art lang-r" src="img/hero.png" alt=""></div>')
     change = lambda rows: '<div class="scroll"><table><tr><th>In the line</th><th>What it means</th><th>Change it to</th></tr>%s</table></div>' % "".join(

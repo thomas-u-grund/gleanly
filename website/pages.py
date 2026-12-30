@@ -245,16 +245,16 @@ def write_page(name, title, body, toc):
         body = body.replace(contents_link, '<a class="lang-%s" href="#%s">' % (lang, i)) if contents else body
     doc = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>%s - gleanly</title><link rel="stylesheet" href="%sstyle.css?v=5"><link rel="icon" type="image/png" sizes="32x32" href="%simg/favicon-32.png"><link rel="apple-touch-icon" href="%simg/favicon-180.png">
-<script>(function(){var l=null;try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("gly-lang")}catch(e){}document.documentElement.dataset.lang=l==="r"?"r":"st"})()</script></head>
+<title>%s - gleanly</title><link rel="stylesheet" href="%sstyle.css?v=6"><link rel="icon" type="image/png" sizes="32x32" href="%simg/favicon-32.png"><link rel="apple-touch-icon" href="%simg/favicon-180.png">
+<script>(function(){var l=null;try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("gly-lang2")}catch(e){}document.documentElement.dataset.lang=l==="st"?"st":"r"})()</script></head>
 <body>
-<header class="top"><a class="brand" href="%sindex.html">%s<span>gleanly</span></a><div class="switch" role="group" aria-label="Show examples for"><button type="button" data-set="st">Stata</button><button type="button" data-set="r">R</button></div><button class="menu" aria-expanded="false">Menu</button></header>
+<header class="top"><a class="brand" href="%sindex.html">%s<span>gleanly</span></a><div class="switch"><button type="button" data-set="st" class="lang-r">Stata version</button><button type="button" data-set="r" class="lang-st">Back to R</button></div><button class="menu" aria-expanded="false">Menu</button></header>
 <div class="frame"><nav class="side">%s</nav>
 <main>
 %s
 <footer>Thomas U. Grund, RWTH Aachen University. Free software under <a href="%slicence.html">GPL-3</a>.</footer>
 </main></div>
-<script src="%scopy.js?v=3"></script>
+<script src="%scopy.js?v=4"></script>
 </body></html>
 """ % (esc(title), up, up, up, up, logo, nav, body, up, up)
     (WEB / name).parent.mkdir(exist_ok=True)
@@ -295,14 +295,14 @@ def build_pages():
     import helpfiles
     helpfiles.write_all()
     guide.build()
-    page("stata-r.html", "Stata and R", """
-<h1>The Stata package and the R package</h1>
+    page("stata-r.html", "R and Stata", """
+<h1>The R package and the Stata package</h1>
 <p>They are two programs with the same job. They share the source names, the column names and the C++ code that reads the answers of most services. You do not need one to use the other.</p>
 %s
 <h2 id="names">From one to the other</h2>
 <p>An option <code>name(value)</code> of Stata is the argument <code>name = "value"</code> in R; a bare option such as <code>latest</code> is <code>latest = TRUE</code>.</p>
 <div class="lang-st">%s</div><div class="lang-r">%s</div>
-""" % (table(["", "Stata", "R"], [
+""" % (table(["", "R", "Stata"], [[a, c, b] for a, b, c in [
         ["Needs", "Stata 17 or later and the curl program of your system", "R 4.1 or later; curl, jsonlite, Rcpp; a C++17 compiler"],
         ["Call", code("gleanly source, what options"), code('gleanly("source", ...)')],
         ["Result", "the dataset in memory (say <code>clear</code> or <code>append</code>)", "a data frame"],
@@ -310,7 +310,7 @@ def build_pages():
         ["Keys file", "<code>~/.gleanly/keys.txt</code>", "the same file"],
         ["Saved folders", "cannot be read by R", "cannot be read by Stata"],
         ["Pseudonyms", "own numbering", "own numbering: the two do not match"],
-        ["Tried on", "macOS, Windows and Linux; keyed sources not yet tried on Windows and Linux", "tests run on macOS, Linux and Windows against made-up answers"]]),
+        ["Tried on", "macOS, Windows and Linux; keyed sources not yet tried on Windows and Linux", "tests run on macOS, Linux and Windows against made-up answers"]]]),
         block("gleanly hansard, search(housing) house(commons) limit(50) clear", "Stata"), block('d <- gleanly("hansard", search = "housing", house = "commons", limit = 50)', "R")), False)
 
     step_ = lambda h, sid, text, ex: '<h2 id="%s">%s</h2><p>%s</p>%s' % (sid, h, text, example(BY_ID[ex]) if ex else "")
@@ -396,7 +396,7 @@ def build_pages():
 
     page("about.html", "About and contact", """
 <h1>About and contact</h1>
-<p>gleanly collects texts from public interfaces (posts, comments, reviews, speeches, documents and abstracts) into a table in Stata or R, for research.
+<p>gleanly collects texts from public interfaces (posts, comments, reviews, speeches, documents and abstracts) into a table in R (there is also a Stata package), for research.
 It is written by Thomas U. Grund, RWTH Aachen University.</p>
 <h2 id="report">Report a problem or a broken source</h2>
 <p>Services change their interfaces and rules. If a source stops working, or its terms have changed, please say so.</p>
@@ -440,7 +440,7 @@ It is written by Thomas U. Grund, RWTH Aachen University.</p>
 
     body = "<h1>Options and arguments</h1><p>What to collect is on each <a href=\"sources.html\">source page</a>: %s. These say how.</p>" % ", ".join(code(t) for t in TARGETS)
     for i, (title, rows) in enumerate(OPTIONS):
-        body += '<h2 id="o%d">%s</h2>' % (i, title) + table(["Stata option", "R argument", "Default", "Meaning"], [[code(a), code(b), esc(c), esc(d)] for a, b, c, d in rows])
+        body += '<h2 id="o%d">%s</h2>' % (i, title) + table(["R argument", "Stata option", "Default", "Meaning"], [[code(b), code(a), esc(c), esc(d)] for a, b, c, d in rows])
     page("options.html", "Options and arguments", body)
 
     rd = rd_reference()
@@ -450,7 +450,7 @@ It is written by Thomas U. Grund, RWTH Aachen University.</p>
         ("gleanly instance mastodon, server(host) [trends activity]", "facts about a Mastodon server"), ("gleanly login bluesky", "a Bluesky session for this Stata session"),
         ("gleanly logout", "end that session"), ("gleanly attributes", "one observation per account, from the posts in memory"), ("gleanly version", "the version"),
         ("gleanly news [, offline]", "what was added, changed or removed"), ("gleanly report [source]", "the details to put into the report form"), ("help gleanly", "the help file"), ("help gleanly_sources", "every source: its key and examples")]
-    body = '<h1>Commands and functions</h1><p><a href="stata-r.html">Stata and R compared</a>.</p><h2 id="stata">Stata</h2>' + table(["Command", "What it does"], [[code(a), esc(b)] for a, b in stata_cmds])
+    body = '<h1>Commands and functions</h1><p><a href="stata-r.html">R and Stata compared</a>.</p><h2 id="stata">Stata</h2>' + table(["Command", "What it does"], [[code(a), esc(b)] for a, b in stata_cmds])
     body += '<p>The options are listed under <a href="options.html">options and arguments</a>.</p>'
     body += '<h3 id="x_server_h">Examples of lookup and instance</h3>' + example(BY_ID["x_server"])
     body += '<h2 id="rfun">R</h2>' + table(["Function", "What it does"], [['<a href="#f_%s">%s</a>' % (n, code(n + "()")), esc(d)] for n, d in [

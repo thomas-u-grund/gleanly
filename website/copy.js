@@ -35,14 +35,12 @@ function unfold() {
 }
 window.addEventListener("hashchange", unfold);
 unfold();
-// the Stata | R switch: remembered on this computer
+// R is shown unless the reader chose Stata; a choice is remembered on this computer
 function setLang(l) {
   document.documentElement.dataset.lang = l;
-  try { localStorage.setItem("gly-lang", l); } catch (e) {}
-  document.querySelectorAll(".switch button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.set === l); });
+  try { localStorage.setItem("gly-lang2", l); } catch (e) {}
 }
 document.querySelectorAll(".switch button").forEach(function (b) { b.addEventListener("click", function () { setLang(b.dataset.set); }); });
-setLang(document.documentElement.dataset.lang);
 // a link to something in the other language switches to it
 function showTarget() {
   var t = location.hash && document.getElementById(location.hash.slice(1));
