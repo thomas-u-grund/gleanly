@@ -10,11 +10,12 @@ research abstracts, books of Project Gutenberg and the text of web pages you lis
 
 ## Install
 
-You need R 4.1 or later. The package is built from source, so some computers first need a compiler (see the documentation).
+You need R 4.1 or later. On Windows and Mac gleanly comes ready-built for the current R version and the one before;
+on Linux and with older R it is built from source and needs a C++ compiler (see the documentation).
 
 ```r
-install.packages("remotes")
-remotes::install_github("thomas-u-grund/gleanly", subdir = "r")
+install.packages("gleanly", repos = c("https://thomas-u-grund.r-universe.dev",
+                                     "https://cloud.r-project.org"))
 ```
 
 ## First steps

@@ -9,7 +9,8 @@ from pages import BY_ID, suggest_link, report_link, block, code, esc, example, k
 OWNER = "thomas-u-grund/gleanly"
 PUBLIC = True   # False: "Start here" shows how to install from a downloaded copy instead
 ST_PUBLIC = 'net install gleanly, from("https://raw.githubusercontent.com/%s/main/stata") replace' % OWNER
-R_PUBLIC = 'install.packages("remotes")\nremotes::install_github("%s", subdir = "r")' % OWNER
+R_PUBLIC = ('install.packages("gleanly", repos = c("https://thomas-u-grund.r-universe.dev",\n'
+            '                                     "https://cloud.r-project.org"))')
 BY_SOURCE = {s["id"]: s for s in SOURCES}
 FROM_HERE = """net install gleanly, from("`c(pwd)'/stata") replace"""
 
@@ -72,10 +73,9 @@ def need(prefix):
           + see("19.5") + '<p>Any number from 17 upwards is fine.</p><ul><li><b>An internet connection.</b></li></ul>')
     r = ('<ul><li><b>R 4.1 or newer.</b> Check: type this in the Console.</li></ul>' + block("R.version.string", "R")
          + see('[1] "R version 4.6.0 (2026-04-24)"') + '<p>Any version from 4.1 upwards is fine.</p>'
-         '<ul><li><b>A compiler</b>, a free helper program that builds gleanly on your computer. Install it once:'
-         '<ul><li><b>Mac:</b> open the app <b>Terminal</b> (in Applications, Utilities), type <code>xcode-select --install</code>, press Enter, and follow the window that appears.</li>'
-         '<li><b>Windows:</b> install <b>Rtools</b> for your R version from <code>cran.r-project.org/bin/windows/Rtools</code>.</li>'
-         '<li><b>Linux:</b> install your system\'s C++ compiler (on Ubuntu: <code>sudo apt install build-essential libcurl4-openssl-dev</code>).</li></ul></li>'
+         '<ul><li><b>No other programs on Windows and Mac</b>: gleanly comes ready-built for the current R version and the one before. '
+         'With an older R, update R first.</li>'
+         '<li><b>Linux only:</b> R builds gleanly on your computer, so install a C++ compiler once (on Ubuntu: <code>sudo apt install build-essential libcurl4-openssl-dev</code>).</li>'
          '<li><b>An internet connection.</b></li></ul>')
     return lang(st, r)
 
@@ -86,8 +86,10 @@ def install_step(prefix):
         return local_copy(prefix)
     st = (where(WHERE_ST) + block(ST_PUBLIC, "Stata") + see("installation complete.")
           + else_(("<code>all files already exist and are up to date</code>", "gleanly is already installed. Go on.")))
-    r = (where(WHERE_R) + block(R_PUBLIC, "R") + see("* DONE (gleanly)")
-         + else_(("<code>ERROR: compilation failed for package ‘gleanly’</code>", "The compiler is missing: see &quot;Before you start&quot;."),
+    r = (where(WHERE_R) + block(R_PUBLIC, "R") + see("The downloaded binary packages are in ...")
+         + '<p>On Linux the last line is <code>* DONE (gleanly)</code> instead.</p>'
+         + else_(("<code>ERROR: compilation failed for package ‘gleanly’</code>", "The compiler is missing (Linux, or an older R): see &quot;Before you start&quot;."),
+                 ("<code>package ‘gleanly’ was built under R version ...</code>", "Only a note. Go on."),
                  ("A question whether to update other packages", "Press Enter to skip.")))
     return lang(st, r)
 
@@ -405,7 +407,7 @@ ST_ERRORS = [
 R_ERRORS = [
     ('could not find function "gleanly"', "gleanly is not switched on.", "Run <code>library(gleanly)</code> first.", 'd <- gleanly("hackernews", search = "spreadsheet")'),
     ("there is no package called ‘gleanly’", "gleanly is not installed.", 'Do the <a href="index.html#path">installation</a>.', "library(gleanly)"),
-    ("HTTP error 404. Not Found", "R could not find the repository.", "Check the spelling of the line and your connection, and run it again.", 'remotes::install_github("thomas-u-grund/gleanly", subdir = "r")'),
+    ("package ‘gleanly’ is not available for this version of R", "R did not find gleanly where it looked.", "Copy the whole installation line, with <code>repos = ...</code>, and check your connection.", 'install.packages("gleanly")'),
     ("Warning: invalid package ‘r’", "R is not in the folder gleanly-main.", "Set the working directory to gleanly-main; <code>getwd()</code> shows it.", 'install.packages("r", repos = NULL, type = "source")'),
     ("ERROR: compilation failed for package ‘gleanly’", "The compiler is missing or broken.", 'Install it: see <a href="index.html#need">what you need</a>.', "install.packages(...)"),
     ("unexpected symbol", "A comma or bracket is missing.", "Compare your line with the example.", 'd <- gleanly("hackernews" search = "spreadsheet")'),
