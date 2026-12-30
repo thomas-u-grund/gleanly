@@ -10,7 +10,7 @@ with tempfile.TemporaryDirectory() as tmp:
     doc = (pathlib.Path(tmp) / "gleanly.html").read_text()
 
 body = doc.split("<body>", 1)[1].split("</body>", 1)[0]
-body = body[body.index('<div id='):]                                   # drop the title block
+body = re.sub(r'<h1 class="title.*?</h1>', "", body, count=1, flags=re.S)   # drop the title block, keep the introduction
 body = re.sub(r"<script.*?</script>|<style.*?</style>|<!--.*?-->", "", body, flags=re.S)
 body = re.sub(r'<a href="#cb[^"]*"[^>]*></a>', "", body)
 body = re.sub(r'<div id="([^"]+)" class="section level2">\s*<h2>', r'<div><h2 id="\1">', body)

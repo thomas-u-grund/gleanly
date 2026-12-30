@@ -1,8 +1,32 @@
+<p>This example follows one question from start to end: <strong>how did
+members of the British House of Commons talk about housing in late
+2026?</strong> You need no key and no account. You need only base R and
+gleanly.</p>
+<p>Housing makes a good first case. It is debated often, parties have
+reason to stress different sides of it, and Hansard, the official record
+of the UK Parliament, is open to everyone. The steps matter more than
+the topic: choose a source, try a small collection, collect, check what
+arrived, deal with gaps, look at the words, save, and say what the data
+cannot tell you. You can follow the same steps with comments, reviews or
+news.</p>
+<p>The collection step was run once and its result saved with the
+package, so that this page always shows the same numbers. Run the calls
+yourself to get newer speeches.</p>
+<div class="sourceCode" id="cb1"><pre class="code"><code class="sourceCode r"><span id="cb1-1"><span class="fu">library</span>(gleanly)</span></code></pre></div>
 <div><h2 id="choose-a-source">1. Choose a source</h2>
+<p>The source decides what your study can be about. Speeches in
+parliament tell you how politicians argue in public under the rules of a
+debate; comments under a video or posts on social media tell you
+something else about other people. So start with whose words you need,
+then see which service holds them.</p>
 <p>One function, <code>gleanly()</code>, collects from every source and
 returns a data frame with the same columns. You say the source and what
 to look for. <code>gly_sources()</code> lists what each source offers
 and which key it needs.</p>
+<p>The same function and the same columns for every source mean that
+code you write for one collection mostly works for the next. The list
+below shows the first eight sources and the key each one asks for; an
+empty cell means none.</p>
 <div class="sourceCode" id="cb2"><pre class="code"><code class="sourceCode r"><span id="cb2-1">s <span class="ot">&lt;-</span> <span class="fu">gly_sources</span>()</span>
 <span id="cb2-2"><span class="fu">nrow</span>(s)</span>
 <span id="cb2-3"><span class="co">#&gt; [1] 39</span></span>
@@ -19,11 +43,22 @@ and which key it needs.</p>
 </div>
 <div><h2 id="try-it-small">2. Try it small</h2>
 <p>Always start with a few texts and read them. It takes seconds and
-shows whether the source gives what you think.</p>
+shows whether the source gives what you think: whether the search word
+is used in the sense you mean, whether the texts are whole speeches or
+fragments, and which columns are filled. Finding this out after an hour
+of collecting is much more annoying. The arguments say what to search
+for (<code>search</code>), in which chamber (<code>house</code>) and how
+many texts to stop at (<code>limit</code>).</p>
 <div class="sourceCode" id="cb3"><pre class="code"><code class="sourceCode r"><span id="cb3-1">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;hansard&quot;</span>, <span class="at">search =</span> <span class="st">&quot;housing&quot;</span>, <span class="at">house =</span> <span class="st">&quot;commons&quot;</span>, <span class="at">limit =</span> <span class="dv">20</span>)</span>
 <span id="cb3-2"><span class="fu">View</span>(d)</span></code></pre></div>
 </div>
 <div><h2 id="collect">3. Collect</h2>
+<p>Once the small test looks right, ask for what you actually need.
+<code>since</code> and <code>until</code> fix the period, so that you
+can state it in your report, and <code>limit</code> protects you from
+collecting far more than you expected. Collecting is polite by design:
+gleanly asks the service page by page and reports its progress, so a
+longer run is not a frozen one.</p>
 <div class="sourceCode" id="cb4"><pre class="code"><code class="sourceCode r"><span id="cb4-1">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;hansard&quot;</span>, <span class="at">search =</span> <span class="st">&quot;housing&quot;</span>, <span class="at">house =</span> <span class="st">&quot;commons&quot;</span>,</span>
 <span id="cb4-2">             <span class="at">since =</span> <span class="st">&quot;2026-09-01&quot;</span>, <span class="at">until =</span> <span class="st">&quot;2026-12-18&quot;</span>, <span class="at">limit =</span> <span class="dv">800</span>)</span></code></pre></div>
 <div class="sourceCode" id="cb5"><pre class="code"><code class="sourceCode r"><span id="cb5-1"><span class="fu">dim</span>(d)</span>
@@ -32,13 +67,21 @@ shows whether the source gives what you think.</p>
 <span id="cb5-4"><span class="co">#&gt;  [1] &quot;platform&quot; &quot;id&quot;       &quot;author&quot;   &quot;name&quot;     &quot;date&quot;     &quot;text&quot;    </span></span>
 <span id="cb5-5"><span class="co">#&gt;  [7] &quot;replyto&quot;  &quot;url&quot;      &quot;likes&quot;    &quot;reposts&quot;  &quot;replies&quot;  &quot;language&quot;</span></span>
 <span id="cb5-6"><span class="co">#&gt; [13] &quot;repost&quot;   &quot;rating&quot;   &quot;party&quot;    &quot;title&quot;    &quot;category&quot;</span></span></code></pre></div>
-<p>One row is one spoken contribution. Columns a source does not fill
-stay empty.</p>
+<p>One row is one spoken contribution. That is your unit of analysis:
+when you later count “how often”, you count contributions, not debates
+and not members. <code>author</code>, <code>date</code> and
+<code>text</code> are what most analyses need; <code>party</code> and
+<code>title</code> (the debate) let you compare and group;
+<code>url</code> takes you back to the original, so that you can check
+any quotation. Columns a source does not fill stay empty.</p>
 <p><em>Contains Parliamentary information licensed under the Open
 Parliament Licence v3.0.</em></p>
 </div>
 <div><h2 id="check-what-arrived">4. Check what arrived</h2>
-<p>Never skip this. First, the period:</p>
+<p>Never skip this. A collection that runs without an error can still
+differ from what you had in mind, and every later number inherits the
+difference. Look at the period, the lengths and some of the texts.</p>
+<p>First, the period:</p>
 <div class="sourceCode" id="cb6"><pre class="code"><code class="sourceCode r"><span id="cb6-1"><span class="fu">range</span>(<span class="fu">as.Date</span>(d<span class="sc">$</span>date))</span>
 <span id="cb6-2"><span class="co">#&gt; [1] &quot;2026-11-02&quot; &quot;2026-12-17&quot;</span></span>
 <span id="cb6-3"><span class="fu">table</span>(<span class="fu">format</span>(d<span class="sc">$</span>date, <span class="st">&quot;%Y-%m&quot;</span>))</span>
@@ -49,7 +92,9 @@ Parliament Licence v3.0.</em></p>
 November. The limit of 800 was reached first: the newest speeches come
 first. To cover the whole period, raise <code>limit</code>, or collect
 month by month.</p>
-<p>Second, how long the texts are. A search finds every contribution
+<p>Second, how long the texts are. This matters because a one-line
+interruption and a long speech each count as one row, and because very
+long texts can dominate word counts. A search finds every contribution
 that holds the word, including short interventions.</p>
 <div class="sourceCode" id="cb7"><pre class="code"><code class="sourceCode r"><span id="cb7-1">d<span class="sc">$</span>words <span class="ot">&lt;-</span> <span class="fu">lengths</span>(<span class="fu">strsplit</span>(d<span class="sc">$</span>text, <span class="st">&quot;[[:space:]]+&quot;</span>))</span>
 <span id="cb7-2"><span class="fu">summary</span>(d<span class="sc">$</span>words)</span>
@@ -65,13 +110,18 @@ the chair reading out new clauses of a bill:</p>
 <span id="cb8-3"><span class="co">#&gt; [1] 20193</span></span>
 <span id="cb8-4"><span class="fu">cat</span>(<span class="fu">substr</span>(d<span class="sc">$</span>text[i], <span class="dv">1</span>, <span class="dv">200</span>), <span class="st">&quot;...</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
 <span id="cb8-5"><span class="co">#&gt; With this it will be convenient to discuss the following: Government new clause 10—Notice in advance of removal. Government new clause 11—Article 31(1) of the Refugee Convention. Government new clause ...</span></span></code></pre></div>
-<p>Third, read some. Here is the start of the newest one:</p>
+<p>Third, read some. Numbers will not tell you whether “housing” is the
+subject of a speech or a passing remark, or whether some rows are
+procedure rather than argument. Here is the start of the newest one:</p>
 <div class="sourceCode" id="cb9"><pre class="code"><code class="sourceCode r"><span id="cb9-1"><span class="fu">cat</span>(d<span class="sc">$</span>author[<span class="dv">1</span>], <span class="st">&quot;-&quot;</span>, <span class="fu">trimws</span>(d<span class="sc">$</span>title[<span class="dv">1</span>]), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
 <span id="cb9-2"><span class="co">#&gt; Joe Powell - Government 10-year Plan</span></span>
 <span id="cb9-3"><span class="fu">cat</span>(<span class="fu">substr</span>(d<span class="sc">$</span>text[<span class="dv">1</span>], <span class="dv">1</span>, <span class="dv">300</span>), <span class="st">&quot;...</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
 <span id="cb9-4"><span class="co">#&gt; The £42 billion on housing benefit that is spent mainly on private rents and the tenfold increase in temporary accommodation are the fiscal symptoms of the failure to build enough council and social housing. They are a direct consequence of Tory housing policy over decades. The human cost is familie ...</span></span></code></pre></div>
 </div>
 <div><h2 id="fill-what-is-missing">5. Fill what is missing</h2>
+<p>To compare parties we need to know each speaker’s party, and most
+rows do not have it. Simply dropping those rows would be risky: they are
+not missing at random, so what remains could give a skewed picture.</p>
 <p><code>party</code> is filled only where the speaker’s label in
 Hansard ends in a party abbreviation, usually the first time someone
 speaks in a debate.</p>
@@ -94,8 +144,13 @@ the chair. Do not treat them as a party, and say in your report how many
 there are.</p>
 </div>
 <div><h2 id="a-first-look-at-the-words">6. A first look at the words</h2>
-<p>Take the contributions of at least 50 words and ask which share
-mentions a few themes:</p>
+<p>Now we can ask a first substantive question: do the parties bring up
+different sides of housing? We look for four themes, each defined by a
+word and its variants. We leave out contributions under 50 words, which
+are mostly interventions with little content, and keep the three parties
+with the most contributions. We compare the share of each party’s
+contributions that mention a theme rather than raw counts, because some
+parties speak far more often than others.</p>
 <div class="sourceCode" id="cb12"><pre class="code"><code class="sourceCode r"><span id="cb12-1">x <span class="ot">&lt;-</span> d[d<span class="sc">$</span>words <span class="sc">&gt;=</span> <span class="dv">50</span> <span class="sc">&amp;</span> d<span class="sc">$</span>party2 <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;Lab&quot;</span>, <span class="st">&quot;Con&quot;</span>, <span class="st">&quot;LD&quot;</span>), ]</span>
 <span id="cb12-2">x<span class="sc">$</span>party2 <span class="ot">&lt;-</span> <span class="fu">factor</span>(x<span class="sc">$</span>party2, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;Lab&quot;</span>, <span class="st">&quot;Con&quot;</span>, <span class="st">&quot;LD&quot;</span>))</span>
 <span id="cb12-3"><span class="fu">table</span>(x<span class="sc">$</span>party2)</span>
@@ -114,9 +169,13 @@ mentions a few themes:</p>
 <span id="cb12-16"><span class="fu">barplot</span>(<span class="dv">100</span> <span class="sc">*</span> share, <span class="at">beside =</span> <span class="cn">TRUE</span>, <span class="at">legend.text =</span> <span class="fu">rownames</span>(share), <span class="at">ylab =</span> <span class="st">&quot;% of contributions&quot;</span>,</span>
 <span id="cb12-17">        <span class="at">args.legend =</span> <span class="fu">list</span>(<span class="at">x =</span> <span class="st">&quot;topleft&quot;</span>, <span class="at">bty =</span> <span class="st">&quot;n&quot;</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">100</span> <span class="sc">*</span> <span class="fu">max</span>(share) <span class="sc">*</span> <span class="fl">1.25</span>))</span></code></pre></div>
 <p><img role="img" src="img/example-2.png" alt="Plot 2 of the example"></p>
-<p>This counts words, not positions: two parties can both mention rents
-and say opposite things. Read examples before you interpret a
-difference.</p>
+<p>Read the table by columns: for each theme, which party mentions it
+more often? In this sample, Labour and Liberal Democrat members mention
+rents and affordability more often than Conservative members do, while
+building and homelessness come up about equally often. Differences of a
+few points between groups this small can easily be chance. And this
+counts words, not positions: two parties can both mention rents and say
+opposite things. Read examples before you interpret a difference.</p>
 <div class="sourceCode" id="cb13"><pre class="code"><code class="sourceCode r"><span id="cb13-1">hit <span class="ot">&lt;-</span> <span class="fu">grep</span>(themes[<span class="st">&quot;homelessness&quot;</span>], x<span class="sc">$</span>text, <span class="at">ignore.case =</span> <span class="cn">TRUE</span>)[<span class="dv">1</span>]</span>
 <span id="cb13-2">at <span class="ot">&lt;-</span> <span class="fu">regexpr</span>(<span class="st">&quot;homeless&quot;</span>, x<span class="sc">$</span>text[hit], <span class="at">ignore.case =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb13-3"><span class="fu">cat</span>(x<span class="sc">$</span>author[hit], <span class="st">&quot;: ...&quot;</span>, <span class="fu">substr</span>(x<span class="sc">$</span>text[hit], <span class="fu">max</span>(<span class="dv">1</span>, at <span class="sc">-</span> <span class="dv">120</span>), at <span class="sc">+</span> <span class="dv">160</span>), <span class="st">&quot;...</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="at">sep =</span> <span class="st">&quot;&quot;</span>)</span>
@@ -125,6 +184,9 @@ difference.</p>
 <div><h2 id="save-your-work">7. Save your work</h2>
 <div class="sourceCode" id="cb14"><pre class="code"><code class="sourceCode r"><span id="cb14-1"><span class="fu">saveRDS</span>(d, <span class="st">&quot;housing.rds&quot;</span>)                                   <span class="co"># keeps everything, for R</span></span>
 <span id="cb14-2"><span class="fu">write.csv</span>(d, <span class="st">&quot;housing.csv&quot;</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">fileEncoding =</span> <span class="st">&quot;UTF-8&quot;</span>)   <span class="co"># for other programs</span></span></code></pre></div>
+<p>Save the data as soon as you have it, before any cleaning, so that
+you can always go back. Saving also matters for others: a reader can
+only check your results if you can say what you collected and when.</p>
 <p>Note the command, the date you ran it and the version of gleanly
 (<code>packageVersion(&quot;gleanly&quot;)</code>). Services change and speeches
 are corrected, so the same command can give slightly different data
@@ -139,6 +201,8 @@ connection breaks, run the same call with <code>resume = TRUE</code>;
 is not extended by <code>resume</code>.</p>
 </div>
 <div><h2 id="what-this-sample-is-not">8. What this sample is not</h2>
+<p>Write this down before you interpret anything. It keeps your
+conclusions no wider than your data, and reviewers will ask.</p>
 <ul>
 <li>It holds contributions that contain the word “housing”, not all that
 was said about homes.</li>
@@ -149,8 +213,9 @@ more.</li>
 </ul>
 </div>
 <div><h2 id="other-sources">Other sources</h2>
-<p>The same steps work elsewhere. These send requests, so they are not
-run here.</p>
+<p>The same steps work elsewhere: change the source and what you ask
+for, then check again, because every source has its own gaps. These send
+requests, so they are not run here.</p>
 <div class="sourceCode" id="cb16"><pre class="code"><code class="sourceCode r"><span id="cb16-1">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;bundestag&quot;</span>, <span class="at">latest =</span> <span class="cn">TRUE</span>, <span class="at">sittings =</span> <span class="dv">1</span>)</span>
 <span id="cb16-2">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;hackernews&quot;</span>, <span class="at">search =</span> <span class="st">&quot;spreadsheet&quot;</span>, <span class="at">limit =</span> <span class="dv">200</span>)</span>
 <span id="cb16-3">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;mastodon&quot;</span>, <span class="at">server =</span> <span class="st">&quot;mastodon.social&quot;</span>, <span class="at">hashtag =</span> <span class="st">&quot;rstats&quot;</span>, <span class="at">limit =</span> <span class="dv">200</span>)</span>
