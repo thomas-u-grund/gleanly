@@ -4,7 +4,7 @@ body { margin: 0; font: 17px/1.55 -apple-system, "Segoe UI", Helvetica, Arial, s
 a { color: var(--accent); }
 .top { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 700; letter-spacing: -0.5px; color: var(--ink); text-decoration: none; }
-.logo { height: 40px; }
+.logo { height: 40px; } .logo.lang-r { height: 46px; }
 .logo-slot { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px dashed #b9bfc8; border-radius: 9px; font-size: 10px; font-weight: 400; color: var(--soft); letter-spacing: 0; }
 .menu { display: none; font: inherit; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 4px 12px; }
 .frame { display: flex; max-width: 1180px; margin: 0 auto; }

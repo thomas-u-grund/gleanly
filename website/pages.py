@@ -232,7 +232,7 @@ def by_language(name, body):
 
 def write_page(name, title, body, toc):
     up = "../" * name.count("/")
-    logo = '<img class="logo" src="%simg/logo.png" alt="">' % up
+    logo = '<img class="logo lang-st" src="%simg/logo.png" alt=""><img class="logo lang-r" src="%simg/hero.png" alt="">' % (up, up)
     nav = "".join(('<div class="group">%s</div>' % g if g else "") + "".join('<a href="%s%s"%s>%s</a>' % (up, href, ' class="here"' if href == name else "", t) for href, t in items)
                   for g, items in NAV)
     heads = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', body)
@@ -245,7 +245,7 @@ def write_page(name, title, body, toc):
         body = body.replace(contents_link, '<a class="lang-%s" href="#%s">' % (lang, i)) if contents else body
     doc = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>%s - gleanly</title><link rel="stylesheet" href="%sstyle.css?v=6"><link rel="icon" type="image/png" sizes="32x32" href="%simg/favicon-32.png"><link rel="apple-touch-icon" href="%simg/favicon-180.png">
+<title>%s - gleanly</title><meta property="og:type" content="website"><meta property="og:site_name" content="gleanly"><meta property="og:title" content="%s - gleanly"><meta property="og:description" content="Collect texts from the web as data: posts, comments, reviews, speeches, documents and abstracts, in R."><meta property="og:image" content="https://thomas-u-grund.github.io/gleanly/img/card-r.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="627"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="%sstyle.css?v=7"><link rel="icon" type="image/png" sizes="32x32" href="%simg/favicon-32.png"><link rel="apple-touch-icon" href="%simg/favicon-180.png">
 <script>(function(){var l=null;try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("gly-lang2")}catch(e){}document.documentElement.dataset.lang=l==="st"?"st":"r"})()</script></head>
 <body>
 <header class="top"><a class="brand" href="%sindex.html">%s<span>gleanly</span></a><div class="switch"><button type="button" data-set="st" class="lang-r">Stata version</button><button type="button" data-set="r" class="lang-st">Back to R</button></div><button class="menu" aria-expanded="false">Menu</button></header>
@@ -256,7 +256,7 @@ def write_page(name, title, body, toc):
 </main></div>
 <script src="%scopy.js?v=4"></script>
 </body></html>
-""" % (esc(title), up, up, up, up, logo, nav, body, up, up)
+""" % (esc(title), esc(title), up, up, up, up, logo, nav, body, up, up)
     (WEB / name).parent.mkdir(exist_ok=True)
     (WEB / name).write_text(doc)
 
