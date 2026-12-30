@@ -1,6 +1,6 @@
 """The pages. build.py runs the examples; this turns content.py and the saved outputs into HTML."""
 from urllib.parse import quote
-import html, json, pathlib, re, subprocess, sys
+import datetime, html, json, pathlib, re, subprocess, sys
 
 from content import SOURCES, GROUPS, E
 
@@ -114,6 +114,28 @@ NAV = [("", [("index.html", "Start here"), ("choose.html", "Sources"), ("larger.
                      ("conversations.html", "How people reply to each other")]),
        ("Reference", [("reference.html", "Commands"), ("options.html", "Options"), ("data.html", "Columns"), ("limits.html", "Limits")])]
 PAGES = {}
+
+
+def release_notes(text):
+    """The news file as release notes: a heading per version, the lines grouped by their first word."""
+    out, entries = [], []
+    for line in text.splitlines():
+        head = re.match(r"(\d{4}-\d\d-\d\d)\s+version\s+(\S+)\s*(?:\((.*)\))?", line)
+        if head:
+            entries.append((head.groups(), {}))
+        elif line.strip() and entries and not line.startswith("#"):
+            kind, _, what = line.strip().partition(":")
+            entries[-1][1].setdefault(kind, []).append(what.strip())
+    for (day, version, remark), groups in entries:
+        d = datetime.date.fromisoformat(day)
+        out.append('<h2 id="v%s">Version %s</h2><p class="when">%d %s%s</p>'
+                   % (version, version, d.day, d.strftime("%B %Y"), ", " + esc(remark) if remark else ""))
+        for kind in ("New", "Changed", "Fixed", "Removed", "Note"):
+            if kind in groups:
+                items = "".join("<li>%s</li>" % esc(x) for x in groups.pop(kind))
+                out.append("<h3>%s</h3><ul>%s</ul>" % (kind, items))
+        assert not groups, "news file: unknown kind of line: %s" % list(groups)
+    return "".join(out)
 
 
 def table(head, rows):
@@ -389,11 +411,10 @@ def build_pages():
 <p><code>latest</code> starts from the newest. Hansard, the Federal Register, OpenAlex, Crossref, arXiv, PubMed, CourtListener, Regulations.gov and GDELT are given <code>since</code> and <code>until</code>; for the European Parliament and Congress they choose the days read; for other sources older texts are dropped after they arrive.</p>
 """ % table(["Source", "Limit"], [['<a href="sources/%s.html">%s</a>' % (s["id"], esc(s["name"])), esc(s["limits"])] for s in SOURCES if s["limits"]]))
 
-    news = (REPO / "stata" / "gleanly_news.txt").read_text()
-    news = "\n".join(x for x in news.splitlines() if not x.startswith("#")).strip()
-    page("news.html", "What's new", "<h1>What's new</h1><p>Services change their rules and interfaces. This lists what was added, changed or removed, newest first. "
-         "To see it from your computer, and whether there is something newer:</p>"
-         + '<div class="lang-st">%s</div><div class="lang-r">%s</div>' % (block("gleanly news", "Stata"), block('gleanly("news")', "R")) + block(news, "", "out"), False)
+    page("news.html", "What's new", "<h1>What's new</h1><p>Release notes, newest first. Services change their rules and interfaces, so "
+         "sources are sometimes changed or removed. To see this list from your computer, and whether there is something newer:</p>"
+         + '<div class="lang-st">%s</div><div class="lang-r">%s</div>' % (block("gleanly news", "Stata"), block('gleanly("news")', "R"))
+         + release_notes((REPO / "stata" / "gleanly_news.txt").read_text()), False)
 
     for fname, key, title in (("example.html", "worked_example", "How MPs talk about housing"), ("reviews.html", "reviews", "What players praise and fault in a game"),
                               ("stackexchange.html", "stackexchange", "Which questions get answered"),
