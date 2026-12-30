@@ -1,4 +1,5 @@
-# so that GitHub names the repository by what it is: a Stata and an R package
+# so that GitHub names the repository by what it is: an R package (the Stata version is not counted)
+stata/**                     linguist-detectable=false
 stata/native/third_party/**  linguist-vendored
 r/src/include/json.hpp       linguist-vendored
 # copies of the shared C++ readers in the R package (tools/sync-from-stata.sh)
