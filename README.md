@@ -1,3 +1,5 @@
+<p align="center"><img src="r/man/figures/logo.png" alt="gleanly" width="200"></p>
+
 # gleanly
 
 **Documentation: https://thomas-u-grund.github.io/gleanly/**
