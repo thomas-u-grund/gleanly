@@ -3,49 +3,72 @@
 # gleanly
 
 **Documentation: https://thomas-u-grund.github.io/gleanly/**
-Start there: it takes you from installing to your first table, in Stata or in R.
+Start there: it takes you from installing to your first table.
 
-Collect public posts, comments, reviews, speeches, documents, news and research abstracts, books of Project Gutenberg and
-the text of web pages you list, as data, in Stata and in R.
+An R package that collects texts from the web as data: public posts, comments, reviews, speeches, documents, news and
+research abstracts, books of Project Gutenberg and the text of web pages you list. One row is one text.
 
-| folder | what it is |
-|---|---|
-| `stata/` | the Stata package (Stata 17 or later), with its C and C++ sources and tests |
-| `r/` | the R package (R 4.1 or later) |
-| `website/` | the [documentation website](https://thomas-u-grund.github.io/gleanly/) |
-| `tools/` | keeping the R package's copies of shared files in step |
+## Install
 
-```stata
-net install gleanly, from("https://raw.githubusercontent.com/thomas-u-grund/gleanly/main/stata") replace
-gleanly hackernews, search(stata) limit(100) clear
-help gleanly
+You need R 4.1 or later. The package is built from source, so some computers first need a compiler (see the documentation).
+
+```r
+install.packages("remotes")
+remotes::install_github("thomas-u-grund/gleanly", subdir = "r")
 ```
 
-```sh
-Rscript -e 'remotes::install_github("thomas-u-grund/gleanly", subdir = "r")'
-```
+## First steps
 
 ```r
 library(gleanly)
-d <- gleanly("hackernews", search = "stata", limit = 100)
+d <- gleanly("hackernews", search = "spreadsheet", limit = 20)
+View(d)
 ?gleanly
 ```
 
-Both packages use the same source names and variable names, and read answers with the same C++ code. Saved
-collections are not interchangeable between them, and the pseudonym numbering differs.
+Many sources work right away. Some need a free key or login: `?gly_keys` and the documentation say how to get each one.
 
-## Status (1.0.0)
+## Status
 
-Version 1.0.0, the first public version. The tests run offline on made-up answers. The Stata package has been run on macOS,
-Windows and Linux (the sources that need a key only on macOS). Services change: if a source stops working, see the
-report page of the documentation.
+Version 1.0.0, the first public version. Services change: if a source stops working, or you miss one, use the
+[report form](https://thomas-u-grund.github.io/gleanly/report.html) or
+[suggest a source](https://thomas-u-grund.github.io/gleanly/suggest.html). What was added, changed or removed:
+`gleanly("news")`.
 
-Every source and how to get its key: `help gleanly_sources` in Stata, `?gly_keys` in R. What was added, changed or
-removed: `gleanly news`, or `gleanly("news")` in R.
+What you may collect and analyse depends on the terms of each source, on data protection law and on the ethics review
+of your institution.
+
+## Stata
+
+<details>
+<summary>There is also a Stata package (Stata 17 or later)</summary>
+
+```stata
+net install gleanly, from("https://raw.githubusercontent.com/thomas-u-grund/gleanly/main/stata") replace
+gleanly hackernews, search(spreadsheet) limit(20) clear
+help gleanly
+```
+
+The sources that need a key have so far been run in Stata on macOS only. Choose "Stata version" at the top of the
+documentation website.
+
+</details>
+
+## Licence
+
+GPL-3 or later (`LICENSE`), with an additional permission for combining the Stata package with Stata
+(`COPYING.exception`). Third-party code keeps its own licence (`stata/gleanly_thirdparty.txt`).
 
 ## Developing
 
-The sources of the shared parsers and the saved answers live in `stata/`. After changing them:
+| folder | what it is |
+|---|---|
+| `r/` | the R package |
+| `stata/` | the Stata package; also holds the sources of the shared C++ parsers and the saved test answers |
+| `website/` | the documentation website |
+| `tools/` | keeping the R package's copies of shared files in step |
+
+After changing the shared files in `stata/`:
 
 ```sh
 sh tools/sync-from-stata.sh        # copy into r/
@@ -54,11 +77,3 @@ Rscript tools/document-r.R         # rebuild NAMESPACE, man/ and the C++ registr
 
 The workflow builds the Stata plugins for macOS, Windows and Linux, commits them on `develop`, and checks the R package.
 Work happens on `develop`; `main` receives what is promoted.
-
-## Licence
-
-GPL-3 or later (`LICENSE`), with an additional permission for combining the Stata package with Stata
-(`COPYING.exception`). Third-party code keeps its own licence (`stata/gleanly_thirdparty.txt`).
-
-What you may collect and analyse depends on the terms of each source, on data protection law and on the ethics review
-of your institution.
