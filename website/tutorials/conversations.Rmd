@@ -1,0 +1,132 @@
+---
+title: "Tutorial: who replies to whom in a discussion"
+output: rmarkdown::html_vignette
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4, dpi = 96)
+options(width = 90)
+```
+
+**Question:** what does a discussion look like? Do a few comments draw most of the replies, how deep do exchanges go,
+and do people answer each other back? You need no key and no account.
+
+You will learn to collect a whole thread, to rebuild its reply tree from the columns `id` and `replyto`, and to turn
+it into a network of who answers whom.
+
+## Collect one thread
+
+The example is a thread on Hacker News, a discussion site: "Ask HN: What's your optimistic take on software
+engineering going forward?". `thread =` takes the number in the page's address. `pseudonymize = TRUE` replaces
+account names by codes right away. For a study of the *structure* of a discussion, you do not need names.
+
+```{r, eval = FALSE}
+library(gleanly)
+d <- gleanly("hackernews", thread = "51088098", pseudonymize = TRUE)
+```
+```{r, include = FALSE}
+d <- readRDS("data/hn.rds")    # the saved result of the call above
+```
+
+```{r}
+dim(d)
+d[1:6, c("id", "replyto", "author")]
+```
+
+With `pseudonymize = TRUE` the ids are replaced as well (`post1`, `post2`, ...), and the links between them are kept.
+
+This is all you need to know the shape of the discussion. Every row has its own `id`. `replyto` holds the `id` of the
+text it answers, and is empty for the post that started the thread.
+
+Check that the tree is complete: every parent should be in the data.
+
+```{r}
+all(d$replyto == "" | d$replyto %in% d$id)
+```
+
+## How deep does it go?
+
+The depth of a comment is the number of steps up to the first post. We follow `replyto` upwards until nothing is left:
+
+```{r}
+parent <- match(d$replyto, d$id)        # the row each comment answers
+depth <- integer(nrow(d))
+up <- parent
+while (any(!is.na(up))) {
+  depth <- depth + !is.na(up)
+  up <- parent[up]
+}
+table(depth)
+barplot(table(depth), xlab = "steps below the first post", ylab = "texts", col = "grey70", border = NA)
+```
+
+Depth 1 is a direct answer to the question: 73 texts here. The other 103 comments are people talking to each other,
+in exchanges up to seven steps long.
+
+## Which comments started exchanges?
+
+```{r}
+direct <- table(factor(d$replyto[d$replyto != ""], levels = d$id))
+table(pmin(direct[d$replyto != ""], 5))       # direct replies per comment (5 means 5 or more)
+```
+
+Most comments get no reply at all, and very few get many. To measure a whole branch, find for each comment the
+direct answer it descends from (the table names each branch by its row number):
+
+```{r}
+top <- seq_len(nrow(d))
+for (i in seq_len(max(depth))) {
+  deeper <- depth[top] > 1
+  top[deeper] <- parent[top[deeper]]
+}
+branch <- sort(table(top[depth >= 1]), decreasing = TRUE)
+head(c(branch), 5)
+round(sum(head(branch, 5)) / sum(branch), 2)    # share of all comments in the five largest branches
+```
+
+## Who answers whom
+
+Put the author of the parent next to the author of each reply. The result is an edge list, the usual form of network
+data.
+
+```{r}
+edges <- data.frame(from = d$author[!is.na(parent)], to = d$author[parent[!is.na(parent)]])
+edges <- edges[edges$from != edges$to, ]        # ignore people adding to their own comment
+head(edges, 3)
+c(people = length(unique(d$author)), replies = nrow(edges))
+```
+
+Do people answer back? A pair is reciprocal if each of the two has replied to the other at least once.
+
+```{r}
+pairs <- unique(edges)
+back <- paste(pairs$to, pairs$from) %in% paste(pairs$from, pairs$to)
+round(mean(back), 2)
+activity <- sort(table(d$author), decreasing = TRUE)
+table(pmin(activity, 4))                        # texts per person (4 means 4 or more)
+```
+
+So about one pair in five answered in both directions, and most people wrote only once. That is a discussion made
+mostly of single contributions, with a few real exchanges.
+
+## Join the text being answered
+
+For coding replies, for instance as agreement or disagreement, you usually need to see what was answered:
+
+```{r}
+d$parent_text <- d$text[parent]
+sum(!is.na(d$parent_text))
+```
+
+`write.csv(d, "thread.csv", row.names = FALSE, fileEncoding = "UTF-8")` gives you a table to code by hand.
+
+## What you can and cannot conclude
+
+- One thread is a case, not a sample of discussions.
+- Deleted and hidden comments may be missing.
+- Readers who do not write are invisible.
+- Pseudonyms are not anonymity: a quoted sentence can be searched for. Do not publish quotations without thinking
+  this through.
+
+**Next steps:** collect several threads and compare their shape. The same columns come from other sources with
+`thread =`, such as Bluesky, Mastodon, Lemmy and YouTube (which needs a free key).

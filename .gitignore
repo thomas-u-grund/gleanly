@@ -10,3 +10,4 @@ build-*/
 r/src/*.o
 r/src/*.so
 r/src/*.dll
+website/tutorials/data/

@@ -106,8 +106,10 @@ SOCIAL = [("replyto_author", "who wrote the text answered"), ("repost_of, repost
 ACCOUNTS = [("platform, author, name", "source and account"), ("date", "when the account was made"), ("text", "the profile text"),
             ("followers, following, statuses", "counts"), ("url, urls, author_id", "addresses and number"), ("from, to, target", "the tie: who follows, likes or reposts whom, and what was asked for")]
 
-NAV = [("", [("index.html", "Start here"), ("example.html", "A worked example"), ("choose.html", "Sources"), ("larger.html", "Larger collections"), ("keys.html", "Keys and logins"),
+NAV = [("", [("index.html", "Start here"), ("choose.html", "Sources"), ("larger.html", "Larger collections"), ("keys.html", "Keys and logins"),
              ("troubleshooting.html", "Troubleshooting"), ("ethics.html", "Terms and data protection"), ("news.html", "What's new"), ("about.html", "About and contact")]),
+       ("Tutorials", [("example.html", "A worked example"), ("parliament.html", "Parliament speeches"),
+                     ("conversations.html", "Replies in a discussion"), ("literature.html", "A research topic over time")]),
        ("Reference", [("reference.html", "Commands"), ("options.html", "Options"), ("data.html", "Columns"), ("limits.html", "Limits")])]
 PAGES = {}
 
@@ -391,9 +393,11 @@ def build_pages():
          "To see it from your computer, and whether there is something newer:</p>"
          + '<div class="lang-st">%s</div><div class="lang-r">%s</div>' % (block("gleanly news", "Stata"), block('gleanly("news")', "R")) + block(news, "", "out"), False)
 
-    page("example.html", "A worked example", '<h1>A worked example</h1>'
-         '<p class="note lang-st">This example is in R. In Stata, start with <a href="index.html">Start here</a> and <a href="larger.html">Larger collections</a>.</p>'
-         '<div class="vig">' + (OUT / "worked_example.html").read_text() + '</div>')
+    for fname, key, title in (("example.html", "worked_example", "A worked example"), ("parliament.html", "parliament", "Who says what in parliament"),
+                              ("conversations.html", "conversations", "Who replies to whom"), ("literature.html", "literature", "How a research topic grows")):
+        page(fname, title, '<h1>%s</h1>'
+             '<p class="note lang-st">This tutorial is in R. In Stata, start with <a href="index.html">Start here</a> and <a href="larger.html">Larger collections</a>.</p>'
+             '<div class="vig">' % title + (OUT / (key + ".html")).read_text() + '</div>')
 
     page("report.html", "Report a problem", report_form(), False)
     page("suggest.html", "Suggest a source", suggest_form(), False)

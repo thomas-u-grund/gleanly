@@ -1,0 +1,104 @@
+---
+title: "Tutorial: how a research topic grows"
+output: rmarkdown::html_vignette
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4, dpi = 96)
+options(width = 90)
+```
+
+**Question:** how has research using the phrase "text as data" grown, and where is it published? You need no key and
+no account. The data come from OpenAlex, an open index of research.
+
+You will learn to collect a complete result set with a saved, resumable run, to check what a search really matched,
+and to count by year and journal.
+
+## Collect everything, and keep it
+
+A trend needs *all* results, not the first few hundred: results are ordered by relevance, so a cut-off list is not a
+fair sample of years. We set `limit` well above what we expect and check afterwards that the run reached the end.
+`saving` keeps every answer in a folder, so a broken connection costs nothing.
+
+```{r, eval = FALSE}
+library(gleanly)
+d <- gleanly("openalex", search = "\"text as data\"", since = "2015-01-01", until = "2025-12-31",
+             limit = 8000, saving = "openalex_tad")
+# if it broke off, run the same line with resume = TRUE
+```
+```{r, include = FALSE}
+d <- readRDS("data/oa.rds")    # the saved result of the call above
+```
+
+```{r}
+nrow(d)                       # below the limit, so this is the whole result
+d$year <- as.integer(substr(format(d$date), 1, 4))
+table(d$year)
+```
+
+## Check what the search matched
+
+Read some titles. A search engine matches more than you may think: it can look beyond titles and abstracts and treat
+words loosely. So test the phrase yourself:
+
+```{r}
+hit <- grepl("text[- ]as[- ]data", paste(d$title, d$text), ignore.case = TRUE)
+table(hit)
+```
+
+Most results do *not* have the phrase in their title or abstract. This changes the answer to our question, so we use
+the strict set and report both numbers.
+
+```{r}
+s <- d[hit, ]
+counts <- rbind(all_results = table(factor(d$year, 2015:2025)), phrase_in_title_or_abstract = table(factor(s$year, 2015:2025)))
+counts
+plot(2015:2025, counts[2, ], type = "b", pch = 16, xlab = "year", ylab = "works with the phrase", ylim = c(0, max(counts[2, ])))
+```
+
+Works with the phrase went from 4 in 2015 to 76 in 2025.
+
+## Is it growth, or just more publishing?
+
+Research output grows in general, and databases add older work over time. A rising count alone does not show that a
+topic has become *relatively* more common. One rough comparison is the share of the strict set within all results:
+
+```{r}
+round(100 * counts[2, ] / counts[1, ], 1)
+```
+
+The share rose from about 2 to about 10 per cent, so the phrase grew faster than the wider set of results.
+For a paper, compare with a proper baseline, such as all works in the same fields and years.
+
+## Where it appears
+
+For OpenAlex, `category` holds the journal or other place of publication, and `likes` the number of citations.
+
+```{r}
+head(sort(table(s$category[s$category != ""]), decreasing = TRUE), 8)
+top <- head(s[order(-s$likes), ], 5)
+data.frame(year = top$year, citations = top$likes, title = substr(top$title, 1, 60), row.names = NULL)
+```
+
+Older works have had longer to be cited, so compare citations only within a year.
+
+## Missing abstracts
+
+```{r}
+mean(d$text == d$title)        # share of results with no abstract
+```
+
+Where OpenAlex has no abstract, `text` holds the title. Such a work can only match on its title. If abstracts are missing more often in some years or fields,
+your counts are biased in the same direction.
+
+## What you can and cannot conclude
+
+- The count is of one phrase. Much research analyses text without using it.
+- OpenAlex is broad but not complete, and it changes. Note the date of your collection.
+- Preprints and published versions can both be listed. Look for repeated titles.
+
+```{r}
+sum(duplicated(tolower(s$title)))
+```
+
+**Next steps:** try your own phrase, or use `pubmed`, `crossref` or `arxiv` and compare what each one finds.

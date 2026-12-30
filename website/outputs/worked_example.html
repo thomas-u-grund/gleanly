@@ -102,7 +102,7 @@ that holds the word, including short interventions.</p>
 <span id="cb7-4"><span class="co">#&gt;     1.0    66.0   153.5   342.4   481.2 20193.0</span></span>
 <span id="cb7-5"><span class="fu">hist</span>(d<span class="sc">$</span>words[d<span class="sc">$</span>words <span class="sc">&lt;=</span> <span class="dv">2000</span>], <span class="at">breaks =</span> <span class="dv">40</span>, <span class="at">main =</span> <span class="st">&quot;Contributions of up to 2,000 words&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;words&quot;</span>,</span>
 <span id="cb7-6">     <span class="at">col =</span> <span class="st">&quot;grey70&quot;</span>, <span class="at">border =</span> <span class="st">&quot;white&quot;</span>)</span></code></pre></div>
-<p><img role="img" src="img/example-1.png" alt="Plot 1 of the example"></p>
+<p><img role="img" src="img/example-1.png" alt="Plot 1"></p>
 <p>Look at the extremes too. The longest one here is not a speech but
 the chair reading out new clauses of a bill:</p>
 <div class="sourceCode" id="cb8"><pre class="code"><code class="sourceCode r"><span id="cb8-1">i <span class="ot">&lt;-</span> <span class="fu">which.max</span>(d<span class="sc">$</span>words)</span>
@@ -168,7 +168,7 @@ parties speak far more often than others.</p>
 <span id="cb12-15"><span class="co">#&gt; LD    19       39            5            29</span></span>
 <span id="cb12-16"><span class="fu">barplot</span>(<span class="dv">100</span> <span class="sc">*</span> share, <span class="at">beside =</span> <span class="cn">TRUE</span>, <span class="at">legend.text =</span> <span class="fu">rownames</span>(share), <span class="at">ylab =</span> <span class="st">&quot;% of contributions&quot;</span>,</span>
 <span id="cb12-17">        <span class="at">args.legend =</span> <span class="fu">list</span>(<span class="at">x =</span> <span class="st">&quot;topleft&quot;</span>, <span class="at">bty =</span> <span class="st">&quot;n&quot;</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">100</span> <span class="sc">*</span> <span class="fu">max</span>(share) <span class="sc">*</span> <span class="fl">1.25</span>))</span></code></pre></div>
-<p><img role="img" src="img/example-2.png" alt="Plot 2 of the example"></p>
+<p><img role="img" src="img/example-2.png" alt="Plot 2"></p>
 <p>Read the table by columns: for each theme, which party mentions it
 more often? In this sample, Labour and Liberal Democrat members mention
 rents and affordability more often than Conservative members do, while

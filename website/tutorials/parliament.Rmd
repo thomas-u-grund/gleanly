@@ -1,0 +1,147 @@
+---
+title: "Tutorial: who says what in the German Bundestag"
+output: rmarkdown::html_vignette
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4, dpi = 96)
+options(width = 90)
+```
+
+**Question:** in the last sitting week before Christmas 2026, who spoke in the German Bundestag, and which words set
+each parliamentary group apart? You need no key and no account. The speeches are in German; the method works in any
+language.
+
+You will learn to collect plenary protocols, to deal with speakers who belong to no group, to compare groups fairly
+and to find the words that are typical for one group.
+
+## Collect the protocols
+
+The Bundestag publishes a protocol of every sitting. `latest = TRUE` starts from the newest one and `sittings = 3`
+takes three, which here is one sitting week. Asking by sitting instead of by search word matters: you get *everything*
+that was said, so you can count without wondering what a search missed.
+
+```{r, eval = FALSE}
+library(gleanly)
+d <- gleanly("bundestag", latest = TRUE, sittings = 3)
+saveRDS(d, "bundestag.rds")     # keep it: "latest" will mean something else next week
+```
+```{r, include = FALSE}
+d <- readRDS("data/bt.rds")    # the saved result of the call above
+```
+
+```{r}
+dim(d)
+table(as.Date(d$date))
+```
+
+## Look before you count
+
+```{r}
+d$words <- lengths(strsplit(d$text, "[[:space:]]+"))
+summary(d$words)
+table(d$party, useNA = "ifany")
+```
+
+Some rows have no `party`. Find out who they are before you decide what to do with them:
+
+```{r}
+sort(table(d$author[d$party == ""]), decreasing = TRUE)[1:6]
+```
+
+These are mostly members of the federal and state governments, who speak in their office and not for a group. For a
+comparison of parliamentary groups we leave them out, and we say so. We also drop very short rows: an answer of a few
+words is not a speech.
+
+```{r}
+x <- d[d$party != "" & d$words >= 100, ]
+table(x$party)
+```
+
+## Who spoke how much
+
+Counting speeches and counting words can give different pictures, so look at both.
+
+```{r}
+amount <- data.frame(speeches = c(table(x$party)), words = c(tapply(x$words, x$party, sum)))
+amount$words_per_speech <- round(amount$words / amount$speeches)
+amount[order(-amount$words), ]
+par(mar = c(4, 12, 1, 1))
+barplot(sort(tapply(x$words, x$party, sum)) / 1000, horiz = TRUE, las = 1, xlab = "thousand words", col = "grey70", border = NA)
+```
+
+Speaking time in parliament is shared out by agreement, largely by the size of the group. So the number of words tells
+you about the rules more than about how much a group cares.
+
+## Which words are typical for a group
+
+The most frequent words are the same for everyone ("und", "die", "wir"). What we want are words that a group uses
+*more often than the others do*. First, cut each speech into words:
+
+German often marks both genders inside a word (the protocols write "Bürger/-innen"; other texts "Bürger:innen" or "Bürger\*innen"). Cut at every non-letter, that leaves
+a stray word "innen", which would look typical for the groups that write this way. So we join such forms first. Every
+language has traps like this; reading your word lists is how you find them.
+
+```{r}
+plain <- gsub("([[:alpha:]])(/-|[:*_/])innen", "\\1innen", x$text)
+tokens <- strsplit(tolower(plain), "[^[:alpha:]]+")
+long <- data.frame(party = rep(x$party, lengths(tokens)), speech = rep(seq_along(tokens), lengths(tokens)),
+                   word = unlist(tokens))
+long <- long[nchar(long$word) >= 5, ]          # short words are mostly grammar
+```
+
+A word said thirty times in one speech is not typical of a group. So we count in how many *speeches* a word occurs,
+and keep only words found in at least eight:
+
+```{r}
+once <- unique(long)
+n <- table(once$word, once$party)
+n <- n[rowSums(n) >= 8, ]
+dim(n)
+```
+
+Then, for each group, compare the share of its speeches that use a word with the share among all other speeches. The
+small numbers added keep rare words from looking extreme.
+
+```{r}
+speeches <- c(table(x$party))[colnames(n)]
+typical <- function(g, k = 8) {
+  inside <- (n[, g] + 0.5) / (speeches[g] + 1)
+  outside <- (rowSums(n) - n[, g] + 0.5) / (sum(speeches) - speeches[g] + 1)
+  score <- log(inside / outside) * sqrt(n[, g])        # large and frequent enough
+  names(sort(score, decreasing = TRUE))[seq_len(k)]
+}
+sapply(colnames(n), typical)
+```
+
+The lists mix two things: topics (what a group brings up) and habits of speaking (how it addresses the house).
+With one week of data, both show up. A list of words to ignore, more sittings and a look at the sentences help to
+tell them apart.
+
+## Read the words in context
+
+A list of words is a starting point, not a finding. Always go back to the sentences. This small function shows a word
+where it was used:
+
+```{r}
+context <- function(word, g, k = 3, width = 70) {
+  t <- x$text[x$party == g]
+  t <- t[grepl(word, t, ignore.case = TRUE)]
+  for (s in head(t, k)) {
+    at <- regexpr(word, s, ignore.case = TRUE)
+    cat("...", substr(s, max(1, at - width), at + width), "...\n", sep = "")
+  }
+}
+g <- colnames(n)[1]
+g
+context(typical(g)[1], g)
+```
+
+## What you can and cannot conclude
+
+- Three sittings are one week. The agenda of that week decides much of what is said.
+- Typical words show what a group talks about, not what it thinks about it.
+- Very common words of a group can come from a single debate. Check the `title` column (the agenda item).
+
+**Next steps:** collect more sittings (`sittings = 20`), or one agenda topic with `search =`. For long collections
+see [Larger collections](larger.html). The protocols are official works; check the source page for how to cite them.
