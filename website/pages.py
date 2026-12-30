@@ -169,24 +169,51 @@ def report_link(source=None, up=""):
         up, "?source=" + quote(source) if source else "", "Report that this source is broken" if source else "Report a problem")
 
 
-def report_form():
+def suggest_link(up=""):
+    """A button to the form for proposing another platform."""
+    return '<p><a class="button" href="%ssuggest.html">Suggest a source</a></p><p class="small">No account is needed.</p>' % up
+
+
+def form(subject, send, used_for, fields):
+    """A form that Web3Forms emails to the author; fields is a list of (label, name, kind, required)."""
     off = "" if FORM_KEY else '<p class="warn"><b>The form is not switched on yet.</b> Until it is, please <a href="https://github.com/thomas-u-grund/gleanly/issues">open an issue on GitHub</a>.</p>'
-    field = lambda label, inner: '<p><label><b>%s</b><br>%s</label></p>' % (label, inner)
     wide = 'style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px"'
-    return ('<h1>Report a problem</h1><p>Something does not work, or a service changed its rules? Say what happened. No account is needed.</p>' + off +
-            '<form action="https://api.web3forms.com/submit" method="POST">'
-            '<input type="hidden" name="access_key" value="%s"><input type="hidden" name="subject" value="gleanly: report">'
-            '<input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">' % FORM_KEY
-            + field("Which source? (leave empty if it is not about one)", '<input type="text" name="source" id="source" %s>' % wide)
-            + field("The command you typed (never a key or password)", '<textarea name="command" rows="3" %s></textarea>' % wide)
-            + field("The full message you got, or what is wrong", '<textarea name="message" rows="7" required %s></textarea>' % wide)
-            + field('Stata or R, its version, and Windows, Mac or Linux (<code>gleanly report</code>, or <code>gleanly("report")</code> in R, prints this)',
-                    '<input type="text" name="software" %s>' % wide)
-            + field("Your email, only if you want an answer", '<input type="email" name="email" %s>' % wide)
-            + '<p><button type="submit" style="border:0;cursor:pointer;background:var(--button);color:#fff;padding:10px 18px;border-radius:8px;font:600 16px inherit"%s>Send</button></p></form>' % ("" if FORM_KEY else " disabled")
+    inputs = ""
+    for label, name, kind, required in fields:
+        need = " required" if required else ""
+        inner = ('<textarea name="%s" rows="%s"%s %s></textarea>' % (name, kind, need, wide) if kind.isdigit()
+                 else '<input type="%s" name="%s" id="%s"%s %s>' % (kind, name, name, need, wide))
+        inputs += '<p><label><b>%s</b><br>%s</label></p>' % (label, inner)
+    return (off + '<form action="https://api.web3forms.com/submit" method="POST">'
+            '<input type="hidden" name="access_key" value="%s"><input type="hidden" name="subject" value="%s">'
+            '<input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">' % (FORM_KEY, subject)
+            + inputs
+            + '<p><button type="submit" style="border:0;cursor:pointer;background:var(--button);color:#fff;padding:10px 18px;border-radius:8px;font:600 16px inherit"%s>%s</button></p></form>' % ("" if FORM_KEY else " disabled", send)
             + '<p class="small">What you write goes through <a href="https://web3forms.com">Web3Forms</a>, a form service, which emails it to the author of gleanly. '
-              'Web3Forms keeps what was sent, with your internet address and browser type, for %s. It is used only to deal with your report. Do not send keys, passwords or collected texts.</p>' % KEEP
+              'Web3Forms keeps what was sent, with your internet address and browser type, for %s. It is used only to %s. Do not send keys, passwords or collected texts.</p>' % (KEEP, used_for))
+
+
+def report_form():
+    return ('<h1>Report a problem</h1><p>Something does not work, or a service changed its rules? Say what happened. No account is needed.</p>'
+            + form("gleanly: report", "Send", "deal with your report", [
+                ("Which source? (leave empty if it is not about one)", "source", "text", False),
+                ("The command you typed (never a key or password)", "command", "3", False),
+                ("The full message you got, or what is wrong", "message", "7", True),
+                ('Stata or R, its version, and Windows, Mac or Linux (<code>gleanly report</code>, or <code>gleanly("report")</code> in R, prints this)', "software", "text", False),
+                ("Your email, only if you want an answer", "email", "email", False)])
             + '<script>(function(){var s=new URLSearchParams(location.search).get("source");if(s)document.getElementById("source").value=s})()</script>')
+
+
+def suggest_form():
+    return ('<h1>Suggest a source</h1><p>Is there a platform, archive or database you would like gleanly to collect from? Say which. No account is needed.</p>'
+            '<p>A source can be added only if it offers a public interface and its terms allow this use. Some are '
+            '<a href="sources.html#not">left out for those reasons</a>. There is no promise that a suggestion will be added.</p>'
+            + form("gleanly: suggestion", "Send", "consider your suggestion", [
+                ("Name of the platform", "platform", "text", True),
+                ("Its web address", "address", "text", False),
+                ("What would you collect from it, and for what kind of question?", "message", "5", True),
+                ("A link to its interface for programs (API) or its terms, if you know one", "documentation", "text", False),
+                ("Your email, only if you want an answer", "email", "email", False)]))
 
 
 def page(name, title, body, toc=True):
@@ -344,7 +371,8 @@ def build_pages():
     page("sources.html", "All sources", '<h1>All sources</h1><p>%d sources. Not sure which? <a href="choose.html">Choose by what you want to do</a></p>' % len(SOURCES) +
          '<p><label>Filter: <input type="search" id="filter" placeholder="name, parliament, review, ..."></label></p>' + groups +
          '<p>Short names that also work: <code>hn</code>, <code>ep</code> (or <code>eu</code>), <code>us</code>, <code>ch</code>, <code>at</code>, <code>no</code>, <code>fi</code>, <code>ca</code>, <code>uk</code>, <code>se</code>, <code>de</code>.</p>' +
-         '<h2 id="not">Not offered</h2><p>The Guardian, TMDB, the Apple App Store and Polymarket (their terms do not allow this use), the New York Times (its public interfaces closed), Amazon product reviews and IMDb (collecting their pages is not allowed), Kalshi (no comments in its interface), X, Reddit, TikTok, Facebook and Instagram (access is paid, needs approval or goes through research programmes).</p>')
+         '<h2 id="not">Not offered</h2><p>The Guardian, TMDB, the Apple App Store and Polymarket (their terms do not allow this use), the New York Times (its public interfaces closed), Amazon product reviews and IMDb (collecting their pages is not allowed), Kalshi (no comments in its interface), X, Reddit, TikTok, Facebook and Instagram (access is paid, needs approval or goes through research programmes).</p>'
+         + '<h2 id="suggest">Missing one?</h2><p>Say which platform you would like to see.</p>' + suggest_link())
 
     page("limits.html", "Limits and rate limits", """
 <h1>Limits and rate limits</h1>
@@ -364,6 +392,7 @@ def build_pages():
          + '<div class="lang-st">%s</div><div class="lang-r">%s</div>' % (block("gleanly news", "Stata"), block('gleanly("news")', "R")) + block(news, "", "out"), False)
 
     page("report.html", "Report a problem", report_form(), False)
+    page("suggest.html", "Suggest a source", suggest_form(), False)
 
     page("about.html", "About and contact", """
 <h1>About and contact</h1>
@@ -372,6 +401,9 @@ It is written by Thomas U. Grund, RWTH Aachen University.</p>
 <h2 id="report">Report a problem or a broken source</h2>
 <p>Services change their interfaces and rules. If a source stops working, or its terms have changed, please say so.</p>
 """ + report_link() + """
+<h2 id="suggest">Suggest another source</h2>
+<p>Missing a platform, archive or database? Say which.</p>
+""" + suggest_link() + """
 <h2 id="cite">Cite</h2>
 <p>Grund, Thomas U. gleanly, version 1.0.0. https://github.com/thomas-u-grund/gleanly</p>
 <h2 id="independent">Independent</h2>

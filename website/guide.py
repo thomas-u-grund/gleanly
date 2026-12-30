@@ -4,7 +4,7 @@ import re
 
 from content import SOURCES, GROUPS
 from keyinfo import CHECKED, info
-from pages import BY_ID, report_link, block, code, esc, example, key_template, output, page, status, table
+from pages import BY_ID, suggest_link, report_link, block, code, esc, example, key_template, output, page, status, table
 
 OWNER = "thomas-u-grund/gleanly"
 PUBLIC = True   # False: "Start here" shows how to install from a downloaded copy instead
@@ -204,6 +204,7 @@ def chooser():
             '<a class="card" href="sources/%s.html"><b>%s</b><span>%s</span><span class="badge %s">%s</span></a>'
             % (sid, esc(label), esc(BY_SOURCE[sid]["name"]), *badge(sid)) for sid, label in rows))
     body += '<p>Not offered: X, Reddit, TikTok, Facebook, Instagram (paid or closed), Amazon and IMDb reviews (collecting is not allowed).</p>'
+    body += '<h2 id="suggest">Missing one?</h2><p>Say which platform you would like gleanly to collect from.</p>' + suggest_link()
     page("choose.html", "Sources", body, False)
 
 
