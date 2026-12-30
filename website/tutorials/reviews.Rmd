@@ -1,0 +1,154 @@
+---
+title: "What players praise and fault in a game"
+output: rmarkdown::html_vignette
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4, dpi = 96)
+options(width = 90)
+```
+
+**Question:** when people review a game, what do those who recommend it write about, and what do those who do not?
+You need no key and no account.
+
+Reviews are a good place to learn, because each text arrives with the writer's own verdict: you know who was satisfied
+without having to guess it from the words. The same steps work for any texts that come with a rating: choose a source,
+try it, collect, check, compare the two groups, save, and say what the data cannot tell you.
+
+```{r}
+library(gleanly)
+```
+
+## 1. Choose a source
+
+Steam, a shop for computer games, gives reviews without a key. Each has a text and `rating`: 1 if the writer
+recommends the game, 0 if not. The example is the game Starfield, whose number in the shop is 1716740 (it is in the
+address of the game's page). A game on which people disagree makes a better comparison than one nearly everyone likes.
+
+## 2. Try it small
+
+```{r, eval = FALSE}
+d <- gleanly("steam", product = "1716740", language = "english", limit = 20)
+View(d[, c("date", "rating", "text")])
+```
+
+Read them. Many reviews are a word or two, some are jokes, some are very long.
+
+## 3. Collect
+
+```{r, eval = FALSE}
+d <- gleanly("steam", product = "1716740", language = "english", limit = 2000,
+             saving = "starfield", pseudonymize = TRUE)
+```
+```{r, include = FALSE}
+d <- readRDS("data/steam.rds")    # the saved result of the call above
+```
+
+The newest reviews come first, so `limit = 2000` means the 2000 most recent ones. That is a period, not a random
+sample of all reviews: note it down.
+
+## 4. Check what arrived
+
+```{r}
+dim(d)
+range(as.Date(d$date))
+table(d$rating)
+round(mean(d$rating == 1), 2)        # share who recommend it
+```
+
+## 5. How much do people write?
+
+```{r}
+d$words <- lengths(strsplit(trimws(d$text), "[[:space:]]+"))
+tapply(d$words, d$rating, median)
+x <- d[d$words >= 10, ]              # enough words to say something
+table(x$rating)
+```
+
+The median review by someone who does not recommend the game is longer. Very short reviews say little about reasons, so
+we compare reviews of at least ten words.
+
+## 6. Which words set the groups apart?
+
+For every word we count the share of reviews in each group that use it at least once, and look at the largest
+differences. Counting reviews, not occurrences, stops one long rant from deciding the result.
+
+```{r}
+tokens <- lapply(strsplit(tolower(x$text), "[^a-z']+"), function(w) unique(w[nchar(w) > 2]))
+stop <- c("the", "and", "you", "that", "this", "with", "for", "but", "are", "was", "have", "has", "its", "it's", "not",
+          "all", "just", "game", "from", "they", "your", "can", "will", "would", "there", "their", "what", "when",
+          "which", "about", "out", "some", "than", "then", "them", "were", "been", "into", "also", "get", "one",
+          "like", "very", "more", "really", "don't", "i'm", "i've", "only", "even", "much", "starfield")
+all_words <- unlist(tokens)
+common <- names(which(table(all_words) >= 40))
+common <- setdiff(common, stop)
+share <- sapply(0:1, function(g) table(factor(unlist(tokens[x$rating == g]), levels = common)) / sum(x$rating == g))
+colnames(share) <- c("not", "recommends")
+difference <- share[, "recommends"] - share[, "not"]
+round(share[order(difference, decreasing = TRUE)[1:12], ], 2)    # more in favourable reviews
+round(share[order(difference)[1:12], ], 2)                       # more in unfavourable reviews
+```
+
+A list like this tells you where to look, not what people mean. Notice that "hate" is more common in *favourable*
+reviews: read them before you guess why. "Fun" can stand in "not fun". Before you report a word,
+search for it and read some of the reviews that use it.
+
+## 7. Compare themes
+
+Words suggest themes. A theme is a set of words you choose, and writing them down makes your choice open to others:
+
+```{r}
+themes <- c(boring = "boring|bland|repetitive",
+            bugs = "bug|crash|glitch",
+            performance = "performance|fps|stutter|optimi",
+            loading = "loading screen",
+            price = "price|money|worth|refund",
+            exploration = "explor|planet|empty|procedural",
+            building = "ship build|shipbuild|outpost|base build",
+            combat = "combat|gun|shooting",
+            story = "story|writing|quest|character")
+share <- sapply(themes, function(p) tapply(grepl(p, tolower(x$text)), x$rating, mean))
+rownames(share) <- c("not", "recommends")
+round(share, 2)
+op <- par(mar = c(7, 4, 2, 1))
+barplot(share, beside = TRUE, las = 2, legend.text = TRUE, ylab = "share of reviews", border = NA,
+        args.legend = list(x = "topleft", bty = "n"))
+par(op)
+```
+
+Complaints of being boring or repetitive, of bugs and of loading screens are clearly more frequent among those who do
+not recommend the game. Building ships and outposts comes up more among those who do. Story and characters are
+mentioned about as often in both: people on both sides talk about them, and the themes alone cannot say which side of
+them they liked.
+
+## 8. Check the themes
+
+Does a theme catch what you think? Read a few matches, every time:
+
+```{r, eval = FALSE}
+hit <- x[grepl("worth", tolower(x$text)), "text"]
+sample(hit, 5)
+```
+
+"Worth" matches both "not worth it" and "well worth it". So the theme *price* shows that value for money is discussed,
+not whether the judgement is good.
+
+## 9. Save your work
+
+Reviews are edited and removed, so keep what you collected and note the date.
+
+```{r, eval = FALSE}
+saveRDS(d, "reviews.rds")
+write.csv(d, "reviews.csv", row.names = FALSE, fileEncoding = "UTF-8")
+```
+
+## 10. What this sample is not
+
+Write this down before you interpret anything.
+
+- Reviewers are not players: most people never write a review, and those who do tend to feel strongly.
+- The newest reviews reflect the game as it is now, after its updates, not as it was at release.
+- One language and one shop.
+- A word list is a first look. For claims about what people think, code a random sample by hand and compare.
+
+**Next steps:** hand code 100 reviews for the themes you care about and see how well the word lists agree with you.

@@ -7,9 +7,8 @@ import base64, pathlib, re, subprocess, sys, tempfile
 
 WEB = pathlib.Path(__file__).resolve().parent
 PAGES = {"worked_example": WEB.parent / "r" / "vignettes" / "gleanly.Rmd",
-         "parliament": WEB / "tutorials" / "parliament.Rmd",
-         "conversations": WEB / "tutorials" / "conversations.Rmd",
-         "literature": WEB / "tutorials" / "literature.Rmd"}
+         "reviews": WEB / "tutorials" / "reviews.Rmd",
+         "conversations": WEB / "tutorials" / "conversations.Rmd"}
 
 for name, source in PAGES.items():
     if sys.argv[1:] and name not in sys.argv[1:]:
