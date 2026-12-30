@@ -8,19 +8,20 @@ vignette: >
 ---
 
 ```{r, include = FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4, dpi = 96)
+options(width = 90)
 ```
 
-This example follows one question from start to end: **how did members of the British House of Commons talk about
-housing in late 2026?** You need no key and no account. You need only base R and gleanly.
+**Question:** how did members of the British House of Commons talk about housing in late 2026? You need no key and no
+account.
 
 Housing makes a good first case. It is debated often, parties have reason to stress different sides of it, and
 Hansard, the official record of the UK Parliament, is open to everyone. The steps matter more than the topic:
 choose a source, try a small collection, collect, check what arrived, deal with gaps, look at the words, save,
 and say what the data cannot tell you. You can follow the same steps with comments, reviews or news.
 
-The collection step was run once and its result saved with the package, so that this page always shows the same
-numbers. Run the calls yourself to get newer speeches.
+The collection step was run once and its result saved, so that this page always shows the same numbers. Run the calls
+yourself to get newer texts.
 
 ```{r}
 library(gleanly)
@@ -216,43 +217,6 @@ will ask.
 - Frequent speakers, such as ministers answering questions, weigh more.
 - Speeches in parliament are not what the public thinks.
 
-## Other sources
-
-The same steps work elsewhere: change the source and what you ask for, then check again, because every source has
-its own gaps. These send requests, so they are not run here.
-
-```{r, eval = FALSE}
-d <- gleanly("bundestag", latest = TRUE, sittings = 1)
-d <- gleanly("hackernews", search = "spreadsheet", limit = 200)
-d <- gleanly("mastodon", server = "mastodon.social", hashtag = "rstats", limit = 200)
-d <- gleanly("federalregister", search = "artificial intelligence", since = "2026-01-01")
-d <- gleanly("openalex", search = "text analysis", limit = 200)
-```
-
-## Keys and logins
-
-Some sources ask for a key, which you get from the service. `gly_keys()` makes and opens a file that only
-you can read; write the keys there, not into your scripts. It is the same file the Stata package uses.
-
-```{r, eval = FALSE}
-gly_keys()
-d <- gleanly("youtube", thread = "jNQXAC9IVRw")
-```
-
-A key is sent only to its own service and is never stored in your data or in a saved collection.
-
-## Personal data
-
-Posts are personal data, also when they are public. Speeches in parliament are public acts of public figures;
-a comment under a video is not. Use `pseudonymize = TRUE` when you do not need names, or `gly_pseudonymize()`
-afterwards:
-
-```{r}
-p <- gly_pseudonymize(data.frame(platform = "x", id = c("1", "2"), author = c("ada", "ben"),
-                                 replyto = c("", "1"), text = c("Hello", "@ada I agree")))
-p
-```
-
-It does not make data anonymous: the words themselves can be searched for, and it cannot find every name in a
-text. What you may collect and analyse depends on the terms of each source, on data protection law and on the
-ethics review of your institution.
+**Next steps:** ask the same of another parliament or another kind of text by changing the source and what you ask for,
+then check again, because every source has its own gaps. Some sources need a key (`gly_keys()`), and posts by private
+people are personal data: `pseudonymize = TRUE` replaces account names, but does not make the words anonymous.

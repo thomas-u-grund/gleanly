@@ -11,9 +11,12 @@ options(width = 90)
 **Question:** what does a discussion look like? Do a few comments draw most of the replies, how deep do exchanges go,
 and do people answer each other back? You need no key and no account.
 
-A single open question makes a good case: everyone starts from the same prompt, so what follows shows how people react
-to each other. The same steps work for comments under a video or a post: choose a source, try it, collect the whole
+A thread that starts with an open question makes a good first case: everyone starts from the same prompt, so what
+follows shows how people react to each other. The same steps work for comments under a video or a post: choose a source, try it, collect the whole
 thread, check it, measure its shape, save, and say what the data cannot tell you.
+
+The collection step was run once and its result saved, so that this page always shows the same numbers. Run the calls
+yourself to get newer texts.
 
 ```{r}
 library(gleanly)
@@ -28,6 +31,11 @@ Hacker News, a discussion site, records it for every comment and needs no key.
 
 Open the thread in your browser first and read some of it. Is it a discussion, or a list of separate answers? Is it
 small enough that you can check your results by eye? A thread of a couple of hundred comments is a good size to learn on.
+
+```{r, eval = FALSE}
+d <- gleanly("hackernews", search = "optimistic take software engineering", limit = 20)
+View(d[, c("id", "date", "title", "text")])
+```
 
 ## 3. Collect
 
@@ -153,8 +161,6 @@ Write this down before you interpret anything.
 - Readers who do not write are invisible.
 - Pseudonyms are not anonymity: a quoted sentence can be searched for. Do not publish quotations without thinking
   this through.
-
-## Other sources
 
 **Next steps:** collect several threads and compare their shape. The same columns come from other sources with
 `thread =`, such as Bluesky, Mastodon, Lemmy and YouTube (which needs a free key).

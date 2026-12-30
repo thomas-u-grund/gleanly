@@ -15,6 +15,9 @@ Reviews are a good place to learn, because each text arrives with the writer's o
 without having to guess it from the words. The same steps work for any texts that come with a rating: choose a source,
 try it, collect, check, compare the two groups, save, and say what the data cannot tell you.
 
+The collection step was run once and its result saved, so that this page always shows the same numbers. Run the calls
+yourself to get newer texts.
+
 ```{r}
 library(gleanly)
 ```

@@ -1,7 +1,6 @@
-<p>This example follows one question from start to end: <strong>how did
-members of the British House of Commons talk about housing in late
-2026?</strong> You need no key and no account. You need only base R and
-gleanly.</p>
+<p><strong>Question:</strong> how did members of the British House of
+Commons talk about housing in late 2026? You need no key and no
+account.</p>
 <p>Housing makes a good first case. It is debated often, parties have
 reason to stress different sides of it, and Hansard, the official record
 of the UK Parliament, is open to everyone. The steps matter more than
@@ -9,9 +8,9 @@ the topic: choose a source, try a small collection, collect, check what
 arrived, deal with gaps, look at the words, save, and say what the data
 cannot tell you. You can follow the same steps with comments, reviews or
 news.</p>
-<p>The collection step was run once and its result saved with the
-package, so that this page always shows the same numbers. Run the calls
-yourself to get newer speeches.</p>
+<p>The collection step was run once and its result saved, so that this
+page always shows the same numbers. Run the calls yourself to get newer
+texts.</p>
 <div class="sourceCode" id="cb1"><pre class="code"><code class="sourceCode r"><span id="cb1-1"><span class="fu">library</span>(gleanly)</span></code></pre></div>
 <div><h2 id="choose-a-source">1. Choose a source</h2>
 <p>The source decides what your study can be about. Speeches in
@@ -64,9 +63,9 @@ longer run is not a frozen one.</p>
 <div class="sourceCode" id="cb5"><pre class="code"><code class="sourceCode r"><span id="cb5-1"><span class="fu">dim</span>(d)</span>
 <span id="cb5-2"><span class="co">#&gt; [1] 800  17</span></span>
 <span id="cb5-3"><span class="fu">names</span>(d)</span>
-<span id="cb5-4"><span class="co">#&gt;  [1] &quot;platform&quot; &quot;id&quot;       &quot;author&quot;   &quot;name&quot;     &quot;date&quot;     &quot;text&quot;    </span></span>
-<span id="cb5-5"><span class="co">#&gt;  [7] &quot;replyto&quot;  &quot;url&quot;      &quot;likes&quot;    &quot;reposts&quot;  &quot;replies&quot;  &quot;language&quot;</span></span>
-<span id="cb5-6"><span class="co">#&gt; [13] &quot;repost&quot;   &quot;rating&quot;   &quot;party&quot;    &quot;title&quot;    &quot;category&quot;</span></span></code></pre></div>
+<span id="cb5-4"><span class="co">#&gt;  [1] &quot;platform&quot; &quot;id&quot;       &quot;author&quot;   &quot;name&quot;     &quot;date&quot;     &quot;text&quot;     &quot;replyto&quot; </span></span>
+<span id="cb5-5"><span class="co">#&gt;  [8] &quot;url&quot;      &quot;likes&quot;    &quot;reposts&quot;  &quot;replies&quot;  &quot;language&quot; &quot;repost&quot;   &quot;rating&quot;  </span></span>
+<span id="cb5-6"><span class="co">#&gt; [15] &quot;party&quot;    &quot;title&quot;    &quot;category&quot;</span></span></code></pre></div>
 <p>One row is one spoken contribution. That is your unit of analysis:
 when you later count “how often”, you count contributions, not debates
 and not members. <code>author</code>, <code>date</code> and
@@ -215,40 +214,10 @@ was said about homes.</li>
 more.</li>
 <li>Speeches in parliament are not what the public thinks.</li>
 </ul>
-</div>
-<div><h2 id="other-sources">Other sources</h2>
-<p>The same steps work elsewhere: change the source and what you ask
-for, then check again, because every source has its own gaps. These send
-requests, so they are not run here.</p>
-<div class="sourceCode" id="cb16"><pre class="code"><code class="sourceCode r"><span id="cb16-1">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;bundestag&quot;</span>, <span class="at">latest =</span> <span class="cn">TRUE</span>, <span class="at">sittings =</span> <span class="dv">1</span>)</span>
-<span id="cb16-2">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;hackernews&quot;</span>, <span class="at">search =</span> <span class="st">&quot;spreadsheet&quot;</span>, <span class="at">limit =</span> <span class="dv">200</span>)</span>
-<span id="cb16-3">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;mastodon&quot;</span>, <span class="at">server =</span> <span class="st">&quot;mastodon.social&quot;</span>, <span class="at">hashtag =</span> <span class="st">&quot;rstats&quot;</span>, <span class="at">limit =</span> <span class="dv">200</span>)</span>
-<span id="cb16-4">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;federalregister&quot;</span>, <span class="at">search =</span> <span class="st">&quot;artificial intelligence&quot;</span>, <span class="at">since =</span> <span class="st">&quot;2026-01-01&quot;</span>)</span>
-<span id="cb16-5">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;openalex&quot;</span>, <span class="at">search =</span> <span class="st">&quot;text analysis&quot;</span>, <span class="at">limit =</span> <span class="dv">200</span>)</span></code></pre></div>
-</div>
-<div><h2 id="keys-and-logins">Keys and logins</h2>
-<p>Some sources ask for a key, which you get from the service.
-<code>gly_keys()</code> makes and opens a file that only you can read;
-write the keys there, not into your scripts. It is the same file the
-Stata package uses.</p>
-<div class="sourceCode" id="cb17"><pre class="code"><code class="sourceCode r"><span id="cb17-1"><span class="fu">gly_keys</span>()</span>
-<span id="cb17-2">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;youtube&quot;</span>, <span class="at">thread =</span> <span class="st">&quot;jNQXAC9IVRw&quot;</span>)</span></code></pre></div>
-<p>A key is sent only to its own service and is never stored in your
-data or in a saved collection.</p>
-</div>
-<div><h2 id="personal-data">Personal data</h2>
-<p>Posts are personal data, also when they are public. Speeches in
-parliament are public acts of public figures; a comment under a video is
-not. Use <code>pseudonymize = TRUE</code> when you do not need names, or
-<code>gly_pseudonymize()</code> afterwards:</p>
-<div class="sourceCode" id="cb18"><pre class="code"><code class="sourceCode r"><span id="cb18-1">p <span class="ot">&lt;-</span> <span class="fu">gly_pseudonymize</span>(<span class="fu">data.frame</span>(<span class="at">platform =</span> <span class="st">&quot;x&quot;</span>, <span class="at">id =</span> <span class="fu">c</span>(<span class="st">&quot;1&quot;</span>, <span class="st">&quot;2&quot;</span>), <span class="at">author =</span> <span class="fu">c</span>(<span class="st">&quot;ada&quot;</span>, <span class="st">&quot;ben&quot;</span>),</span>
-<span id="cb18-2">                                 <span class="at">replyto =</span> <span class="fu">c</span>(<span class="st">&quot;&quot;</span>, <span class="st">&quot;1&quot;</span>), <span class="at">text =</span> <span class="fu">c</span>(<span class="st">&quot;Hello&quot;</span>, <span class="st">&quot;@ada I agree&quot;</span>)))</span>
-<span id="cb18-3">p</span>
-<span id="cb18-4"><span class="co">#&gt;   platform    id  author replyto             text</span></span>
-<span id="cb18-5"><span class="co">#&gt; 1        x post1 p000001                    Hello</span></span>
-<span id="cb18-6"><span class="co">#&gt; 2        x post2 p000002   post1 @someone I agree</span></span></code></pre></div>
-<p>It does not make data anonymous: the words themselves can be searched
-for, and it cannot find every name in a text. What you may collect and
-analyse depends on the terms of each source, on data protection law and
-on the ethics review of your institution.</p>
+<p><strong>Next steps:</strong> ask the same of another parliament or
+another kind of text by changing the source and what you ask for, then
+check again, because every source has its own gaps. Some sources need a
+key (<code>gly_keys()</code>), and posts by private people are personal
+data: <code>pseudonymize = TRUE</code> replaces account names, but does
+not make the words anonymous.</p>
 </div>
