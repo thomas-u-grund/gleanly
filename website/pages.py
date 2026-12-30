@@ -159,7 +159,7 @@ def example(ex):
     return "\n".join(out)
 
 
-FORM_KEY = ""   # the access key from web3forms.com (made to be public); the form sends nothing while this is empty
+FORM_KEY = "8da714a5-4201-456e-8cce-a4058c6266f2"   # the access key from web3forms.com (made to be public); empty switches the forms off
 KEEP = "three years"   # how long Web3Forms keeps a submission; change it here if you change it in its settings
 
 
