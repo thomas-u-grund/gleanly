@@ -1,0 +1,136 @@
+<p><strong>Question:</strong> what do people ask about text mining, and
+which questions stay without an answer? You need no key and no
+account.</p>
+<p>Question-and-answer sites make a good case: every text has a visible
+outcome, since a question gets answers or it does not. The steps work
+for any collection where something happened to each text afterwards:
+choose a source, try it, collect, check, relate the texts to the
+outcome, save, and say what the data cannot tell you.</p>
+<p>The collection step was run once and its result saved, so that this
+page always shows the same numbers. Run the calls yourself to get newer
+texts.</p>
+<div class="sourceCode" id="cb1"><pre class="code"><code class="sourceCode r"><span id="cb1-1"><span class="fu">library</span>(gleanly)</span></code></pre></div>
+<div><h2 id="choose-a-source">1. Choose a source</h2>
+<p>Stack Exchange is a family of question-and-answer sites. The example
+uses Cross Validated, its site for statistics, which gleanly calls
+<code>stats</code>. For programming questions you would choose
+<code>stackoverflow</code>. Without a key the service allows a limited
+number of requests a day, which is enough here.</p>
+</div>
+<div><h2 id="try-it-small">2. Try it small</h2>
+<div class="sourceCode" id="cb2"><pre class="code"><code class="sourceCode r"><span id="cb2-1">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;stackexchange&quot;</span>, <span class="at">search =</span> <span class="st">&quot;text mining&quot;</span>, <span class="at">site =</span> <span class="st">&quot;stats&quot;</span>, <span class="at">limit =</span> <span class="dv">20</span>)</span>
+<span id="cb2-2"><span class="fu">View</span>(d[, <span class="fu">c</span>(<span class="st">&quot;date&quot;</span>, <span class="st">&quot;title&quot;</span>, <span class="st">&quot;replies&quot;</span>, <span class="st">&quot;likes&quot;</span>, <span class="st">&quot;hashtags&quot;</span>)])</span></code></pre></div>
+<p>Read some titles. Are they about what you mean? <code>replies</code>
+is the number of answers, <code>likes</code> the score given by readers,
+<code>hashtags</code> the tags the asker chose.</p>
+</div>
+<div><h2 id="collect">3. Collect</h2>
+<div class="sourceCode" id="cb3"><pre class="code"><code class="sourceCode r"><span id="cb3-1">d <span class="ot">&lt;-</span> <span class="fu">gleanly</span>(<span class="st">&quot;stackexchange&quot;</span>, <span class="at">search =</span> <span class="st">&quot;text mining&quot;</span>, <span class="at">site =</span> <span class="st">&quot;stats&quot;</span>, <span class="at">limit =</span> <span class="dv">500</span>)</span></code></pre></div>
+<p>One row is one question. The answers themselves are not included;
+<code>thread =</code> with the number of a question collects one
+question together with its answers and comments.</p>
+</div>
+<div><h2 id="check-what-arrived">4. Check what arrived</h2>
+<div class="sourceCode" id="cb4"><pre class="code"><code class="sourceCode r"><span id="cb4-1"><span class="fu">dim</span>(d)</span>
+<span id="cb4-2"><span class="co">#&gt; [1] 223  27</span></span>
+<span id="cb4-3"><span class="fu">range</span>(<span class="fu">as.Date</span>(d<span class="sc">$</span>date))</span>
+<span id="cb4-4"><span class="co">#&gt; [1] &quot;2010-08-24&quot; &quot;2026-06-25&quot;</span></span>
+<span id="cb4-5"><span class="fu">attr</span>(d, <span class="st">&quot;gleanly&quot;</span>)<span class="sc">$</span>state    <span class="co"># &quot;done&quot;: the service had nothing more; &quot;limit&quot;: there may be more</span></span>
+<span id="cb4-6"><span class="co">#&gt; [1] &quot;done&quot;</span></span>
+<span id="cb4-7"><span class="fu">all</span>(d<span class="sc">$</span>replyto <span class="sc">==</span> <span class="st">&quot;&quot;</span>)        <span class="co"># only questions</span></span>
+<span id="cb4-8"><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<p>The run ended because there was nothing more, not because of the
+limit, so this is everything the search found.</p>
+</div>
+<div><h2 id="how-many-are-answered">5. How many are answered?</h2>
+<div class="sourceCode" id="cb5"><pre class="code"><code class="sourceCode r"><span id="cb5-1"><span class="fu">table</span>(<span class="fu">pmin</span>(d<span class="sc">$</span>replies, <span class="dv">4</span>))                 <span class="co"># answers per question (4 means 4 or more)</span></span>
+<span id="cb5-2"><span class="co">#&gt; </span></span>
+<span id="cb5-3"><span class="co">#&gt;   0   1   2   3   4 </span></span>
+<span id="cb5-4"><span class="co">#&gt;  50 113  36  13  11</span></span>
+<span id="cb5-5"><span class="fu">round</span>(<span class="fu">mean</span>(d<span class="sc">$</span>replies <span class="sc">==</span> <span class="dv">0</span>), <span class="dv">2</span>)            <span class="co"># share without any answer</span></span>
+<span id="cb5-6"><span class="co">#&gt; [1] 0.22</span></span></code></pre></div>
+<p>About one question in five has no answer. Most that are answered have
+just one or two.</p>
+</div>
+<div><h2 id="has-it-changed-over-the-years">6. Has it changed over the years?</h2>
+<div class="sourceCode" id="cb6"><pre class="code"><code class="sourceCode r"><span id="cb6-1">d<span class="sc">$</span>year <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(<span class="fu">format</span>(d<span class="sc">$</span>date, <span class="st">&quot;%Y&quot;</span>))</span>
+<span id="cb6-2">d<span class="sc">$</span>period <span class="ot">&lt;-</span> <span class="fu">cut</span>(d<span class="sc">$</span>year, <span class="fu">c</span>(<span class="dv">2009</span>, <span class="dv">2014</span>, <span class="dv">2019</span>, <span class="dv">2026</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;2010-2014&quot;</span>, <span class="st">&quot;2015-2019&quot;</span>, <span class="st">&quot;2020-2026&quot;</span>))</span>
+<span id="cb6-3"><span class="fu">rbind</span>(<span class="at">questions =</span> <span class="fu">table</span>(d<span class="sc">$</span>period),</span>
+<span id="cb6-4">      <span class="at">unanswered =</span> <span class="fu">round</span>(<span class="fu">tapply</span>(d<span class="sc">$</span>replies <span class="sc">==</span> <span class="dv">0</span>, d<span class="sc">$</span>period, mean), <span class="dv">2</span>),</span>
+<span id="cb6-5">      <span class="at">median_score =</span> <span class="fu">tapply</span>(d<span class="sc">$</span>likes, d<span class="sc">$</span>period, median))</span>
+<span id="cb6-6"><span class="co">#&gt;              2010-2014 2015-2019 2020-2026</span></span>
+<span id="cb6-7"><span class="co">#&gt; questions        72.00    106.00     45.00</span></span>
+<span id="cb6-8"><span class="co">#&gt; unanswered        0.14      0.28      0.22</span></span>
+<span id="cb6-9"><span class="co">#&gt; median_score      3.50      1.50      2.00</span></span>
+<span id="cb6-10"><span class="fu">barplot</span>(<span class="fu">table</span>(<span class="fu">factor</span>(d<span class="sc">$</span>year, <span class="fu">min</span>(d<span class="sc">$</span>year)<span class="sc">:</span><span class="fu">max</span>(d<span class="sc">$</span>year))), <span class="at">las =</span> <span class="dv">2</span>, <span class="at">ylab =</span> <span class="st">&quot;questions&quot;</span>, <span class="at">border =</span> <span class="cn">NA</span>, <span class="at">col =</span> <span class="st">&quot;grey70&quot;</span>)</span></code></pre></div>
+<p><img role="img" src="img/stackexchange-1.png" alt="Plot 1"></p>
+<p>Be careful with newer questions: they have had less time to be
+answered and to collect votes. A difference between periods may show
+age, not a change in behaviour.</p>
+</div>
+<div><h2 id="which-topics-go-unanswered">7. Which topics go unanswered?</h2>
+<p>Every question carries tags. We split them up and compare the share
+without an answer, for tags used often enough to say something.</p>
+<div class="sourceCode" id="cb7"><pre class="code"><code class="sourceCode r"><span id="cb7-1">tags <span class="ot">&lt;-</span> <span class="fu">strsplit</span>(<span class="fu">gsub</span>(<span class="st">&quot;#&quot;</span>, <span class="st">&quot;&quot;</span>, d<span class="sc">$</span>hashtags), <span class="st">&quot; &quot;</span>)</span>
+<span id="cb7-2">long <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">tag =</span> <span class="fu">unlist</span>(tags), <span class="at">unanswered =</span> <span class="fu">rep</span>(d<span class="sc">$</span>replies <span class="sc">==</span> <span class="dv">0</span>, <span class="fu">lengths</span>(tags)))</span>
+<span id="cb7-3">n <span class="ot">&lt;-</span> <span class="fu">table</span>(long<span class="sc">$</span>tag)</span>
+<span id="cb7-4">often <span class="ot">&lt;-</span> <span class="fu">names</span>(n)[n <span class="sc">&gt;=</span> <span class="dv">10</span>]</span>
+<span id="cb7-5">x <span class="ot">&lt;-</span> long[long<span class="sc">$</span>tag <span class="sc">%in%</span> often, ]</span>
+<span id="cb7-6">result <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">questions =</span> <span class="fu">as.vector</span>(n[often]),</span>
+<span id="cb7-7">                     <span class="at">unanswered =</span> <span class="fu">round</span>(<span class="fu">as.vector</span>(<span class="fu">tapply</span>(x<span class="sc">$</span>unanswered, x<span class="sc">$</span>tag, mean)[often]), <span class="dv">2</span>), <span class="at">row.names =</span> often)</span>
+<span id="cb7-8">result[<span class="fu">order</span>(result<span class="sc">$</span>unanswered, <span class="at">decreasing =</span> <span class="cn">TRUE</span>), ]</span>
+<span id="cb7-9"><span class="co">#&gt;                   questions unanswered</span></span>
+<span id="cb7-10"><span class="co">#&gt; clustering               12       0.42</span></span>
+<span id="cb7-11"><span class="co">#&gt; data-mining              23       0.30</span></span>
+<span id="cb7-12"><span class="co">#&gt; natural-language         18       0.28</span></span>
+<span id="cb7-13"><span class="co">#&gt; classification           19       0.26</span></span>
+<span id="cb7-14"><span class="co">#&gt; machine-learning         53       0.25</span></span>
+<span id="cb7-15"><span class="co">#&gt; text-mining              86       0.21</span></span>
+<span id="cb7-16"><span class="co">#&gt; r                        33       0.18</span></span>
+<span id="cb7-17"><span class="co">#&gt; references               11       0.18</span></span>
+<span id="cb7-18"><span class="co">#&gt; python                   10       0.10</span></span>
+<span id="cb7-19"><span class="co">#&gt; feature-selection        11       0.09</span></span>
+<span id="cb7-20"><span class="co">#&gt; self-study               11       0.09</span></span>
+<span id="cb7-21"><span class="co">#&gt; regression               10       0.00</span></span></code></pre></div>
+<p>With groups of this size, one or two questions move a share by
+several points. Treat the order as a lead to follow, not as a
+finding.</p>
+</div>
+<div><h2 id="read-some-of-each">8. Read some of each</h2>
+<p>Numbers will not tell you why a question was left alone. Look at the
+best-received ones that have no answer:</p>
+<div class="sourceCode" id="cb8"><pre class="code"><code class="sourceCode r"><span id="cb8-1">none <span class="ot">&lt;-</span> d[d<span class="sc">$</span>replies <span class="sc">==</span> <span class="dv">0</span>, ]</span>
+<span id="cb8-2">top <span class="ot">&lt;-</span> <span class="fu">head</span>(none[<span class="fu">order</span>(none<span class="sc">$</span>likes, <span class="at">decreasing =</span> <span class="cn">TRUE</span>), ], <span class="dv">5</span>)</span>
+<span id="cb8-3"><span class="fu">data.frame</span>(<span class="at">score =</span> top<span class="sc">$</span>likes, <span class="at">year =</span> top<span class="sc">$</span>year, <span class="at">title =</span> <span class="fu">substr</span>(top<span class="sc">$</span>title, <span class="dv">1</span>, <span class="dv">70</span>), <span class="at">row.names =</span> <span class="cn">NULL</span>)</span>
+<span id="cb8-4"><span class="co">#&gt;   score year                                                                  title</span></span>
+<span id="cb8-5"><span class="co">#&gt; 1     8 2016 True positive, false negative, true negative, false positive definitio</span></span>
+<span id="cb8-6"><span class="co">#&gt; 2     6 2020 Robust standard errors under overlapping observations: confusing simul</span></span>
+<span id="cb8-7"><span class="co">#&gt; 3     5 2011                    Data prep / variable creation for predictive models</span></span>
+<span id="cb8-8"><span class="co">#&gt; 4     4 2016    Comparing the performance of two classifiers using cross-validation</span></span>
+<span id="cb8-9"><span class="co">#&gt; 5     4 2017                                                   typical TFIDF range?</span></span></code></pre></div>
+<p>Open a few in the browser (<code>url</code> holds the address). Are
+they unclear, very specialised, or answered in a comment? That is a
+coding scheme waiting to be written.</p>
+</div>
+<div><h2 id="save-your-work">9. Save your work</h2>
+<p>Questions are edited, closed and deleted, and answers arrive years
+later, so keep what you collected and note the date.</p>
+<div class="sourceCode" id="cb9"><pre class="code"><code class="sourceCode r"><span id="cb9-1"><span class="fu">saveRDS</span>(d, <span class="st">&quot;questions.rds&quot;</span>)</span>
+<span id="cb9-2"><span class="fu">write.csv</span>(d, <span class="st">&quot;questions.csv&quot;</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">fileEncoding =</span> <span class="st">&quot;UTF-8&quot;</span>)</span></code></pre></div>
+</div>
+<div><h2 id="what-this-sample-is-not">10. What this sample is not</h2>
+<p>Write this down before you interpret anything.</p>
+<ul>
+<li>It holds what the site’s search returns for two words, not all
+questions about analysing text.</li>
+<li>One site. People ask related questions on Stack Overflow and
+elsewhere.</li>
+<li>Deleted questions are missing, and those may be the poorly received
+ones.</li>
+<li>Texts on Stack Exchange are licensed CC BY-SA: name the source and
+the author if you quote one.</li>
+</ul>
+<p><strong>Next steps:</strong> code a sample of answered and unanswered
+questions by hand (length, code example given or not, how precise the
+question is) and see what goes with getting an answer.</p>
+</div>

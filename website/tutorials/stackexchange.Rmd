@@ -1,0 +1,138 @@
+---
+title: "Which questions get answered"
+output: rmarkdown::html_vignette
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4, dpi = 96)
+options(width = 90)
+```
+
+**Question:** what do people ask about text mining, and which questions stay without an answer? You need no key and no
+account.
+
+Question-and-answer sites make a good case: every text has a visible outcome, since a question gets answers or it does
+not. The steps work for any collection where something happened to each text afterwards: choose a source, try it,
+collect, check, relate the texts to the outcome, save, and say what the data cannot tell you.
+
+The collection step was run once and its result saved, so that this page always shows the same numbers. Run the calls
+yourself to get newer texts.
+
+```{r}
+library(gleanly)
+```
+
+## 1. Choose a source
+
+Stack Exchange is a family of question-and-answer sites. The example uses Cross Validated, its site for statistics,
+which gleanly calls `stats`. For programming questions you would choose `stackoverflow`. Without a key the service
+allows a limited number of requests a day, which is enough here.
+
+## 2. Try it small
+
+```{r, eval = FALSE}
+d <- gleanly("stackexchange", search = "text mining", site = "stats", limit = 20)
+View(d[, c("date", "title", "replies", "likes", "hashtags")])
+```
+
+Read some titles. Are they about what you mean? `replies` is the number of answers, `likes` the score given by
+readers, `hashtags` the tags the asker chose.
+
+## 3. Collect
+
+```{r, eval = FALSE}
+d <- gleanly("stackexchange", search = "text mining", site = "stats", limit = 500)
+```
+```{r, include = FALSE}
+d <- readRDS("data/se.rds")    # the saved result of the call above
+```
+
+One row is one question. The answers themselves are not included; `thread =` with the number of a question collects
+one question together with its answers and comments.
+
+## 4. Check what arrived
+
+```{r}
+dim(d)
+range(as.Date(d$date))
+attr(d, "gleanly")$state    # "done": the service had nothing more; "limit": there may be more
+all(d$replyto == "")        # only questions
+```
+
+The run ended because there was nothing more, not because of the limit, so this is everything the search found.
+
+## 5. How many are answered?
+
+```{r}
+table(pmin(d$replies, 4))                 # answers per question (4 means 4 or more)
+round(mean(d$replies == 0), 2)            # share without any answer
+```
+
+About one question in five has no answer. Most that are answered have just one or two.
+
+## 6. Has it changed over the years?
+
+```{r}
+d$year <- as.integer(format(d$date, "%Y"))
+d$period <- cut(d$year, c(2009, 2014, 2019, 2026), labels = c("2010-2014", "2015-2019", "2020-2026"))
+rbind(questions = table(d$period),
+      unanswered = round(tapply(d$replies == 0, d$period, mean), 2),
+      median_score = tapply(d$likes, d$period, median))
+barplot(table(factor(d$year, min(d$year):max(d$year))), las = 2, ylab = "questions", border = NA, col = "grey70")
+```
+
+Be careful with newer questions: they have had less time to be answered and to collect votes. A difference between
+periods may show age, not a change in behaviour.
+
+## 7. Which topics go unanswered?
+
+Every question carries tags. We split them up and compare the share without an answer, for tags used often enough to
+say something.
+
+```{r}
+tags <- strsplit(gsub("#", "", d$hashtags), " ")
+long <- data.frame(tag = unlist(tags), unanswered = rep(d$replies == 0, lengths(tags)))
+n <- table(long$tag)
+often <- names(n)[n >= 10]
+x <- long[long$tag %in% often, ]
+result <- data.frame(questions = as.vector(n[often]),
+                     unanswered = round(as.vector(tapply(x$unanswered, x$tag, mean)[often]), 2), row.names = often)
+result[order(result$unanswered, decreasing = TRUE), ]
+```
+
+With groups of this size, one or two questions move a share by several points. Treat the order as a lead to follow, not
+as a finding.
+
+## 8. Read some of each
+
+Numbers will not tell you why a question was left alone. Look at the best-received ones that have no answer:
+
+```{r}
+none <- d[d$replies == 0, ]
+top <- head(none[order(none$likes, decreasing = TRUE), ], 5)
+data.frame(score = top$likes, year = top$year, title = substr(top$title, 1, 70), row.names = NULL)
+```
+
+Open a few in the browser (`url` holds the address). Are they unclear, very specialised, or answered in a comment?
+That is a coding scheme waiting to be written.
+
+## 9. Save your work
+
+Questions are edited, closed and deleted, and answers arrive years later, so keep what you collected and note the date.
+
+```{r, eval = FALSE}
+saveRDS(d, "questions.rds")
+write.csv(d, "questions.csv", row.names = FALSE, fileEncoding = "UTF-8")
+```
+
+## 10. What this sample is not
+
+Write this down before you interpret anything.
+
+- It holds what the site's search returns for two words, not all questions about analysing text.
+- One site. People ask related questions on Stack Overflow and elsewhere.
+- Deleted questions are missing, and those may be the poorly received ones.
+- Texts on Stack Exchange are licensed CC BY-SA: name the source and the author if you quote one.
+
+**Next steps:** code a sample of answered and unanswered questions by hand (length, code example given or not, how
+precise the question is) and see what goes with getting an answer.

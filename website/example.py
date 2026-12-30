@@ -8,6 +8,7 @@ import base64, pathlib, re, subprocess, sys, tempfile
 WEB = pathlib.Path(__file__).resolve().parent
 PAGES = {"worked_example": WEB.parent / "r" / "vignettes" / "gleanly.Rmd",
          "reviews": WEB / "tutorials" / "reviews.Rmd",
+         "stackexchange": WEB / "tutorials" / "stackexchange.Rmd",
          "conversations": WEB / "tutorials" / "conversations.Rmd"}
 
 for name, source in PAGES.items():
