@@ -46,7 +46,7 @@ footer { margin-top: 50px; color: var(--soft); font-size: 14px; }
 html[data-lang="st"] .lang-r, html[data-lang="r"] .lang-st { display: none; }
 .switch { display: inline-block; }
 .switch button { font: 13px inherit; font-family: inherit; background: none; color: var(--soft); border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; }
-.top .switch { margin-left: auto; } .top .menu { margin-left: 12px; }
+.gh { margin-left: auto; margin-right: 18px; font-size: 13px; color: var(--soft); } .top .switch { margin-left: 0; } .top .menu { margin-left: 12px; }
 .hero-art.lang-st { width: 200px; }
 html:not([data-lang]) .hero-art.lang-r { display: none; }
 
