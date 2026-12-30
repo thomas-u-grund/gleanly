@@ -106,7 +106,7 @@ def install_step(prefix):
 
 
 def installed_step():
-    st = (where(WHERE_ST) + block("gleanly version", "Stata") + see("gleanly version 1.0.0 (28dec2026)")
+    st = (where(WHERE_ST) + block("gleanly version", "Stata") + see("gleanly version 1.0.1 (30dec2026)")
           + else_(("<code>command gleanly is unrecognized</code>", "The installation did not happen. Repeat the step before and read its last lines.")))
     r = (where(WHERE_R) + block("library(gleanly)", "R")
          + '<div class="label">You should see</div><p>Nothing: R just shows <code>&gt;</code> again. That is good. '

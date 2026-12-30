@@ -64,7 +64,8 @@ gleanly(
   book = NULL,
   url = NULL,
   file = NULL,
-  offline = FALSE
+  offline = FALSE,
+  titleabstract = FALSE
 )
 }
 \arguments{
@@ -127,8 +128,8 @@ parliaments, year, Manifesto corpus version, SEC form.}
 \item{local}{Mastodon and Lemmy public timeline: only this server.}
 
 \item{limit}{Stop at this many (default 100; conversations are collected
-whole; with \code{saving}, \code{resume} or \code{update} raise it to get
-more).}
+whole). A message says when the limit cut the result short. With
+\code{saving}, raise it and add \code{resume = TRUE} to get more.}
 
 \item{maxtime}{Stop after this many minutes (social networks).}
 
@@ -152,7 +153,8 @@ resumed, updated and reloaded with \code{\link[=gly_read]{gly_read()}}.}
 
 \item{resume}{\code{TRUE}: continue a collection in \code{saving} that broke
 off. Social networks go on from the last page; other sources reuse the
-answers already kept and fetch the rest.}
+answers already kept and fetch the rest. A finished collection that \code{limit} cut short is carried on
+when a higher \code{limit} is given.}
 
 \item{update}{\code{TRUE}: fetch what is new into \code{saving}.}
 
@@ -179,6 +181,9 @@ for keeping to the terms of each site and for any personal data.}
 place of code{url}.}
 
 \item{offline}{For \code{gleanly("news")}: do not look online for newer entries.}
+
+\item{titleabstract}{OpenAlex: \code{TRUE} searches titles and abstracts only; by default the search also
+looks through full texts, which matches far more.}
 }
 \value{
 A data frame (\code{NULL}, invisibly, with \code{load = FALSE}).

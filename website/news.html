@@ -6,7 +6,14 @@
 <header class="top"><a class="brand" href="index.html"><img class="logo lang-st" src="img/logo.png" alt=""><img class="logo lang-r" src="img/hero.png" alt=""><span>gleanly</span></a><a class="gh" href="https://github.com/thomas-u-grund/gleanly">GitHub</a><div class="switch"><button type="button" data-set="st" class="lang-r">Stata version</button><button type="button" data-set="r" class="lang-st">Back to R</button></div><button class="menu" aria-expanded="false">Menu</button></header>
 <div class="frame"><nav class="side"><a href="index.html">Start here</a><a href="choose.html">Sources</a><a href="larger.html">Larger collections</a><a href="keys.html">Keys and logins</a><a href="troubleshooting.html">Troubleshooting</a><a href="ethics.html">Terms and data protection</a><a href="news.html" class="here">What's new</a><a href="about.html">About and contact</a><div class="group">Tutorials</div><a href="example.html">How MPs talk about housing</a><a href="reviews.html">What players praise and fault in a game</a><a href="conversations.html">How people reply to each other</a><div class="group">Reference</div><a href="reference.html">Commands</a><a href="options.html">Options</a><a href="data.html">Columns</a><a href="limits.html">Limits</a></nav>
 <main>
-<h1>What's new</h1><p>Services change their rules and interfaces. This lists what was added, changed or removed, newest first. To see it from your computer, and whether there is something newer:</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly news</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>gleanly("news")</code></pre></div><pre class="out"><code>2026-12-29  version 1.0.0 (first public version)
+<h1>What's new</h1><p>Services change their rules and interfaces. This lists what was added, changed or removed, newest first. To see it from your computer, and whether there is something newer:</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly news</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>gleanly("news")</code></pre></div><pre class="out"><code>2026-12-30  version 1.0.1
+  New: a line says when limit() cut the result short, and resume with a higher limit() carries it on.
+  New: openalex has titleabstract, a search of titles and abstracts only.
+  Changed: openalex leaves text empty where there is no abstract (it held the title before).
+  Changed: hansard fills party from the Members service where the speaker's label does not name it.
+  Fixed: since() and until() are sent to openalex, crossref, arxiv, pubmed, courtlistener, regulations and gdelt, so an older period is no longer cut off.
+
+2026-12-29  version 1.0.0 (first public version)
   Removed: guardian. Its terms forbid text and data mining and machine learning.
   Removed: tmdb. Its terms forbid use with machine learning or AI applications.
   Removed: appstore. Apple's terms forbid automated collection.

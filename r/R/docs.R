@@ -50,6 +50,7 @@ doc_session <- function(platform, pause, keyfile) {
   s <- new.env(parent = emptyenv())
   s$platform <- platform; s$pause <- pause; s$keyfile <- keyfile; s$n <- 0L
   s$page <- tempfile("gly_page"); s$csv <- tempfile("gly_rows", fileext = ".csv")
+  s$who <- tempfile("gly_who", fileext = ".csv")
   s
 }
 
@@ -138,7 +139,7 @@ all_older <- function(path, day) {
 roman <- function(n) as.character(utils::as.roman(n))
 
 docs_collect <- function(platform, what, value, limit, pause, sitting, sittings, term, house, since, until, language,
-                         country, server, form, site, year, version, keyfile) {
+                         country, server, form, site, year, version, keyfile, titleabstract = FALSE) {
   value <- trimws(value)
   s <- doc_session(platform, pause, keyfile)
   on.exit(unlink(c(s$page, s$csv, paste0(s$csv, ".ids"))))
@@ -152,7 +153,8 @@ docs_collect <- function(platform, what, value, limit, pause, sitting, sittings,
   from <- format(since %||% (today - 60))
   to <- if (is.null(until)) "" else format(until)
   csv <- s$csv
-  take <- function(total) total >= limit
+  take <- function(total) { full <- total >= limit; if (full) s$cut <- TRUE; full }
+  day1 <- if (is.null(since)) "" else format(since); day2 <- if (is.null(until)) "" else format(until)
 
   if (platform == "europarl") {
     api <- "https://data.europarl.europa.eu/api/v2"
@@ -261,7 +263,9 @@ docs_collect <- function(platform, what, value, limit, pause, sitting, sittings,
     }
   } else if (platform == "pubmed") {
     api <- "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
-    r <- doc_page(s, paste0(api, "/esearch.fcgi?db=pubmed&retmode=json&retmax=", min(limit, 9999), "&sort=pub+date&term=", enc),
+    r <- doc_page(s, paste0(api, "/esearch.fcgi?db=pubmed&retmode=json&retmax=", min(limit, 9999), "&sort=pub+date&term=", enc,
+                  if (nzchar(paste0(day1, day2))) paste0("&datetype=pdat&mindate=", gsub("-", "/", if (nzchar(day1)) day1 else "1800-01-01"),
+                                                         "&maxdate=", gsub("-", "/", if (nzchar(day2)) day2 else "3000-01-01"))),
                   "map.pubmed", server = "items=none;more=esearchresult.idlist")
     ids <- r$words
     a <- "MedlineCitation.Article"; dp <- paste0(a, ".Journal.JournalIssue.PubDate")
@@ -281,7 +285,9 @@ docs_collect <- function(platform, what, value, limit, pause, sitting, sittings,
       ";replyto=attributes.commentOnDocumentId;party=attributes.agencyId;url=https://www.regulations.gov/comment/{id}")
     append <- FALSE; total <- 0; pg <- 1
     repeat {
-      r <- doc_page(s, paste0(api, "?filter%5BsearchTerm%5D=", enc, "&sort=-postedDate&page%5Bsize%5D=25&page%5Bnumber%5D=", pg),
+      r <- doc_page(s, paste0(api, "?filter%5BsearchTerm%5D=", enc,
+        if (nzchar(day1)) paste0("&filter%5BpostedDate%5D%5Bge%5D=", day1), if (nzchar(day2)) paste0("&filter%5BpostedDate%5D%5Ble%5D=", day2),
+        "&sort=-postedDate&page%5Bsize%5D=25&page%5Bnumber%5D=", pg),
                     "map.regulations", server = "items=none;more=data.id", append = append, service = "datagov")
       append <- TRUE
       if (!length(r$words)) break
@@ -391,28 +397,38 @@ docs_collect <- function(platform, what, value, limit, pause, sitting, sittings,
       spec <- "items=data;id=id;date=attributes.created_at;title=attributes.action;likes=attributes.signature_count;text=attributes.action+attributes.background+attributes.additional_details;language==en;url=https://petition.parliament.uk/petitions/{id};next=links.next"
       paging <- "link"
     } else if (platform == "gdelt") {
-      first <- paste0("https://api.gdeltproject.org/api/v2/doc/doc?query=", enc, "&mode=artlist&format=json&maxrecords=", min(limit, 250), "&sort=datedesc")
+      first <- paste0("https://api.gdeltproject.org/api/v2/doc/doc?query=", enc, "&mode=artlist&format=json&maxrecords=", min(limit, 250), "&sort=datedesc",
+                      if (nzchar(day1)) paste0("&startdatetime=", gsub("-", "", day1), "000000"), if (nzchar(day2)) paste0("&enddatetime=", gsub("-", "", day2), "235959"))
       spec <- "items=articles;id=url;author=domain;date=seendate;title=title;text=title;url=url;language=language;party=sourcecountry"
     } else if (platform == "rss") {
       first <- value
       spec <- "items=rss.channel.item|rdf:RDF.item|feed.entry;id=guid|id|link;author=dc:creator|author.name|author;date=pubDate|dc:date|published|updated;title=title;text=content:encoded|description|content|summary|title;url=link[@rel=alternate].@href|link.@href|link"
     } else if (platform == "openalex") {
-      first <- paste0("https://api.openalex.org/works?search=", enc, "&per-page=100&select=id,title,publication_date,authorships,abstract_inverted_index,cited_by_count,language,doi,primary_location")
-      spec <- "items=results;id=id;author=authorships.author.display_name;date=publication_date;title=title;text=inverted:abstract_inverted_index|title;url=doi|id;likes=cited_by_count;language=language;party=primary_location.source.display_name;next=meta.next_cursor"
+      # the dates go with the request: filtering afterwards would cut a list that limit had already cut
+      period <- c(if (nzchar(day1)) paste0("from_publication_date:", day1), if (nzchar(day2)) paste0("to_publication_date:", day2))
+      query <- if (titleabstract) "" else paste0("search=", enc, "&")
+      if (titleabstract) period <- c(paste0("title_and_abstract.search:", url_enc(gsub(",", " ", value, fixed = TRUE))), period)
+      if (length(period)) query <- paste0(query, "filter=", paste(period, collapse = ","), "&")
+      first <- paste0("https://api.openalex.org/works?", query, "per-page=100&select=id,title,publication_date,authorships,abstract_inverted_index,cited_by_count,language,doi,primary_location")
+      spec <- "items=results;id=id;author=authorships.author.display_name;date=publication_date;title=title;text=inverted:abstract_inverted_index;url=doi|id;likes=cited_by_count;language=language;party=primary_location.source.display_name;next=meta.next_cursor"
       # without a key OpenAlex refuses its cursor after the first page: count pages instead
       if (!nzchar(get_key("openalex", keyfile))) { paging <- "number"; start <- 1; param <- "page" }
       else { first <- paste0(first, "&cursor=%2A"); paging <- "token"; param <- "cursor"; service <- "openalex" }
     } else if (platform == "crossref") {
-      first <- paste0("https://api.crossref.org/works?query=", enc, "&rows=100&filter=has-abstract:true&select=DOI,title,author,issued,abstract,container-title,is-referenced-by-count,URL")
+      first <- paste0("https://api.crossref.org/works?query=", enc, "&rows=100&filter=has-abstract:true", if (nzchar(day1)) paste0(",from-pub-date:", day1),
+                      if (nzchar(day2)) paste0(",until-pub-date:", day2), "&select=DOI,title,author,issued,abstract,container-title,is-referenced-by-count,URL")
       spec <- "items=message.items;id=DOI;author=author.family;date=issued.date-parts;title=title;text=abstract;url=URL;likes=is-referenced-by-count;party=container-title;next=message.next-cursor"
       first <- paste0(first, "&cursor=%2A"); paging <- "token"; param <- "cursor"
     } else if (platform == "arxiv") {
-      first <- paste0("https://export.arxiv.org/api/query?search_query=all:%22", enc, "%22&sortBy=submittedDate&sortOrder=descending&max_results=100")
+      first <- paste0("https://export.arxiv.org/api/query?search_query=all:%22", enc, "%22",
+                      if (nzchar(paste0(day1, day2))) paste0("+AND+submittedDate:%5B", gsub("-", "", if (nzchar(day1)) day1 else "1900-01-01"), "0000+TO+",
+                                                             gsub("-", "", if (nzchar(day2)) day2 else "2999-12-31"), "2359%5D"), "&sortBy=submittedDate&sortOrder=descending&max_results=100")
       spec <- "items=feed.entry;id=id;author=author.name;date=published;title=title;text=summary;url=id;party=arxiv:primary_category.@term|category.@term;language==en"
       paging <- "offset"; param <- "start"
       if (pause > 0) s$pause <- max(pause, 3)
     } else if (platform == "courtlistener") {
-      first <- paste0("https://www.courtlistener.com/api/rest/v4/search/?type=o&order_by=dateFiled%20desc&q=", enc)
+      first <- paste0("https://www.courtlistener.com/api/rest/v4/search/?type=o&order_by=dateFiled%20desc&q=", enc,
+                      if (nzchar(day1)) paste0("&filed_after=", day1), if (nzchar(day2)) paste0("&filed_before=", day2))
       spec <- "items=results;id=cluster_id;author=judge;date=dateFiled;title=caseName;text=opinions.snippet;url=https://www.courtlistener.com{absolute_url};party=court;next=next;language==en"
       paging <- "link"; service <- "courtlistener"
     }
@@ -420,12 +436,14 @@ docs_collect <- function(platform, what, value, limit, pause, sitting, sittings,
   } else {
     docs_reviews(s, platform, what, value, enc, limit, sitting, sittings, term, house, since, until, language)
   }
-  list(data = shape_docs(read_doc_csv(csv), platform), requests = s$n)
+  d <- shape_docs(read_doc_csv(csv), platform)
+  if (platform == "hansard") d <- hansard_parties(s, d)
+  list(data = d, requests = s$n, cut = isTRUE(s$cut))
 }
 
 # reviews, the parliaments of Germany, the United Kingdom and Sweden, prediction markets
 docs_reviews <- function(s, platform, what, value, enc, limit, sitting, sittings, term, house, since, until, language) {
-  take <- function(total) total >= limit
+  take <- function(total) { full <- total >= limit; if (full) s$cut <- TRUE; full }
   append <- FALSE; total <- 0
   page <- function(url, kind, server = "") {
     r <- doc_page(s, url, kind, server = server, append = append)
@@ -490,6 +508,8 @@ docs_reviews <- function(s, platform, what, value, enc, limit, sitting, sittings
     url <- first; skip <- 0; requests <- 0
     repeat {
       r <- page(url, kind, server)
+      # who spoke, by number: kept aside for the parties
+      gly_parse_cpp("map.hansard", s$page, s$who, "items=Results;id=ContributionExtId;author=MemberId", requests > 0)
       requests <- requests + 1
       total <- total + r$new
       if (!r$new || take(total) || s$n >= 1000) break
@@ -502,6 +522,42 @@ docs_reviews <- function(s, platform, what, value, enc, limit, sitting, sittings
     }
   }
   invisible(NULL)
+}
+
+# Hansard names the party only the first time a member speaks in a debate. Carry it to the member's other
+# contributions, and ask the Members service about those never labelled: the party they belonged to on that day.
+hansard_parties <- function(s, d) {
+  who <- read_doc_csv(s$who)
+  unlink(c(s$who, paste0(s$who, ".ids")))
+  if (is.null(who) || !nrow(d)) return(d)
+  member <- who$author[match(d$id, who$id)]
+  member[is.na(member) | member == "0"] <- ""
+  known <- d$party != "" & member != ""
+  from_label <- d$party[known][match(member, member[known])]
+  fill <- d$party == "" & !is.na(from_label) & member != ""
+  d$party[fill] <- from_label[fill]
+  ask <- unique(member[d$party == "" & member != ""])
+  if (!length(ask)) return(d)
+  gly_say("looking up the party of ", length(ask), " members, one request each")
+  lost <- 0
+  for (m in ask) {
+    csv <- tempfile("gly_party", fileext = ".csv")
+    ok <- tryCatch({
+      doc_page(s, paste0("https://members-api.parliament.uk/api/Members/History?ids=", m), "map.hansard",
+               server = "items=value.partyHistory;id=startDate;date=startDate;party=party.abbreviation", csv = csv)
+      TRUE
+    }, gly_fetch_error = function(e) FALSE)
+    h <- if (ok) read_doc_csv(csv)
+    unlink(c(csv, paste0(csv, ".ids")))
+    if (is.null(h) || !nrow(h)) { lost <- lost + 1; next }
+    h <- h[order(h$date), ]
+    for (i in which(d$party == "" & member == m)) {
+      before <- which(substr(h$date, 1, 10) <= format(d$date[i], "%Y-%m-%d"))
+      d$party[i] <- h$party[if (length(before)) max(before) else 1]
+    }
+  }
+  if (lost) gly_say("(the party of ", lost, " members could not be looked up)")
+  d
 }
 
 # collections that are files: ParlaMint and the UN General Debate corpus in a folder, the BIS speeches as a download

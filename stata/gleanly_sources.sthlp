@@ -528,7 +528,7 @@ Contributions in the Commons and the Lords. One observation is a spoken contribu
 {phang}{cmd:. gleanly hansard, search(housing) house(commons) limit(5) clear}{p_end}
 
 {pstd}
-{bf:Limits and things to know.} house is commons or lords; since and until go to the service. party is filled only when the speaker's label ends in a party abbreviation.{p_end}
+{bf:Limits and things to know.} house is commons or lords; since and until go to the service. party comes from the speaker's label, else from the Members service (the party on that day; one request for each member without a label). It stays empty for the chair and for speeches without a named speaker.{p_end}
 
 {pstd}
 {bf:Terms.} Parliamentary material; see the Open Parliament Licence.{p_end}
@@ -1014,7 +1014,7 @@ Checked 29 December 2026. Screens and names of buttons change. Sources: {browse 
 {phang}{cmd:. gleanly openalex, search(populism) limit(5) clear}{p_end}
 
 {pstd}
-{bf:Limits and things to know.} Turns away frequent requests without a key. The journal is in category; likes is the number of citations.{p_end}
+{bf:Limits and things to know.} Turns away frequent requests without a key. The journal is in category; likes is the number of citations. text is empty where OpenAlex has no abstract. The search also looks through full texts; titleabstract (R: titleabstract = TRUE) keeps to titles and abstracts.{p_end}
 
 {pstd}
 {bf:Terms.} The metadata are open (CC0); abstracts may be under copyright.{p_end}

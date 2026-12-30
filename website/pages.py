@@ -53,6 +53,7 @@ OPTIONS = [
     ("How much", [
         ("limit(#)", "limit", "100; all of it for bundestag, parlamint, ungd, manifesto and web; social conversations are collected whole", "at most this many texts"),
         ("since(date), until(date)", "since, until", "none", "only texts of these days (UTC): 2026-03-01 or 1mar2026"),
+        ("titleabstract", "titleabstract", "off", "OpenAlex: search titles and abstracts only, not full texts"),
         ("maxtime(#)", "maxtime", "0 (no limit)", "social networks: stop after this many minutes"),
         ("pause(#)", "pause", "1", "seconds between requests; do not lower it (books wait at least 2, web pages at least 1)"),
         ("norateLimit", "ratelimit", "wait", "do not wait when a service says few requests are left")]),
@@ -66,7 +67,7 @@ OPTIONS = [
         ("append", "append (a data frame)", "off", "add only new texts to earlier ones; not with pseudonymize")]),
     ("Keeping a collection", [
         ("saving(folder)", "saving", "not kept", "keep every answer in a folder"),
-        ("resume", "resume", "off", "carry on a collection in the folder that broke off"),
+        ("resume", "resume", "off", "carry on a collection that broke off, or one that limit cut short, with a higher limit"),
         ("update", "update", "off", "fetch what is new into the folder"),
         ("noload", "load = FALSE", "load", "keep in the folder only"),
         ("keyfile(file)", "keyfile", "~/.gleanly/keys.txt", "another file of keys"),
@@ -325,7 +326,7 @@ def build_pages():
          + '<p>The two kinds of source differ in one respect:</p>' + table(["", "Social networks", "All other sources"], [
                ["Which", "Bluesky, Mastodon, Hacker News, Lemmy, Wikipedia revisions, YouTube, GitHub, Stack Exchange", "parliaments, news, research, reviews, web pages, ..."],
                ["If it breaks", "the texts so far are in the folder and can be read", "the answers so far are in the folder; the texts appear once a resumed run finishes"],
-               ["For more than you asked", "add <code>resume</code> and a higher <code>limit</code>; the limit counts everything in the folder", "add <code>update</code> and a higher <code>limit</code>; it asks again from the start"],
+               ["For more than you asked", "add <code>resume</code> and a higher <code>limit</code>; the limit counts everything in the folder", "add <code>resume</code> and a higher <code>limit</code>; it asks again from the start and keeps what the folder has"],
                ["Stop after some minutes", "<code>maxtime(30)</code> (R: <code>maxtime = 30</code>), then resume", "not available"]])
          + "<p>The example stops at a limit and asks for more, which is a social network's way. Each page is saved whole or taken again, so no text is lost or counted twice.</p>"
          + '<p>If a message appears instead:</p>' + table(["Message", "What to do"], [
@@ -384,7 +385,7 @@ def build_pages():
 %s
 <p>These figures were read in December 2026 and change. gleanly waits when a service says that few requests are left. Do not work around a limit: a refused request means stop, or try later.</p>
 <h2 id="old">Going back in time</h2>
-<p><code>latest</code> starts from the newest. Hansard and the Federal Register are given <code>since</code> and <code>until</code>; for the European Parliament and Congress they choose the days read; for most other sources older texts are dropped after they arrive.</p>
+<p><code>latest</code> starts from the newest. Hansard, the Federal Register, OpenAlex, Crossref, arXiv, PubMed, CourtListener, Regulations.gov and GDELT are given <code>since</code> and <code>until</code>; for the European Parliament and Congress they choose the days read; for other sources older texts are dropped after they arrive.</p>
 """ % table(["Source", "Limit"], [['<a href="sources/%s.html">%s</a>' % (s["id"], esc(s["name"])), esc(s["limits"])] for s in SOURCES if s["limits"]]))
 
     news = (REPO / "stata" / "gleanly_news.txt").read_text()
@@ -413,7 +414,7 @@ It is written by Thomas U. Grund, RWTH Aachen University.</p>
 <p>Missing a platform, archive or database? Say which.</p>
 """ + suggest_link() + """
 <h2 id="cite">Cite</h2>
-<p>Grund, Thomas U. gleanly, version 1.0.0. https://github.com/thomas-u-grund/gleanly</p>
+<p>Grund, Thomas U. gleanly, version 1.0.1. https://github.com/thomas-u-grund/gleanly</p>
 <h2 id="independent">Independent</h2>
 <p>gleanly is not affiliated with or endorsed by any of the services it reads. You are responsible for keeping to their terms, to copyright and to data protection law.</p>
 <p>gleanly sends nothing to its author: requests go from your computer to the service you ask. The author gets only what you choose to send with the report form.</p>
@@ -475,7 +476,7 @@ It is written by Thomas U. Grund, RWTH Aachen University.</p>
 <h1>Licence</h1>
 <p>gleanly is free software under the GNU General Public License, version 3 or later. The Stata package carries an additional permission to combine it with Stata (<code>COPYING.exception</code>). Third-party code keeps its own licence: the JSON library by Niels Lohmann (MIT) and StataCorp's plugin interface files (<code>stata/gleanly_thirdparty.txt</code>).</p>
 <p>The licence covers the software, not the texts you collect: those stay under the terms of their sources and the rights of their authors.</p>
-<p>To cite: Grund, Thomas U. gleanly, version 1.0.0. https://github.com/thomas-u-grund/gleanly</p>
+<p>To cite: Grund, Thomas U. gleanly, version 1.0.1. https://github.com/thomas-u-grund/gleanly</p>
 """)
 
 

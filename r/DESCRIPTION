@@ -1,6 +1,6 @@
 Package: gleanly
 Title: Collect Posts, Reviews, Speeches, Documents and News as Data
-Version: 1.0.0
+Version: 1.0.1
 Authors@R: c(
     person("Thomas", "Grund", email = "tgrund@soziologie.rwth-aachen.de", role = c("aut", "cre", "cph")),
     person("Niels", "Lohmann", role = c("ctb", "cph"), comment = "JSON for Modern C++, in src/include/json.hpp"))

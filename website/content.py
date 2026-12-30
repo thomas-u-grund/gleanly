@@ -135,7 +135,7 @@ parl("bundestag", "German Bundestag", "a speech turn or a question from the floo
   notes="term picks an earlier electoral term (default 21). Without limit, all speeches of the sittings are kept.", terms="Public records of the Bundestag.", url="https://dserver.bundestag.de")
 parl("hansard", "UK Parliament (Hansard)", "a spoken contribution", "Contributions in the Commons and the Lords.",
   [ex("hansard_search", "Contributions on a subject", '"hansard", search = "housing", house = "commons", limit = 5', "hansard, search(housing) house(commons) limit(5)", cols=P)],
-  [("latest", "the newest contributions"), ("search", "words")], notes="house is commons or lords; since and until go to the service. party is filled only when the speaker's label ends in a party abbreviation.",
+  [("latest", "the newest contributions"), ("search", "words")], notes="house is commons or lords; since and until go to the service. party comes from the speaker's label, else from the Members service (the party on that day; one request for each member without a label). It stays empty for the chair and for speeches without a named speaker.",
   terms="Parliamentary material; see the Open Parliament Licence.", url="https://hansard.parliament.uk")
 parl("riksdag", "Swedish Riksdag", "a speech", "The newest speeches with party, at most 1,000.",
   [ex("riksdag_latest", "The newest speeches", '"riksdag", latest = TRUE, limit = 3', "riksdag, latest limit(3)", cols=P)], SIT, limits="One request per speech; at most 1,000.", url="https://data.riksdagen.se")
@@ -209,7 +209,7 @@ def res(id, name, about, url, terms, limits="", notes="", key=None, q="populism"
       [ex(id + "_search", "Abstracts on a subject", '"%s", search = "%s", limit = 5' % (id, q), "%s, search(%s) limit(5)" % (id, q), cols=R)],
       [("search", "words")], terms=terms, limits=limits, notes=notes, key=key, url=url)
 res("openalex", "OpenAlex", "An open catalogue of scholarly works.", "https://openalex.org", "The metadata are open (CC0); abstracts may be under copyright.",
-    "Turns away frequent requests without a key.", "The journal is in category; likes is the number of citations.",
+    "Turns away frequent requests without a key.", "The journal is in category; likes is the number of citations. text is empty where OpenAlex has no abstract. The search also looks through full texts; titleabstract (R: titleabstract = TRUE) keeps to titles and abstracts.",
     K("openalex", "Optional.", ["Make an account at openalex.org and copy your API key.", "Put it after openalex = ."]))
 res("crossref", "Crossref", "Metadata that publishers register; only works with an abstract are asked for.", "https://www.crossref.org", "Metadata are free to use; abstracts may be under copyright.", notes="The journal is in category.")
 res("arxiv", "arXiv", "Preprints.", "https://arxiv.org", "Read the arXiv API terms of use; each paper has its own licence.", "gleanly waits at least 3 seconds between requests.", "The subject class is in category.", q="text as data")

@@ -1,3 +1,13 @@
+# gleanly 1.0.1
+
+* A line says when `limit` cut the result short. A collection kept with `saving` that was cut short is carried on by
+  `resume = TRUE` with a higher `limit`.
+* OpenAlex: `text` is empty where there is no abstract (it held the title before). New: `titleabstract = TRUE` searches
+  titles and abstracts only.
+* Hansard: `party` is filled for members whose label does not name it, from the Members service of Parliament.
+* `since` and `until` are now sent to OpenAlex, Crossref, arXiv, PubMed, CourtListener, Regulations.gov and GDELT.
+  Before, the newest results were fetched and then filtered, so an older period could come back cut off or empty.
+
 # gleanly 1.0.0
 
 First version of the R package, written beside the Stata package of the same version.

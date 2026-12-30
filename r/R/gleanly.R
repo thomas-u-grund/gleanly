@@ -61,8 +61,8 @@ short_names <- c(hn = "hackernews", ep = "europarl", eu = "europarl", us = "cong
 #' @param token Use the token of your Mastodon account.
 #' @param local Mastodon and Lemmy public timeline: only this server.
 #' @param limit Stop at this many (default 100; conversations are collected
-#'   whole; with \code{saving}, \code{resume} or \code{update} raise it to get
-#'   more).
+#'   whole). A message says when the limit cut the result short. With
+#'   \code{saving}, raise it and add \code{resume = TRUE} to get more.
 #' @param maxtime Stop after this many minutes (social networks).
 #' @param pause Seconds between requests.
 #' @param since,until Period, as \code{Date}, \code{"2026-03-01"} or
@@ -77,7 +77,8 @@ short_names <- c(hn = "hackernews", ep = "europarl", eu = "europarl", us = "cong
 #'   resumed, updated and reloaded with [gly_read()].
 #' @param resume \code{TRUE}: continue a collection in \code{saving} that broke
 #'   off. Social networks go on from the last page; other sources reuse the
-#'   answers already kept and fetch the rest.
+#'   answers already kept and fetch the rest. A finished collection that \code{limit} cut short is carried on
+#'   when a higher \code{limit} is given.
 #' @param update \code{TRUE}: fetch what is new into \code{saving}.
 #' @param load \code{FALSE}: keep the collection in \code{saving} only.
 #' @param append A data frame from an earlier collection to add the new rows to.
@@ -94,6 +95,8 @@ short_names <- c(hn = "hackernews", ep = "europarl", eu = "europarl", us = "cong
 #'   for keeping to the terms of each site and for any personal data.
 #' @param file For code{web}: a text file with one address on each line, in
 #'   place of code{url}.
+#' @param titleabstract OpenAlex: \code{TRUE} searches titles and abstracts only; by default the search also
+#'   looks through full texts, which matches far more.
 #' @param offline For \code{gleanly("news")}: do not look online for newer entries.
 #' @section News and reports:
 #' \code{gleanly("news")} shows which sources were added, changed or removed, and
@@ -121,7 +124,7 @@ gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search
     language = NULL, year = NULL, version = NULL, form = NULL, token = FALSE, local = FALSE,
     limit = NULL, maxtime = 0, pause = 1, since = NULL, until = NULL, notext = FALSE, pseudonymize = FALSE,
     seed = 20261221, mapping = NULL, reposts = FALSE, saving = NULL, resume = FALSE, update = FALSE, load = TRUE,
-    append = NULL, ratelimit = TRUE, keyfile = NULL, book = NULL, url = NULL, file = NULL, offline = FALSE) {
+    append = NULL, ratelimit = TRUE, keyfile = NULL, book = NULL, url = NULL, file = NULL, offline = FALSE, titleabstract = FALSE) {
   if (!is.character(source) || length(source) != 1) gly_stop("source is one name, see gly_sources().")
   platform <- tolower(source)
   # not sources: the two that Stata writes as "gleanly news" and "gleanly report"
@@ -142,6 +145,8 @@ gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search
   if ((!is.null(limit) && !number(limit)) || !number(pause) || !number(maxtime))
     gly_stop("limit, pause and maxtime are numbers, for example limit = 10 (without quotation marks).")
   if ((!is.null(limit) && limit < 1) || pause < 0 || maxtime < 0) gly_stop("limit must be 1 or more; pause and maxtime cannot be negative.")
+  if (titleabstract && platform != "openalex") gly_stop("titleabstract goes with openalex.")
+  asked_limit <- limit
   since <- parse_day(since, "since"); until <- parse_day(until, "until")
   if (!is.null(since) && !is.null(until) && since > until) gly_stop("since is later than until.")
 
@@ -193,6 +198,7 @@ gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search
     res <- social_collect(platform, req, dir, limit, maxtime, pause, since, until, notext, ratelimit, resume, update,
                           command, keyfile)
     state <- res$state; requests <- res$pages; collected <- res$n
+    if (temp_job && startsWith(res$why %||% "", "limit")) state <- "limit"
     if (temp_job) {
       if (isTRUE(res$failed)) {
         if (!length(page_files(dir))) gly_stop("the collection failed, see the message above")
@@ -232,6 +238,16 @@ gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search
     cache <- file.path(dir, "answers")
     unfinished <- !temp_job && length(list.files(cache)) > 0
     complete <- !temp_job && !unfinished && file.exists(file.path(dir, "job.txt"))
+    # a finished collection that limit had cut short is carried on by asking again with a higher limit
+    if (complete && resume && !is.null(asked_limit)) {
+      before <- job_read(dir)$limit
+      old <- file.path(dir, "posts.rds")
+      had <- if (!is.null(before)) as.numeric(before) else if (file.exists(old)) nrow(readRDS(old)) else Inf
+      if (asked_limit > had) {
+        gly_say("(asking again with the higher limit; what is kept stays)")
+        update <- TRUE; resume <- FALSE
+      }
+    }
     if (complete && resume) {
       gly_say("(the collection in ", dir, " is complete; nothing to resume)")
       return(gly_read(dir, notext = notext, pseudonymize = pseudonymize, seed = seed, mapping = mapping))
@@ -256,11 +272,14 @@ gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search
     res <- if (platform == "gutenberg") gutenberg_collect(what, targets[[1]], limit, pause, language)
       else if (platform == "web") web_collect(what, targets[[1]], limit, pause)
       else docs_collect(platform, what, value, limit, pause, sitting, sittings, term, house, since, until, language,
-                        country, server, form, site, year, version, keyfile)
+                        country, server, form, site, year, version, keyfile, titleabstract)
     d <- res$data; requests <- res$requests
     if (!reposts && what != "thread") d <- d[!d$repost, , drop = FALSE]
     day <- as.Date(d$date, tz = "UTC")
     keep <- rep(TRUE, nrow(d))
+    # PubMed has chosen by its own publication date, which counts online publication; the date shown is the
+    # journal issue, often later, so filtering here again would throw away what was asked for
+    if (platform == "pubmed") since <- until <- NULL
     if (!is.null(since)) keep <- keep & !is.na(day) & day >= since
     if (!is.null(until)) keep <- keep & !is.na(day) & day <= until
     d <- d[keep, , drop = FALSE]
@@ -268,6 +287,7 @@ gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search
     if (platform == "bundestag" && what == "search") {
       d <- d[grepl(tolower(value), tolower(d$text), fixed = TRUE), , drop = FALSE]
     }
+    if (what != "thread" && (isTRUE(res$cut) || nrow(d) >= limit)) state <- "limit"
     d <- utils::head(d, limit)
     rownames(d) <- NULL
     collected <- added <- nrow(d)
@@ -284,7 +304,7 @@ gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search
         kept <- unique_posts(bind_rows(list(before, d)) %||% d)
       }
       saveRDS(kept, old)
-      job_write(dir, list(platform = platform, command = command, kind = "documents", state = "done"))
+      job_write(dir, list(platform = platform, command = command, kind = "documents", state = "done", limit = format(limit, scientific = FALSE)))
       unlink(cache, recursive = TRUE)
       finished <- TRUE
     }
@@ -301,6 +321,8 @@ gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search
   if (notext && social) d <- drop_text(d)
   gly_say("gleanly: ", if (!is.null(append)) paste0(collected, " from ", platform, "; ", added, " new; ", nrow(d), " rows in all")
                        else paste0(nrow(d), " from ", platform))
+  if (state == "limit" && limit < 1e6)
+    gly_say("(stopped at limit = ", format(limit, scientific = FALSE), ": there may be more; raise limit to get them)")
   attr(d, "gleanly") <- list(platform = platform, requests = requests, state = state, collected = collected,
                              added = added, folder = if (!temp_job) dir)
   d

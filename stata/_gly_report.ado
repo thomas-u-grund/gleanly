@@ -4,6 +4,6 @@ program define _gly_report
     syntax [anything(name=source)]
     display as text _n "Put these into the report form on the gleanly website (About and contact, Report a problem):"
     if `"`source'"' != "" display as text "Which source: " `"`source'"'
-    display as text "gleanly 1.0.0, Stata `c(stata_version)', `c(os)' (`c(machine_type)')"
+    display as text "gleanly 1.0.1, Stata `c(stata_version)', `c(os)' (`c(machine_type)')"
     display as text "Date: `c(current_date)'"
 end

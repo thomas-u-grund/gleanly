@@ -104,7 +104,8 @@ it needs.
   book = NULL,
   url = NULL,
   file = NULL,
-  offline = FALSE
+  offline = FALSE,
+  titleabstract = FALSE
 )
 </code></pre>
 
@@ -223,8 +224,8 @@ parliaments, year, Manifesto corpus version, SEC form.</p>
 <tr><td><code>limit</code></td>
 <td>
 <p>Stop at this many (default 100; conversations are collected
-whole; with <code>saving</code>, <code>resume</code> or <code>update</code> raise it to get
-more).</p>
+whole). A message says when the limit cut the result short. With
+<code>saving</code>, raise it and add <code>resume = TRUE</code> to get more.</p>
 </td></tr>
 <tr><td><code>maxtime</code></td>
 <td>
@@ -266,7 +267,8 @@ resumed, updated and reloaded with <code>gly_read()</code>.</p>
 <td>
 <p><code>TRUE</code>: continue a collection in <code>saving</code> that broke
 off. Social networks go on from the last page; other sources reuse the
-answers already kept and fetch the rest.</p>
+answers already kept and fetch the rest. A finished collection that <code>limit</code> cut short is carried on
+when a higher <code>limit</code> is given.</p>
 </td></tr>
 <tr><td><code>update</code></td>
 <td>
@@ -311,6 +313,11 @@ place of codeurl.</p>
 <tr><td><code>offline</code></td>
 <td>
 <p>For <code>gleanly("news")</code>: do not look online for newer entries.</p>
+</td></tr>
+<tr><td><code>titleabstract</code></td>
+<td>
+<p>OpenAlex: <code>TRUE</code> searches titles and abstracts only; by default the search also
+looks through full texts, which matches far more.</p>
 </td></tr>
 </table></div>
 
@@ -1033,8 +1040,8 @@ conversations).</p>
 <tr><td><code>limit</code></td>
 <td>
 <p>Stop at this many (default 100; conversations are collected
-whole; with <code>saving</code>, <code>resume</code> or <code>update</code> raise it to get
-more).</p>
+whole). A message says when the limit cut the result short. With
+<code>saving</code>, raise it and add <code>resume = TRUE</code> to get more.</p>
 </td></tr>
 <tr><td><code>maxtime</code></td>
 <td>
@@ -1423,7 +1430,7 @@ list date author party text if _n &lt;= 3, string(40)
 export excel using "hansard_search.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
 d &lt;- gleanly("hansard", search = "housing", house = "commons", limit = 5)
 head(data.frame(date = d$date, author = d$author, party = d$party, text = substr(d$text, 1, 40)), 3)
-write.csv(d, "hansard_search.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> house is commons or lords; since and until go to the service. party is filled only when the speaker's label ends in a party abbreviation.</p><p><b>Terms:</b> Parliamentary material; see the Open Parliament Licence.</p></details><details id="src_riksdag"><summary>Swedish Riksdag</summary><p>The newest speeches with party, at most 1,000. One row is a speech. <a href="sources/riksdag.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>latest</code>: the newest sittings</li></ul><h3>Examples</h3><p>The newest speeches</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly riksdag, latest limit(3) clear
+write.csv(d, "hansard_search.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> house is commons or lords; since and until go to the service. party comes from the speaker's label, else from the Members service (the party on that day; one request for each member without a label). It stays empty for the chair and for speeches without a named speaker.</p><p><b>Terms:</b> Parliamentary material; see the Open Parliament Licence.</p></details><details id="src_riksdag"><summary>Swedish Riksdag</summary><p>The newest speeches with party, at most 1,000. One row is a speech. <a href="sources/riksdag.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>latest</code>: the newest sittings</li></ul><h3>Examples</h3><p>The newest speeches</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly riksdag, latest limit(3) clear
 list date author party text if _n &lt;= 3, string(40)
 export excel using "riksdag_latest.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
 d &lt;- gleanly("riksdag", latest = TRUE, limit = 3)
@@ -1517,7 +1524,7 @@ list date category title if _n &lt;= 3, string(40)
 export excel using "openalex_search.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
 d &lt;- gleanly("openalex", search = "populism", limit = 5)
 head(data.frame(date = d$date, category = d$category, title = d$title), 3)
-write.csv(d, "openalex_search.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> Turns away frequent requests without a key. The journal is in category; likes is the number of citations.</p><p><b>Terms:</b> The metadata are open (CC0); abstracts may be under copyright.</p></details><details id="src_crossref"><summary>Crossref</summary><p>Metadata that publishers register; only works with an abstract are asked for. One row is a work with its abstract. <a href="sources/crossref.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>search</code>: words</li></ul><h3>Examples</h3><p>Abstracts on a subject</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly crossref, search(populism) limit(5) clear
+write.csv(d, "openalex_search.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> Turns away frequent requests without a key. The journal is in category; likes is the number of citations. text is empty where OpenAlex has no abstract. The search also looks through full texts; titleabstract (R: titleabstract = TRUE) keeps to titles and abstracts.</p><p><b>Terms:</b> The metadata are open (CC0); abstracts may be under copyright.</p></details><details id="src_crossref"><summary>Crossref</summary><p>Metadata that publishers register; only works with an abstract are asked for. One row is a work with its abstract. <a href="sources/crossref.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>search</code>: words</li></ul><h3>Examples</h3><p>Abstracts on a subject</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly crossref, search(populism) limit(5) clear
 list date category title if _n &lt;= 3, string(40)
 export excel using "crossref_search.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
 d &lt;- gleanly("crossref", search = "populism", limit = 5)

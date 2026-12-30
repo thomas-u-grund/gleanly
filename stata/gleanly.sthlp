@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.0  28dec2026}{...}
+{* *! version 1.0.1  30dec2026}{...}
 {title:Title}
 
 {p 4 8 2}{cmd:gleanly} {hline 2} Collect posts, comments, reviews, speeches, documents, news and research abstracts
@@ -71,7 +71,9 @@ Options:
 
 {p2colset 5 30 32 2}{...}
 {p2col:{opt sav:ing(folder)}}keep what was collected in a job folder; needed for {opt resume}, {cmd:gleanly read} and {cmd:gleanly update}{p_end}
-{p2col:{opt res:ume} {opt upd:ate}}carry on a collection that broke off (every source); add only what is new to a folder{p_end}
+{p2col:{opt res:ume} {opt upd:ate}}carry on a collection that broke off (every source), or one that {opt limit()} cut short, with a
+higher {opt limit()}; add only what is new to a folder{p_end}
+{p2col:{opt title:abstract}}OpenAlex: search titles and abstracts only, not full texts{p_end}
 {p2col:{opt notex:t}}do not keep the text of posts{p_end}
 {p2col:{opt max:time(#)}}stop after # minutes{p_end}
 {p2col:{opt norate:limit}}do not wait when the service says that few requests are left{p_end}
@@ -122,8 +124,13 @@ A Hacker News search keeps stories and comments whose headline or text holds eve
 (spelling variants, longer words that start with it, and matches only in the author name or the web address are left out).
 Books and web pages: {opt limit()} is the number of books found by {opt search()} (default 100) or of addresses read (default
 all). Without a date a page is dropped by {opt since()} and {opt until()}.
-{opt since()} and {opt until()} are sent to the service by Hansard and the Federal Register
-(and choose the days read for the European Parliament and Congress); for most other sources posts outside the period are dropped after they arrive, so an old period may need a large {opt limit()}.
+{opt since()} and {opt until()} are sent to the service by Hansard, the Federal Register, OpenAlex, Crossref, arXiv, PubMed,
+CourtListener, Regulations.gov and GDELT (and choose the days read for the European Parliament and Congress); for other sources
+posts outside the period are dropped after they arrive, so an old period may need a large {opt limit()}. PubMed selects by its
+own publication date, which counts online publication; the {it:date} shown is the journal issue and can be later.
+
+{pstd}
+When {opt limit()} stopped a collection, a line says so: there may be more, and {cmd:r(state)} is {it:limit}.
 
 {pstd}
 {it:party} is the party or group of a speaker in a parliament or a manifesto. What other sources group by is in {it:category}: the
@@ -330,4 +337,4 @@ attribute a sentence to anyone. {opt history(page)} gives the revisions instead.
 {pstd}Thomas U. Grund, RWTH Aachen University. Free software under the GNU General Public License, version 3 or later.{p_end}
 
 {hline}
-{pstd}{it:gleanly version 1.0.0, 28 December 2026}{p_end}
+{pstd}{it:gleanly version 1.0.1, 30 December 2026}{p_end}

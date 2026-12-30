@@ -1,13 +1,13 @@
-*! version 1.0.0  28dec2026  gleanly: collect posts, comments, reviews, speeches, news and documents from public sources into Stata
+*! version 1.0.1  30dec2026  gleanly: collect posts, comments, reviews, speeches, news and documents from public sources into Stata
 * Copyright (C) 2026 Thomas Grund. GPL-3 or later; see COPYING.exception.
 program define gleanly, rclass
     version 17.0
     gettoken sub rest : 0, parse(" ,")
     local sub = lower(`"`sub'"')
     if inlist(`"`sub'"', "", "version") {
-        display as text "gleanly version " as result "1.0.0" as text " (28dec2026)"
+        display as text "gleanly version " as result "1.0.1" as text " (30dec2026)"
         if `"`sub'"' == "" display as text "see {help gleanly}"
-        return local version "1.0.0"
+        return local version "1.0.1"
         return local date "28dec2026"
         exit
     }
@@ -76,7 +76,7 @@ program define _gly_get, rclass
         FOLLOWErs(string) FOLLOWIng(string) REPOSTERs(string) LIKers(string) QUOtes(string) FINDaccounts(string) ///
         LISTMembers(string) LISTPosts(string) PACKMembers(string) FEED(string) COMMunity(string) REPOSITory(string) ///
         HISTory(string) PRODuct(string) LATest PARty(string) COMPany(string) FOLDer(string) ///
-        SITting(integer 0) SERVer(string) SITE(string) TOKen LOGin LIMit(integer -1) MAXtime(real 0) PAUSe(real 1) ///
+        SITting(integer 0) SERVer(string) TITLEabstract SITE(string) TOKen LOGin LIMit(integer -1) MAXtime(real 0) PAUSe(real 1) ///
         SINCe(string) UNTil(string) NOTEXt PSEUdonymize SEED(integer 20261221) MAPping(string) REPosts SAVing(string) ///
         RESume UPDate NORATElimit NOLOAD LOAD APPend CLEAR LANGuage(string) SITTings(integer 1) ///
         TERm(integer 21) HOUse(string) KEYFile(string) FORM(string) YEAR(integer 0) VERSion(string) BOOK(string) URL(string) FILE(string)]
@@ -227,6 +227,15 @@ program define _gly_get, rclass
             capture local pending : dir `"`answers'"' files "*"
             capture confirm file `"`saving'/job.txt"'
             local hasjob = !_rc
+            * a finished collection that limit() had cut short is carried on by asking again with a higher limit()
+            if `hasjob' & `"`pending'"' == "" & "`resume'" != "" & `limit' != -1 {
+                _gly_hadlimit `"`saving'"'
+                if `limit' > r(had) {
+                    display as text "(asking again with the higher limit; what is kept stays)"
+                    local update update
+                    local resume
+                }
+            }
             if `hasjob' & `"`pending'"' == "" & "`resume'" != "" local complete 1
             else if `"`pending'"' != "" & "`resume'`update'" == "" {
                 display as error `"`saving' holds a collection that was not finished: add resume, or choose another folder"'
@@ -254,8 +263,14 @@ program define _gly_get, rclass
             global GLY_CACHE `"`answers'"'
         }
         if "`noload'" != "" preserve
-        capture noisily _gly_docs `platform', `args' `public' `frontpage' `local' `home' `latest' `login'
+        capture noisily _gly_docs `platform', `args' `public' `frontpage' `local' `home' `latest' `login' `titleabstract'
         local rc = _rc
+        local cut 0
+        local asked
+        if !`rc' {
+            local cut = r(cut)
+            local asked = r(limit)
+        }
         global GLY_CACHE
         if `rc' {
             if `"`saving'"' != "" {
@@ -268,13 +283,14 @@ program define _gly_get, rclass
         local pages = r(requests)
         if "`reposts'" == "" & `"`thread'"' == "" quietly drop if repost == 1
         local state done
+        if "`cut'" == "1" & `"`thread'"' == "" local state limit
         if "`notext'" != "" quietly replace text = ""
         if "`notext'" != "" capture quietly replace title = ""
         _gly_tidy
         local n = _N
         local folder `"`saving'"'
         if `"`saving'"' != "" {
-            _gly_docjob `"`saving'"', platform(`platform') command(`"`platform' `0'"') `update' `resume'
+            _gly_docjob `"`saving'"', platform(`platform') command(`"`platform' `0'"') limit(`asked') `update' `resume'
             _gly_forget `"`answers'"'
         }
         if "`noload'" != "" restore
@@ -313,6 +329,9 @@ program define _gly_get, rclass
     if "`pages'" != "" {
         return scalar pages = `pages'
         return scalar requests = `pages'
+    }
+    if "`state'" == "limit" & "`reader'" != "social" {
+        if `asked' < 1000000 display as text "(stopped at limit(`asked'): there may be more; raise limit() to get them)"
     }
     return local state "`state'"
     return local platform "`platform'"
@@ -427,7 +446,7 @@ end
 
 * the job folder of a source that is not a social network: the command, and the data
 program define _gly_docjob
-    syntax anything(name=folder), PLATform(string) COMMAND(string) [UPDate RESume]
+    syntax anything(name=folder), PLATform(string) COMMAND(string) [UPDate RESume LIMit(string)]
     local folder `folder'
     capture mkdir `"`folder'"'
     capture confirm file `"`folder'/job.txt"'
@@ -455,8 +474,9 @@ program define _gly_docjob
     file write `f' `"command=`command'"' _n
     file write `f' "kind=documents" _n
     file write `f' "state=done" _n
+    file write `f' "limit=`limit'" _n
     file write `f' "updated=`c(current_date)' `c(current_time)'" _n
-    file write `f' "gleanly=1.0.0" _n
+    file write `f' "gleanly=1.0.1" _n
     file close `f'
 end
 
@@ -1286,7 +1306,10 @@ program _gly_collect, rclass
 	local noun = cond("`kind'" == "accounts", "accounts", "posts")
 	if "`update'" != "" local why = cond("`state'" == "done", "caught up with what the platform offers (or reached what the folder already held)", "`why'")
 	if "$GLY_TEMP" == "" di as txt `"(gleanly `platform': `nposts' `noun' in `dir' (`newposts' new); `why'. Load them with {stata gleanly read `dir', clear:gleanly read `dir', clear})"'
-	if "`jobstate'" == "partial" & `fail' == 0 di as txt "(to get more, run the same command again with {bf:resume} and a higher limit())"
+	if "`jobstate'" == "partial" & `fail' == 0 {
+		if "$GLY_TEMP" == "" di as txt "(to get more, run the same command again with {bf:resume} and a higher limit())"
+		else if "`state'" == "limit" di as txt "(stopped at limit(`limit'): there may be more; raise limit() to get them)"
+	}
 	return scalar n = `nposts'
 	return scalar `unit' = `nposts'
 	return scalar pages = `n'
@@ -1325,7 +1348,7 @@ program _gly_jobwrite
 	file write `fh' `"updflags=`updflags'"' _n
 	file write `fh' `"firstrun=`firstrun'"' _n
 	if "`part'" != "" file write `fh' "part=`part'" _n
-	file write `fh' "gleanly=1.0.0" _n
+	file write `fh' "gleanly=1.0.1" _n
 	file close `fh'
 end
 
@@ -2645,4 +2668,26 @@ void _gly_renumber()
     for (i = 1; i <= rows(ids); i++) if (ids[i] != "") ids[i] = asarray(A, ids[i])
     st_sstore(., "id", ids)
 }
+end
+
+* the limit() a finished collection was made with; without a note of it, the number of rows it holds
+program define _gly_hadlimit, rclass
+    args folder
+    local had
+    tempname f
+    capture file open `f' using `"`folder'/job.txt"', read text
+    if !_rc {
+        file read `f' line
+        while r(eof) == 0 {
+            if substr(`"`macval(line)'"', 1, 6) == "limit=" local had = substr(`"`macval(line)'"', 7, .)
+            file read `f' line
+        }
+        file close `f'
+    }
+    if "`had'" == "" {
+        capture describe using `"`folder'/posts.dta"', short
+        if !_rc local had = r(N)
+    }
+    if "`had'" == "" local had .
+    return scalar had = `had'
 end

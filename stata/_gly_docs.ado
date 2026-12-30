@@ -1,4 +1,4 @@
-*! version 1.0.0  28dec2026  _gly_docs: reviews, speeches, news and documents for gleanly, into the data
+*! version 1.0.1  30dec2026  _gly_docs: reviews, speeches, news and documents for gleanly, into the data
 program define _gly_docs, rclass
     version 17.0
     syntax name(name=platform id="platform") [, ACCount(string) HASHtag(string) SEARch(string) THRead(string) ///
@@ -6,7 +6,12 @@ program define _gly_docs, rclass
         LOCal SERVer(string) LIMit(integer -1) SINce(string) UNTil(string) PAUse(real 1) REPosts PSEUdonymize ///
         APPend CLEAR LOGin LANGuage(string) SITTings(integer 1) TERm(integer 21) HOUse(string) ///
         KEYFile(string) FOLder(string) FEED(string) PARty(string) HISTory(string) REPOSitory(string) COMPany(string) ///
-        FORM(string) SITE(string) YEAR(integer 0) VERSion(string) BOOK(string) URL(string) FILE(string)]
+        FORM(string) SITE(string) YEAR(integer 0) VERSion(string) BOOK(string) URL(string) FILE(string) TITLEabstract]
+    global GLY_CUT
+    if "`titleabstract'" != "" & "`platform'" != "openalex" {
+        display as error "titleabstract goes with openalex"
+        exit 198
+    }
 
     local platform = lower("`platform'")
     if "`platform'" == "hn" local platform hackernews
@@ -118,7 +123,7 @@ program define _gly_docs, rclass
         _gly_doc_further, platform(`platform') what(`what') value(`"``what''"') page(`page') csv(`csv') ///
             limit(`limit') pause(`pause') keyfile(`"`keyfile'"') sittings(`sittings') term(`term') house(`house') ///
             since(`sinced') until(`untild') language(`language') server(`"`server'"') form(`"`form'"') ///
-            site(`site') year(`year') version(`version')
+            site(`site') year(`year') version(`version') `titleabstract'
         local requests = r(requests)
     }
     else {
@@ -175,6 +180,7 @@ program define _gly_docs, rclass
         local kind manifold.comments
     }
 
+    tempfile who
     * ---- page by page, until there is enough or nothing further
     if "`platform'" == "riksdag" {
         local sz = min(`limit', 1000)
@@ -219,6 +225,7 @@ program define _gly_docs, rclass
                 n(`++requests') `common'
             local appending 1
             local total = `total' + r(N)
+            if `total' >= `limit' global GLY_CUT 1
             if `total' >= `limit' continue, break
         }
         if `from' == `to' display as text "Bundestag, term `term', sitting `to'"
@@ -233,6 +240,7 @@ program define _gly_docs, rclass
                 kind(steam.reviews) server(`app') append(`appending') n(`++requests') `common'
             local appending 1
             local total = `total' + r(new)
+            if `total' >= `limit' global GLY_CUT 1
             if !r(new) | `total' >= `limit' | `"`r(next)'"' == "" | `"`r(next)'"' == `"`cursor'"' | `requests' >= 1000 continue, break
             local cursor `"`r(next)'"'
         }
@@ -244,6 +252,7 @@ program define _gly_docs, rclass
                 kind(manifold.comments) server(`"`server'"') append(`appending') n(`++requests') `common'
             local appending 1
             local total = `total' + r(new)
+            if `total' >= `limit' global GLY_CUT 1
             if r(N) < 1000 | !r(new) | `total' >= `limit' | `pg' >= 100 continue, break
             local ++pg
         }
@@ -260,12 +269,20 @@ program define _gly_docs, rclass
             local appending 1
             local total = `total' + `got'
 
+            if `total' >= `limit' global GLY_CUT 1
             if !`got' | `total' >= `limit' | `requests' >= 1000 continue, break
 
             * newest first: stop once a whole page is older than since()
             if "`sinced'" != "" {
                 mata: st_local("older", strofreal(_gly_allolder(st_local("page"), `sinced')))
                 if `older' continue, break
+            }
+            if "`kind'" == "hansard.spoken" {
+                global GLY_IN : copy local page
+                global GLY_OUT : copy local who
+                global GLY_SERVER items=Results;id=ContributionExtId;author=MemberId
+                _gly_posts map.hansard `="`skip'" != "0"'
+                macro drop GLY_IN GLY_OUT GLY_SERVER
             }
             if "`kind'" == "hansard.spoken" {
                 local skip = `skip' + 100
@@ -307,10 +324,20 @@ program define _gly_docs, rclass
             quietly replace party = ""
         }
         order category, after(title)
+        if "`platform'" == "hansard" {
+            _gly_hansard_parties, who(`"`who'"') page(`"`page'"') n(`requests') pause(`pause') keyfile(`"`keyfile'"')
+            local requests = r(n)
+        }
         label variable party "party or group of the speaker"
         label variable category "what the source groups by (not a party)"
         label variable title "what it is about: film, market, debate, review title"
         if "`reposts'" == "" & "`what'" != "thread" quietly drop if repost == 1
+        * PubMed has chosen by its own publication date, which counts online publication; the date shown is the journal
+        * issue, often later
+        if "`platform'" == "pubmed" {
+            local sinced
+            local untild
+        }
         if "`sinced'" != "" quietly drop if dofc(date) < `sinced'
         if "`untild'" != "" quietly drop if dofc(date) > `untild'
         tempvar first_seen
@@ -321,6 +348,7 @@ program define _gly_docs, rclass
         if "`platform'" == "bundestag" & "`what'" == "search" {
             quietly keep if ustrpos(ustrlower(text), ustrlower(`"`value'"'))
         }
+        if !`whole' & _N >= `limit' global GLY_CUT 1
         if !`whole' & _N > `limit' quietly keep in 1/`limit'
         local collected = _N
     }
@@ -334,6 +362,8 @@ program define _gly_docs, rclass
     quietly use `"`fresh'"', clear
     global S_FN
     return scalar requests = `requests'
+    return scalar cut = ("$GLY_CUT" == "1")
+    return scalar limit = `limit'
 end
 
 * One request. The global GLY_MOCK names a folder of saved answers (platform_1.json, ...) used by the tests.
@@ -549,7 +579,7 @@ end
 program define _gly_doc_further, rclass
     syntax, PLATform(string) WHAT(string) PAGE(string) CSV(string) LIMit(integer) PAUse(real) ///
         [KEYFile(string) VALue(string) SITTings(integer 1) TERm(integer 21) HOUse(string) SINce(string) UNTil(string) ///
-        LANGuage(string) SERVer(string) FORM(string) SITE(string) YEAR(integer 0) VERSion(string)]
+        LANGuage(string) SERVer(string) FORM(string) SITE(string) YEAR(integer 0) VERSion(string) TITLEabstract]
 
     local value = strtrim(`"`value'"')
     local enc
@@ -559,6 +589,11 @@ program define _gly_doc_further, rclass
     local from : display %tdCCYY-NN-DD cond("`since'" != "", real("`since'"), `today' - 60)
     local to
     if "`until'" != "" local to : display %tdCCYY-NN-DD real("`until'")
+    * the dates asked for, sent with the request: filtering afterwards would cut a list that limit() had already cut
+    local day1
+    local day2
+    if "`since'" != "" local day1 : display %tdCCYY-NN-DD real("`since'")
+    if "`until'" != "" local day2 : display %tdCCYY-NN-DD real("`until'")
     local n 0
     global GLY_POST
 
@@ -599,8 +634,10 @@ program define _gly_doc_further, rclass
                 local total = `total' + r(new)
                 local offset = `offset' + 100
                 * the chair's words are left out, so a page holds fewer than it was asked for
+                if `total' >= `limit' global GLY_CUT 1
                 if r(N) < 20 | !r(new) | `total' >= `limit' | `offset' >= 3000 continue, break
             }
+            if `total' >= `limit' global GLY_CUT 1
             if `total' >= `limit' continue, break
         }
     }
@@ -619,6 +656,7 @@ program define _gly_doc_further, rclass
             local items `r(more)'
             foreach g of local items {
                 if strpos("`g'", "FrontMatter") continue
+                if `total' >= `limit' global GLY_CUT 1
                 if `total' >= `limit' continue, break
                 local where = cond(strpos("`g'", "-PgH"), "House", cond(strpos("`g'", "-PgS"), "Senate", "Congress"))
                 local extra `g'||`=substr("`day'", 6, 10)'|`where'|https://www.govinfo.gov/app/details/`day'/`g'
@@ -626,6 +664,7 @@ program define _gly_doc_further, rclass
                     server("`extra'") append(1) n(`++n') service(datagov) `common'
                 local total = `total' + r(N)
             }
+            if `total' >= `limit' global GLY_CUT 1
             if `total' >= `limit' continue, break
         }
     }
@@ -645,6 +684,7 @@ program define _gly_doc_further, rclass
         local total 0
         local done 0
         forvalues i = 1/`lines' {
+            if `total' >= `limit' global GLY_CUT 1
             if `done' >= `sittings' | `total' >= `limit' continue, break
             gettoken day rest : line`i', parse("|")
             local rest = substr(`"`rest'"', 2, .)
@@ -659,6 +699,7 @@ program define _gly_doc_further, rclass
             }
             local got 0
             foreach url of local speeches {
+                if `total' >= `limit' global GLY_CUT 1
                 if `total' >= `limit' continue, break
                 _gly_doc_page, url("`url'") kind(austria.protocol) server("`day'|`url'") append(`appending') ///
                     n(`++n') `common'
@@ -686,6 +727,7 @@ program define _gly_doc_further, rclass
                 append(`appending') n(`++n') `common'
             local appending 1
             local total = `total' + r(N)
+            if `total' >= `limit' global GLY_CUT 1
             if `total' >= `limit' continue, break
         }
     }
@@ -723,12 +765,19 @@ program define _gly_doc_further, rclass
             local appending 1
             local total = `total' + r(N)
             if r(N) local ++done
+            if `total' >= `limit' global GLY_CUT 1
             if `done' >= `sittings' | `total' >= `limit' continue, break
         }
     }
     else if "`platform'" == "pubmed" {
         local api https://eutils.ncbi.nlm.nih.gov/entrez/eutils
-        _gly_doc_page, url("`api'/esearch.fcgi?db=pubmed&retmode=json&retmax=`=min(`limit', 9999)'&sort=pub+date&term=`enc'") ///
+        local dates
+        if "`day1'`day2'" != "" {
+            local low = subinstr(cond("`day1'" != "", "`day1'", "1800-01-01"), "-", "/", .)
+            local high = subinstr(cond("`day2'" != "", "`day2'", "3000-01-01"), "-", "/", .)
+            local dates &datetype=pdat&mindate=`low'&maxdate=`high'
+        }
+        _gly_doc_page, url("`api'/esearch.fcgi?db=pubmed&retmode=json&retmax=`=min(`limit', 9999)'&sort=pub+date&term=`enc'`dates'") ///
             kind(map.pubmed) server("items=none;more=esearchresult.idlist") append(0) n(`++n') `common'
         local ids `r(more)'
         local a MedlineCitation.Article
@@ -750,6 +799,9 @@ program define _gly_doc_further, rclass
     }
     else if "`platform'" == "regulations" {
         local api https://api.regulations.gov/v4/comments
+        local dates
+        if "`day1'" != "" local dates `dates'&filter%5BpostedDate%5D%5Bge%5D=`day1'
+        if "`day2'" != "" local dates `dates'&filter%5BpostedDate%5D%5Ble%5D=`day2'
         local spec items=data;id=id;author=attributes.firstName+attributes.lastName;name=attributes.organization
         local spec `spec';date=attributes.postedDate;title=attributes.title;text=attributes.comment;language==en
         local spec `spec';replyto=attributes.commentOnDocumentId;party=attributes.agencyId;url=https://www.regulations.gov/comment/{id}
@@ -757,18 +809,20 @@ program define _gly_doc_further, rclass
         local total 0
         local pg 1
         while 1 {
-            _gly_doc_page, url("`api'?filter%5BsearchTerm%5D=`enc'&sort=-postedDate&page%5Bsize%5D=25&page%5Bnumber%5D=`pg'") ///
+            _gly_doc_page, url("`api'?filter%5BsearchTerm%5D=`enc'`dates'&sort=-postedDate&page%5Bsize%5D=25&page%5Bnumber%5D=`pg'") ///
                 kind(map.regulations) server("items=none;more=data.id") append(`appending') n(`++n') service(datagov) `common'
             local appending 1
             local ids `r(more)'
             if "`ids'" == "" continue, break
             local before = `total'
             foreach id of local ids {
+                if `total' >= `limit' global GLY_CUT 1
                 if `total' >= `limit' continue, break
                 _gly_doc_page, url("`api'/`id'") kind(map.regulations) server("`spec'") append(1) n(`++n') ///
                     service(datagov) `common'
                 local total = `total' + r(new)
             }
+            if `total' >= `limit' global GLY_CUT 1
             if `total' >= `limit' | `pg' >= 20 | `total' == `before' continue, break
             local ++pg
         }
@@ -912,9 +966,11 @@ program define _gly_doc_further, rclass
                 if _rc exit _rc
                 local appending 1
                 local total = `total' + r(new)
+                if `total' >= `limit' global GLY_CUT 1
                 if r(N) < 20 | !r(new) | `total' >= `limit' | `pg' >= 50 continue, break
                 local ++pg
             }
+            if `total' >= `limit' global GLY_CUT 1
             if `total' >= `limit' continue, break
         }
     }
@@ -969,6 +1025,8 @@ program define _gly_doc_further, rclass
         }
         if "`platform'" == "gdelt" {
             local first https://api.gdeltproject.org/api/v2/doc/doc?query=`enc'&mode=artlist&format=json&maxrecords=`=min(`limit', 250)'&sort=datedesc
+            if "`day1'" != "" local first `first'&startdatetime=`=subinstr("`day1'", "-", "", .)'000000
+            if "`day2'" != "" local first `first'&enddatetime=`=subinstr("`day2'", "-", "", .)'235959
             local spec items=articles;id=url;author=domain;date=seendate;title=title;text=title;url=url;language=language;party=sourcecountry
         }
         if "`platform'" == "rss" {
@@ -978,9 +1036,20 @@ program define _gly_doc_further, rclass
             local spec `spec';url=link[@rel=alternate].@href|link.@href|link
         }
         if "`platform'" == "openalex" {
-            local first https://api.openalex.org/works?search=`enc'&per-page=100&select=id,title,publication_date,authorships,abstract_inverted_index,cited_by_count,language,doi,primary_location
+            local period
+            if "`day1'" != "" local period from_publication_date:`day1'
+            if "`day2'" != "" local period `period'`=cond("`period'" != "", ",", "")'to_publication_date:`day2'
+            local query search=`enc'&
+            if "`titleabstract'" != "" {
+                local words = subinstr(`"`value'"', ",", " ", .)
+                mata: st_local("words", _gly_urlencode(st_local("words")))
+                local period title_and_abstract.search:`words'`=cond("`period'" != "", ",", "")'`period'
+                local query
+            }
+            if "`period'" != "" local query `query'filter=`period'&
+            local first https://api.openalex.org/works?`query'per-page=100&select=id,title,publication_date,authorships,abstract_inverted_index,cited_by_count,language,doi,primary_location
             local spec items=results;id=id;author=authorships.author.display_name;date=publication_date;title=title
-            local spec `spec';text=inverted:abstract_inverted_index|title;url=doi|id;likes=cited_by_count;language=language
+            local spec `spec';text=inverted:abstract_inverted_index;url=doi|id;likes=cited_by_count;language=language
             local spec `spec';party=primary_location.source.display_name;next=meta.next_cursor
             * without a key OpenAlex refuses its cursor after the first page: count pages instead
             _gly_key openalex, keyfile(`"`keyfile'"')
@@ -997,7 +1066,10 @@ program define _gly_doc_further, rclass
             local service openalex
         }
         if "`platform'" == "crossref" {
-            local first https://api.crossref.org/works?query=`enc'&rows=100&filter=has-abstract:true&select=DOI,title,author,issued,abstract,container-title,is-referenced-by-count,URL
+            local first https://api.crossref.org/works?query=`enc'&rows=100&filter=has-abstract:true
+            if "`day1'" != "" local first `first',from-pub-date:`day1'
+            if "`day2'" != "" local first `first',until-pub-date:`day2'
+            local first `first'&select=DOI,title,author,issued,abstract,container-title,is-referenced-by-count,URL
             local spec items=message.items;id=DOI;author=author.family;date=issued.date-parts;title=title;text=abstract
             local spec `spec';url=URL;likes=is-referenced-by-count;party=container-title;next=message.next-cursor
             local first `first'&cursor=%2A
@@ -1005,7 +1077,13 @@ program define _gly_doc_further, rclass
             local param cursor
         }
         if "`platform'" == "arxiv" {
-            local first https://export.arxiv.org/api/query?search_query=all:%22`enc'%22&sortBy=submittedDate&sortOrder=descending&max_results=100
+            local first https://export.arxiv.org/api/query?search_query=all:%22`enc'%22
+            if "`day1'`day2'" != "" {
+                local low = subinstr(cond("`day1'" != "", "`day1'", "1900-01-01"), "-", "", .)
+                local high = subinstr(cond("`day2'" != "", "`day2'", "2999-12-31"), "-", "", .)
+                local first `first'+AND+submittedDate:%5B`low'0000+TO+`high'2359%5D
+            }
+            local first `first'&sortBy=submittedDate&sortOrder=descending&max_results=100
             local spec items=feed.entry;id=id;author=author.name;date=published;title=title;text=summary;url=id
             local spec `spec';party=arxiv:primary_category.@term|category.@term;language==en
             local paging offset
@@ -1014,6 +1092,8 @@ program define _gly_doc_further, rclass
         }
         if "`platform'" == "courtlistener" {
             local first https://www.courtlistener.com/api/rest/v4/search/?type=o&order_by=dateFiled%20desc&q=`enc'
+            if "`day1'" != "" local first `first'&filed_after=`day1'
+            if "`day2'" != "" local first `first'&filed_before=`day2'
             local spec items=results;id=cluster_id;author=judge;date=dateFiled;title=caseName;text=opinions.snippet
             local spec `spec';url=https://www.courtlistener.com{absolute_url};party=court;next=next;language==en
             local paging link
@@ -1049,6 +1129,7 @@ program define _gly_doc_pages, rclass
         local next `"`r(next)'"'
         local appending 1
         local total = `total' + `got'
+        if `total' >= `limit' global GLY_CUT 1
         if !`got' | `total' >= `limit' | "`paging'" == "none" | `n' >= 500 continue, break
         if "`paging'" == "link" {
             if `"`next'"' == "" continue, break
@@ -1416,4 +1497,64 @@ void _gly_curlfile(string scalar cfg, string scalar url, string scalar dest, str
     }
     fclose(fh)
 }
+end
+
+* Hansard names the party only the first time a member speaks in a debate. Carry it to the member's other
+* contributions, and ask the Members service about those never labelled: the party they belonged to on that day.
+program define _gly_hansard_parties, rclass
+    syntax, WHO(string) PAGE(string) N(integer) PAUse(real) [KEYFile(string)]
+    return scalar n = `n'
+    capture confirm file `"`who'"'
+    if _rc | !_N exit
+    tempfile members
+    tempname w h
+    frame create `w'
+    frame `w' {
+        quietly import delimited using `"`who'"', clear varnames(1) case(preserve) encoding(utf-8) bindquote(strict) stringcols(_all)
+        keep id author
+        rename author member
+        quietly replace member = "" if member == "0"
+        quietly bysort id (member): keep if _n == _N
+        quietly save `"`members'"'
+    }
+    tempvar order labelled need
+    generate long `order' = _n
+    quietly merge m:1 id using `"`members'"', keep(master match) nogenerate
+    generate byte `labelled' = party != ""
+    gsort member -`labelled' `order'
+    quietly by member: replace party = party[1] if party == "" & member != ""
+    sort `order'
+    quietly levelsof member if party == "" & member != "", local(ask) clean
+    if "`ask'" != "" display as text "looking up the party of " as result `: word count `ask'' as text " members, one request each"
+    local lost 0
+    foreach m of local ask {
+        tempfile answer
+        capture _gly_doc_page, url("https://members-api.parliament.uk/api/Members/History?ids=`m'") kind(map.hansard) ///
+            server("items=value.partyHistory;id=startDate;date=startDate;party=party.abbreviation") append(0) n(`++n') ///
+            platform(hansard) page(`"`page'"') csv(`"`answer'"') pause(`pause') keyfile(`"`keyfile'"')
+        if _rc {
+            local ++lost
+            continue
+        }
+        generate byte `need' = party == "" & member == "`m'"
+        capture frame drop `h'
+        frame create `h'
+        frame `h' {
+            quietly import delimited using `"`answer'"', clear varnames(1) case(preserve) encoding(utf-8) bindquote(strict) stringcols(_all)
+            sort date
+            local rows = _N
+            forvalues k = 1/`rows' {
+                local start`k' = date(substr(date[`k'], 1, 10), "YMD")
+                local party`k' = party[`k']
+            }
+        }
+        if !`rows' local ++lost
+        forvalues k = 1/`rows' {
+            quietly replace party = "`party`k''" if `need' & (`k' == 1 | dofc(date) >= `start`k'')
+        }
+        drop `need'
+    }
+    if `lost' display as text "(the party of " `lost' " members could not be looked up)"
+    drop member `labelled' `order'
+    return scalar n = `n'
 end

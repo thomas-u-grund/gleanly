@@ -40,8 +40,8 @@ conversations).}
 \item{seed, mapping}{Passed to \code{\link[=gly_pseudonymize]{gly_pseudonymize()}}.}
 
 \item{limit}{Stop at this many (default 100; conversations are collected
-whole; with \code{saving}, \code{resume} or \code{update} raise it to get
-more).}
+whole). A message says when the limit cut the result short. With
+\code{saving}, raise it and add \code{resume = TRUE} to get more.}
 
 \item{maxtime}{Stop after this many minutes (social networks).}
 

@@ -126,31 +126,27 @@ cat(d$author[1], "-", trimws(d$title[1]), "\n")
 cat(substr(d$text[1], 1, 300), "...\n")
 ```
 
-## 5. Fill what is missing
+## 5. Know what is missing
 
-To compare parties we need to know each speaker's party, and most rows do not have it. Simply dropping those rows
-would be risky: they are not missing at random, so what remains could give a skewed picture.
-
-`party` is filled only where the speaker's label in Hansard ends in a party abbreviation, usually the first
-time someone speaks in a debate.
+To compare parties we need to know each speaker's party. Hansard names it only the first time a member speaks in a
+debate, so gleanly carries it to the member's other contributions and, for members it never saw labelled, asks
+Parliament's records for the party they belonged to on that day. That is one extra request per such member, and the
+reason the run prints "looking up the party of ... members".
 
 ```{r}
 mean(d$party == "")
+table(d$author[d$party == ""] == "")    # TRUE: no speaker is named
+head(sort(table(d$author[d$party == ""]), decreasing = TRUE), 3)
 ```
 
-The same person is often labelled elsewhere in the collection, so we can carry the label over:
+What is left has no party to find: committee sittings where Hansard records no speaker, and the chair. Say in your
+report how many there are, and do not assume they are like the rest. Before counting, we treat the joint Labour and
+Co-operative label as Labour:
 
 ```{r}
-known <- d[d$party != "", c("author", "party")]
-known <- known[!duplicated(known$author), ]
-d$party2 <- known$party[match(d$author, known$author)]
-d$party2[d$party2 %in% "Lab/Co-op"] <- "Lab"
-mean(is.na(d$party2))
-table(d$party2, useNA = "ifany")
+d$party2 <- ifelse(d$party == "Lab/Co-op", "Lab", d$party)
+sort(table(d$party2[d$party2 != ""]), decreasing = TRUE)
 ```
-
-Those still missing were never labelled here; many are ministers or the chair. Do not treat them as a party, and
-say in your report how many there are.
 
 ## 6. A first look at the words
 
@@ -174,8 +170,8 @@ barplot(100 * share, beside = TRUE, legend.text = rownames(share), ylab = "% of 
 ```
 
 Read the table by columns: for each theme, which party mentions it more often? In this sample, Labour and Liberal
-Democrat members mention rents and affordability more often than Conservative members do, while building and
-homelessness come up about equally often. Differences of a few points between
+Democrat members mention rents and affordability more often than Conservative members do, Conservative members
+mention building somewhat more often, and homelessness comes up about equally often. Differences of a few points between
 groups this small can easily be chance. And this counts words, not positions: two parties can both mention rents and say opposite things. Read examples before
 you interpret a difference.
 
@@ -207,7 +203,8 @@ d <- gleanly("hansard", search = "housing", house = "commons", limit = 5000, sav
              resume = TRUE)   # only if the first run broke off
 ```
 
-Choose the limit you need from the start: a folder that is complete is not extended by `resume`.
+If the limit was too low, run the same call with a higher `limit` and `resume = TRUE`: the folder keeps what it has and
+gains what is new to it.
 
 ## 8. What this sample is not
 
