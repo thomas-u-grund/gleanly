@@ -28,3 +28,19 @@ test_that("the keys file is in R's folder, and the one of the Stata package is l
   dir.create(file.path(home, ".gleanly"), recursive = TRUE); file.create(file.path(home, ".gleanly", "keys.txt"))
   expect_equal(gleanly:::key_path(), file.path(tools::R_user_dir("gleanly", "config"), "keys.txt"))
 })
+
+test_that("who has only the keys file of the Stata package is told once that R does not read it", {
+  home <- tempfile("home"); conf <- tempfile("conf")
+  withr::local_envvar(HOME = home, USERPROFILE = home, R_USER_CONFIG_DIR = conf, GLEANLY_CONFIG = NA, GLEANLY_YOUTUBE = NA)
+  withr::local_options(gleanly.config = NULL)
+  dir.create(home)
+  env <- gleanly:::gly_env
+  withr::defer(env$old_keys_noted <- NULL)
+  env$old_keys_noted <- NULL
+  expect_silent(gleanly:::get_key("youtube"))
+  old <- file.path(home, ".gleanly", "keys.txt")
+  dir.create(dirname(old)); writeLines("youtube = made-up", old)
+  expect_message(v <- gleanly:::get_key("youtube"), "gly_keys")
+  expect_equal(v, "")
+  expect_silent(gleanly:::get_key("youtube"))
+})

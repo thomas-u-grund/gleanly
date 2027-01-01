@@ -5,6 +5,8 @@ This is a new submission.
 ## Test environments
 
 * macOS 26.5 (aarch64), R 4.6.0
+* win-builder (x86_64 Windows Server 2022), R-devel (2026-12-27 r91164)
+* GitHub Actions: Ubuntu, Windows and macOS, R release
 
 ## R CMD check results
 
