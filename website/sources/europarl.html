@@ -8,7 +8,7 @@
 <main>
 <p class="crumb"><a href="../choose.html">Sources</a> / European Parliament</p>
 <h1>European Parliament</h1><p><span class="badge untried">no key; closed over the new year, not yet tried since</span></p>
-<p>Speeches from the Parliament's open data, in the language they were given. You get a table; one row is a speech in plenary.</p>
+<h2>What is it?</h2><p>The European Parliament is the elected parliament of the European Union. It publishes what is said in its plenary sittings.</p><p>You get a table; one row is a speech in plenary.</p>
 <p class="small">gleanly not installed yet? <a href="../index.html#path">Start here</a>.</p>
 <h2 id="copy">Copy this</h2>
 <div class="lang-st"><p class="where"><b>Where:</b> Stata's <b>Do-file Editor</b>, a window for several lines. Type <code>doedit</code> in the Command window and press Enter, paste the lines into the window that opens, then press <b>Ctrl+D</b> (Windows, Linux) or <b>Cmd+Shift+D</b> (Mac).</p><div class="label">Stata</div><pre class="code"><code>gleanly europarl, latest limit(5) clear
@@ -18,6 +18,7 @@ d &lt;- gleanly("europarl", latest = TRUE, limit = 5)
 head(data.frame(date = d$date, author = d$author, party = d$party, text = substr(d$text, 1, 40)), 3)
 write.csv(d, "europarl_latest.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div>
 <h3>What each part does</h3><div class="lang-st"><ul class="parts"><li><code>gleanly europarl</code><span>collect from this source: European Parliament.</span></li><li><code>latest</code><span>ask for the newest ones.</span></li><li><code>limit(5)</code><span>at most this many texts. <em>Change it to a larger number for more.</em></span></li><li><code>clear</code><span>throw away the data now in Stata (save yours first).</span></li><li><code>list ...</code><span>show the first three rows, texts cut to 40 characters.</span></li><li><code>export excel ...</code><span>save everything as an Excel file in the folder Stata is working in. <em>Change it to a name of your own.</em></span></li></ul></div><div class="lang-r"><ul class="parts"><li><code>library(gleanly)</code><span>switch gleanly on.</span></li><li><code>d &lt;- gleanly("europarl", ...)</code><span>collect from this source (European Parliament) and keep the table under the name d.</span></li><li><code>latest = TRUE</code><span>ask for the newest ones.</span></li><li><code>limit = 5</code><span>at most this many texts. <em>Change it to a larger number for more.</em></span></li><li><code>head(...)</code><span>show the first three rows, texts cut to 40 characters.</span></li><li><code>write.csv(...)</code><span>save everything as a CSV file (a plain table that Excel opens) in the folder R is working in. <em>Change it to a name of your own.</em></span></li></ul></div>
+<h2 id="yours">Make it yours</h2><p>To get more or fewer texts, change the number after <code>limit</code>.</p>
 <h2 id="result">What you should see</h2>
 <div class="lang-st"><p class="note">This did not give a result when it was run on 29 December 2026.</p></div><div class="lang-r"><p class="note">This did not give a result when it was run on 29 December 2026.</p></div><p>Your result will differ: services give what is new on the day you ask.</p>
 <h2 id="look">Look at it, save it</h2>

@@ -2,7 +2,8 @@
 pages.py holds the reference pages and the common pieces. Messages quoted here were produced by running the commands."""
 import re
 
-from content import SOURCES, GROUPS, FIND
+from content import SOURCES, GROUPS
+from pickers import PICK, WHAT
 from keyinfo import CHECKED, info
 from pages import BY_ID, suggest_link, report_link, block, code, esc, example, key_template, output, page, status, table
 
@@ -235,7 +236,7 @@ CHANGE = {
     "book": "the number of your book, as at the end of its address on gutenberg.org", "url": "the address of your page (copy it from your browser's address bar)",
 }
 CHANGE_BY = {("wikipedia", "thread"): "the title of another article", ("manifold", "thread"): "the link of another market",
-             ("youtube", "thread"): "the link of your video", ("discourse", "server"): "the forum you have permission to collect"}
+             ("youtube", "thread"): "the link of your video", ("discourse", "server"): "the address of another forum (see Make it yours below)"}
 MEANING = {
     "search": "words to look for", "account": "whose posts", "thread": "which page or conversation", "hashtag": "which hashtag (a topic word marked with #)",
     "latest": "ask for the newest ones", "frontpage": "the stories on the front page now", "home": "your own timeline",
@@ -277,6 +278,34 @@ def parts(s, ex, which):
         rows.append(("write.csv(...)", "save everything as a CSV file (a plain table that Excel opens) in the folder R is working in", "a name of your own"))
     return '<ul class="parts">%s</ul>' % "".join(
         "<li><code>%s</code><span>%s.%s</span></li>" % (esc(a), esc(b), " <em>Change it to %s.</em>" % esc(c) if c else "") for a, b, c in rows)
+
+
+def yours(s, main):
+    """What to change in the command, and for the sources where one has to choose: where to find it."""
+    p = PICK.get(s["id"])
+    b = '<h2 id="yours">Make it yours</h2>'
+    if p:
+        b += "<p><b>%s</b></p>" % esc(p["change"])
+    words = [m for m in re.finditer(r'(search|account|hashtag|community|repository|thread|server|site|feed|company|party|book|url|folder|product) = "?([^",]+)"?', main["rargs"])]
+    if words:
+        b += lang("<p>In the command above, replace what stands in the brackets: %s. Keep the brackets.</p>" % ", ".join(
+                      "<code>%s(%s)</code>" % (esc(m.group(1)), esc(m.group(2))) for m in words),
+                  "<p>In the command above, replace what stands between the quotation marks: %s. Keep the quotation marks.</p>" % ", ".join(
+                      '<code>%s = "%s"</code>' % (esc(m.group(1)), esc(m.group(2))) for m in words))
+    if "limit" in main["rargs"]:
+        b += "<p>To get more or fewer texts, change the number after <code>limit</code>.</p>"
+    if not p:
+        return b
+    if p["choices"]:
+        st = "".join("<p><b>%s</b></p>%s" % (esc(label), block("gleanly %s clear" % cmd, "Stata")) for label, _, cmd in p["choices"])
+        r = "".join("<p><b>%s</b></p>%s" % (esc(label), block('library(gleanly)\nd <- gleanly(%s)\nView(d)' % args, "R")) for label, args, _ in p["choices"])
+        b += "<h3>Ready to copy</h3><p>Pick one, copy all its lines and paste them.</p>" + lang(st, r)
+    b += "<h3>Use another one</h3><ol>%s</ol>" % "".join("<li>%s</li>" % esc(x) for x in p["where"])
+    if p["links"]:
+        b += "<ul>%s</ul>" % "".join('<li><a href="%s">%s</a></li>' % (u, esc(t)) for t, u in p["links"])
+    if p["more"]:
+        b += "<h3>Good to know</h3><ul>%s</ul>" % "".join("<li>%s</li>" % esc(x) for x in p["more"])
+    return b
 
 
 DOWNLOAD = {
@@ -331,7 +360,7 @@ def source_page(s):
     cls, text = badge(s["id"])
     b = ['<p class="crumb"><a href="../choose.html">Sources</a> / %s</p>' % esc(s["name"]),
          "<h1>%s</h1><p><span class=\"badge %s\">%s</span></p>" % (esc(s["name"]), cls, text),
-         "<p>%s You get a table; one row is %s.</p>" % (esc(s["about"]), esc(s["row"]))]
+         "<h2>What is it?</h2><p>%s</p><p>You get a table; one row is %s.</p>" % (esc(WHAT[s["id"]]), esc(s["row"]))]
     if cls == "no":
         b.append('<p class="warn"><b>Stop and read this first.</b> %s</p>' % esc(s["terms"]))
     b.append('<p class="small">gleanly not installed yet? <a href="../index.html#path">Start here</a>.</p>')
@@ -344,6 +373,7 @@ def source_page(s):
     b.append('<h2 id="copy">Copy this</h2>')
     b.append(lang(where(DOFILE) + block(main["st"].replace("{REPO}", "/path/to/gleanly"), "Stata"), where(CONSOLE) + block(main["r"], "R")))
     b.append('<h3>What each part does</h3>' + lang(parts(s, main, "st"), parts(s, main, "r")))
+    b.append(yours(s, main))
     b.append('<h2 id="result">What you should see</h2>')
     if main["mode"] == "mock":
         why = {"switzerland": "the service was closed over the new year (its page says it is back in 2027)",
@@ -382,10 +412,6 @@ def source_page(s):
     limits = ["Without a limit you set: %s." % ("everything is kept" if s["id"] in ("bundestag", "parlamint", "ungd", "manifesto") else "at most 100 texts")]
     limits += [x for x in (s["limits"], s["notes"]) if x]
     b.append(fold("Limits and things to know", "<ul>%s</ul><p><a href=\"../options.html\">All options</a>.</p>" % "".join("<li>%s</li>" % esc(x) for x in limits), "limits"))
-    if s["id"] in FIND:
-        head, lines = FIND[s["id"]]
-        b.append('<h2 id="find">%s</h2><ul>%s</ul>' % (esc(head), "".join(
-            "<li>%s%s</li>" % (esc(t), ' <a href="%s">%s</a>' % (u, u.split("//")[1]) if u else "") for t, u in lines)))
     cols = "<p>Every source gives a table with the <a href=\"../data.html\">same columns</a>; what a source does not give stays empty.</p>"
     b.append(fold("Columns", cols, "columns"))
     b.append('<p>Got a message you did not expect? <a href="../troubleshooting.html">Troubleshooting</a>.</p>')
