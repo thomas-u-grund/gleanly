@@ -1,0 +1,9 @@
+  gleanly stackexchange: started; a line follows for each step (0 s so far)
+  page 1: 5 posts, 5 in all
+gleanly: 5 from stackexchange
+(stopped at limit = 5: there may be more; raise limit to get them)
+                 date  author                                     text
+1 2025-12-13 09:20:36 p000001 Externally Charge Battery of MacBook Pro
+2 2026-02-13 15:35:03 p000003 How likely will the battery of my MacBoo
+3 2026-05-15 16:59:36 p000004 Why is my MacBook Pro self-discharging a
+<<<FILLED>>> platform id author date text likes replies repost title hashtags

@@ -2,7 +2,7 @@
 pages.py holds the reference pages and the common pieces. Messages quoted here were produced by running the commands."""
 import re
 
-from content import SOURCES, GROUPS
+from content import SOURCES, GROUPS, FIND
 from keyinfo import CHECKED, info
 from pages import BY_ID, suggest_link, report_link, block, code, esc, example, key_template, output, page, status, table
 
@@ -188,8 +188,8 @@ WANT = [
         ("finland", "Finland"), ("riksdag", "Sweden"), ("europarl", "European Parliament"), ("switzerland", "Switzerland"),
         ("congress", "United States Congress"), ("parlamint", "Many countries, many years"), ("ungd", "United Nations General Debate")]),
     ("say", "What people say about a topic", [
-        ("hackernews", "Technology discussions"), ("lemmy", "Discussion communities"), ("stackexchange", "Questions and answers"),
-        ("mastodon", "Posts under a hashtag"), ("wikipedia", "Arguments behind a Wikipedia article"), ("discourse", "A forum you know"),
+        ("hackernews", "Technology discussions"), ("lemmy", "Discussion communities"), ("stackexchange", "Questions and answers, also on Apple products"),
+        ("mastodon", "Posts under a hashtag"), ("wikipedia", "Arguments behind a Wikipedia article"), ("discourse", "A forum, such as one with openly licensed posts"),
         ("bluesky", "Bluesky posts (a search needs a free login)"), ("youtube", "Comments under a video")]),
     ("account", "What one person, organisation or project writes", [
         ("bluesky", "A Bluesky account"), ("mastodon", "A Mastodon account"), ("github", "Problems and requests of a software project"),
@@ -382,6 +382,10 @@ def source_page(s):
     limits = ["Without a limit you set: %s." % ("everything is kept" if s["id"] in ("bundestag", "parlamint", "ungd", "manifesto") else "at most 100 texts")]
     limits += [x for x in (s["limits"], s["notes"]) if x]
     b.append(fold("Limits and things to know", "<ul>%s</ul><p><a href=\"../options.html\">All options</a>.</p>" % "".join("<li>%s</li>" % esc(x) for x in limits), "limits"))
+    if s["id"] in FIND:
+        head, lines = FIND[s["id"]]
+        b.append('<h2 id="find">%s</h2><ul>%s</ul>' % (esc(head), "".join(
+            "<li>%s%s</li>" % (esc(t), ' <a href="%s">%s</a>' % (u, u.split("//")[1]) if u else "") for t, u in lines)))
     cols = "<p>Every source gives a table with the <a href=\"../data.html\">same columns</a>; what a source does not give stays empty.</p>"
     b.append(fold("Columns", cols, "columns"))
     b.append('<p>Got a message you did not expect? <a href="../troubleshooting.html">Troubleshooting</a>.</p>')

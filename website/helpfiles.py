@@ -2,7 +2,7 @@
 import re
 from pathlib import Path
 
-from content import GROUPS, SOURCES
+from content import FIND, GROUPS, SOURCES
 from keyinfo import CHECKED, info
 
 REPO = Path(__file__).resolve().parents[1]
@@ -56,6 +56,10 @@ def source(s):
     notes = [x for x in (s["limits"], s["notes"]) if x]
     if notes:
         out.append("\n{pstd}\n{bf:Limits and things to know.} %s{p_end}\n" % plain(" ".join(notes)))
+    if s["id"] in FIND:
+        head, lines = FIND[s["id"]]
+        out.append("\n{pstd}\n{bf:%s}{p_end}\n" % plain(head))
+        out += ["{phang2}%s%s{p_end}\n" % (plain(t), ' {browse "%s"}' % u if u else "") for t, u in lines]
     out.append("\n{pstd}\n{bf:Terms.} %s{p_end}\n" % plain(s["terms"] or "Read the terms of the service before you collect."))
     if s["url"]:
         out.append('{pstd}\n{browse "%s"}{p_end}\n' % s["url"])
