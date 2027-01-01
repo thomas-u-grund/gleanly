@@ -30,13 +30,29 @@ read_key_file <- function(path, key) {
   value
 }
 
+# Up to 1.0.1, R read the keys file of the Stata package. Says so, once a session, to who has that file and none
+# for R yet. The old file is only looked for, never opened.
+note_old_keys <- function(path) {
+  if (isTRUE(gly_env$old_keys_noted) || file.exists(path)) return(invisible())
+  own <- file.path(tools::R_user_dir("gleanly", "config"), "keys.txt")
+  home <- Sys.getenv(if (.Platform$OS.type == "windows") "USERPROFILE" else "HOME")
+  if (path == own && file.exists(file.path(home, ".gleanly", "keys.txt"))) {
+    gly_env$old_keys_noted <- TRUE
+    gly_say("gleanly now keeps R's keys in its own file. Your old ~/.gleanly/keys.txt is not read: ",
+            "run gly_keys() and enter your keys there.")
+  }
+  invisible()
+}
+
 # a key or login: set for the session, else the environment (GLEANLY_NAME), else the keys file
 get_key <- function(name, keyfile = NULL) {
   set <- gly_env[[paste0("key_", name)]]
   if (nz(set)) return(set)
   v <- Sys.getenv(paste0("GLEANLY_", toupper(name)))
   if (nzchar(v)) return(v)
-  read_key_file(key_path(keyfile), name)
+  path <- key_path(keyfile)
+  note_old_keys(path)
+  read_key_file(path, name)
 }
 
 key_template <- c(

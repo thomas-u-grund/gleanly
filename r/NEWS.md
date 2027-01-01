@@ -2,7 +2,7 @@
 
 * The keys file is now in the folder R gives the package (`tools::R_user_dir("gleanly", "config")`). The file
   `~/.gleanly/keys.txt` of the Stata package is no longer read: run `gly_keys()` and enter your keys again, or name the
-  old file with `options(gleanly.config = )`.
+  old file with `options(gleanly.config = )`. A note says so, once a session, while R has no keys file of its own.
 * The catalog of Project Gutenberg is kept in `tools::R_user_dir("gleanly", "cache")`. A copy left in `~/.gleanly`
   can be deleted.
 
