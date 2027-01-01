@@ -16,10 +16,11 @@ Invisibly, a list with \code{path} and \code{filled} (the names filled in).
 }
 \description{
 Makes the keys file if it is not there (readable by you only), opens it for
-editing and says by name, never by value, what is filled in. The file is the
-one the Stata package uses, by default \verb{~/.gleanly/keys.txt}. Another file
-is named with \code{keyfile}, \code{options(gleanly.config = )} or the environment
-variable \code{GLEANLY_CONFIG}. A single value can also be given in the
+editing and says by name, never by value, what is filled in. By default the
+file is \code{keys.txt} in \code{tools::R_user_dir("gleanly", "config")}; the Stata
+package has its own. Another file is named with \code{keyfile},
+\code{options(gleanly.config = )} or the environment variable \code{GLEANLY_CONFIG}.
+A single value can also be given in the
 environment variable \code{GLEANLY_} followed by its name in capitals.
 }
 \section{Bluesky}{
@@ -154,8 +155,8 @@ Optional, raises the daily limit. A Stack Exchange account. The key is optional;
 
 If it does not work:
 \itemize{
-\item \emph{bad\_parameter:} The key or the name in site() is wrong.
-\item \emph{throttle\_violation:} Too many requests. Wait.
+\item \emph{bad_parameter:} The key or the name in site() is wrong.
+\item \emph{throttle_violation:} Too many requests. Wait.
 }
 
 Checked 29 December 2026: \url{https://stackapps.com/help/api-authentication} \url{https://api.stackexchange.com/docs/throttle} \url{https://stackoverflow.com/legal/api-terms-of-use}
@@ -177,9 +178,9 @@ Required (free). An e-mail address. One key serves both the US Congressional Rec
 
 If it does not work:
 \itemize{
-\item \emph{API\_KEY\_INVALID or MISSING:} Copy the key again.
-\item \emph{API\_KEY\_UNVERIFIED:} Click the link in the e-mail.
-\item \emph{OVER\_RATE\_LIMIT:} Wait an hour.
+\item \emph{API_KEY_INVALID or MISSING:} Copy the key again.
+\item \emph{API_KEY_UNVERIFIED:} Click the link in the e-mail.
+\item \emph{OVER_RATE_LIMIT:} Wait an hour.
 }
 
 Checked 29 December 2026: \url{https://api.data.gov/signup/} \url{https://api.data.gov/docs/developer-manual/}
@@ -227,7 +228,7 @@ Optional. A free OpenAlex account. The key is optional but recommended: without 
 If it does not work:
 \itemize{
 \item \emph{401:} The key is wrong or missing.
-\item \emph{403 key\_not\_activated:} Click the link in the confirmation e-mail.
+\item \emph{403 key_not_activated:} Click the link in the confirmation e-mail.
 \item \emph{429:} Allowance or speed exceeded. Wait.
 }
 
@@ -278,7 +279,7 @@ If it does not work:
 \item \emph{Not authorised:} Copy the token again.
 }
 
-Checked 29 December 2026: \url{https://www.courtlistener.com/help/api/rest/}
+Checked 29 December 2026: \url{https://wiki.free.law/c/courtlistener/help/api/rest/v4/overview}
 }
 
 \examples{

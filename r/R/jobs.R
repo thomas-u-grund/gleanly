@@ -50,7 +50,7 @@ read_social_job <- function(dir, job = job_read(dir)) {
 #'   \code{gly_status()}: a list, invisibly.
 #' @export
 #' @examples
-#' \dontrun{
+#' if (interactive()) {
 #' d <- gleanly("hackernews", search = "stata", saving = "hn", limit = 200)
 #' gly_status("hn")
 #' d <- gly_update("hn")

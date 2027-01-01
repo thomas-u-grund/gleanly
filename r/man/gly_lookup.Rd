@@ -25,7 +25,7 @@ A list with \code{id}, \code{acct}, \code{name}, \code{created},
 Look up an account
 }
 \examples{
-\dontrun{
+if (interactive()) {
 gly_lookup("mastodon", "Gargron@mastodon.social")
 }
 }

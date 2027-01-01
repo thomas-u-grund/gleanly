@@ -74,11 +74,11 @@ web_text <- function(body, type = "") {
 
 # ---- Project Gutenberg
 
-# the catalog of all books (the texts only), kept in ~/.gleanly and fetched again after 7 days
+# the catalog of all books (the texts only), kept in the package's cache folder and fetched again after 7 days
 gutenberg_catalog <- function(s) {
   if (!is.null(mock_dir())) path <- file.path(mock_dir(), "gutenberg_catalog.csv")
   else {
-    folder <- file.path(home_dir(), ".gleanly")
+    folder <- tools::R_user_dir("gleanly", "cache")
     dir.create(folder, showWarnings = FALSE, recursive = TRUE)
     path <- file.path(folder, "pg_catalog.csv.gz")
     age <- if (file.exists(path)) as.numeric(difftime(Sys.time(), file.mtime(path), units = "days")) else Inf

@@ -22,7 +22,7 @@ for.
 A Mastodon server
 }
 \examples{
-\dontrun{
+if (interactive()) {
 gly_instance("mastodon.social", trends = TRUE)
 }
 }

@@ -1,3 +1,11 @@
+# gleanly 1.0.2
+
+* The keys file is now in the folder R gives the package (`tools::R_user_dir("gleanly", "config")`). The file
+  `~/.gleanly/keys.txt` of the Stata package is no longer read: run `gly_keys()` and enter your keys again, or name the
+  old file with `options(gleanly.config = )`.
+* The catalog of Project Gutenberg is kept in `tools::R_user_dir("gleanly", "cache")`. A copy left in `~/.gleanly`
+  can be deleted.
+
 # gleanly 1.0.1
 
 * A line says when `limit` cut the result short. A collection kept with `saving` that was cut short is carried on by

@@ -85,16 +85,16 @@ short_names <- c(hn = "hackernews", ep = "europarl", eu = "europarl", us = "cong
 #' @param ratelimit \code{FALSE}: do not wait when a platform says no requests
 #'   are left.
 #' @param keyfile File of keys and logins, see [gly_keys()].
-#' @param book For code{gutenberg}: numbers of books (such as code{1342}) or
+#' @param book For \code{gutenberg}: numbers of books (such as \code{1342}) or
 #'   their addresses on gutenberg.org; the text of each is fetched. Without it,
-#'   code{search} looks for words in titles and authors and returns the books
+#'   \code{search} looks for words in titles and authors and returns the books
 #'   that match, without text. Public-domain status is that of US law.
-#' @param url For code{web}: the addresses of the pages to read (http or
+#' @param url For \code{web}: the addresses of the pages to read (http or
 #'   https). No links are followed; robots.txt is obeyed; a page that cannot be
-#'   read gives a row with code{status} and code{problem}. You are responsible
+#'   read gives a row with \code{status} and \code{problem}. You are responsible
 #'   for keeping to the terms of each site and for any personal data.
-#' @param file For code{web}: a text file with one address on each line, in
-#'   place of code{url}.
+#' @param file For \code{web}: a text file with one address on each line, in
+#'   place of \code{url}.
 #' @param titleabstract OpenAlex: \code{TRUE} searches titles and abstracts only; by default the search also
 #'   looks through full texts, which matches far more.
 #' @param offline For \code{gleanly("news")}: do not look online for newer entries.
@@ -112,7 +112,7 @@ short_names <- c(hn = "hackernews", ep = "europarl", eu = "europarl", us = "cong
 #' dir <- tempfile(); dir.create(dir)
 #' writeLines("We meet in peace.", file.path(dir, "NOR_78_2023.txt"))
 #' gleanly("ungd", folder = dir)
-#' \dontrun{
+#' if (interactive()) {
 #' d <- gleanly("hackernews", search = "stata", limit = 50)
 #' d <- gleanly("mastodon", server = "mastodon.social", hashtag = "rstats")
 #' }
@@ -272,7 +272,7 @@ gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search
     res <- if (platform == "gutenberg") gutenberg_collect(what, targets[[1]], limit, pause, language)
       else if (platform == "web") web_collect(what, targets[[1]], limit, pause)
       else docs_collect(platform, what, value, limit, pause, sitting, sittings, term, house, since, until, language,
-                        country, server, form, site, year, version, keyfile, titleabstract)
+                        server, form, site, year, version, keyfile, titleabstract)
     d <- res$data; requests <- res$requests
     if (!reposts && what != "thread") d <- d[!d$repost, , drop = FALSE]
     day <- as.Date(d$date, tz = "UTC")

@@ -8,6 +8,15 @@
 \code{\link[=gleanly]{gleanly()}} collects from one source and returns a data frame; \code{\link[=gly_sources]{gly_sources()}}
 lists the sources; \code{\link[=gly_keys]{gly_keys()}} opens the file of keys and logins.
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://thomas-u-grund.github.io/gleanly/}
+  \item \url{https://github.com/thomas-u-grund/gleanly}
+  \item Report bugs at \url{https://github.com/thomas-u-grund/gleanly/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Thomas Grund \email{tgrund@soziologie.rwth-aachen.de} [copyright holder]
 
@@ -19,6 +28,10 @@ Authors:
 Other contributors:
 \itemize{
   \item Niels Lohmann (JSON for Modern C++, in src/include/json.hpp) [contributor, copyright holder]
+  \item Evan Nemerson (Hedley macros, in json.hpp) [contributor, copyright holder]
+  \item Florian Loitsch (Grisu2 number printing, in json.hpp) [contributor, copyright holder]
+  \item Björn Hoehrmann (UTF-8 decoder, in json.hpp) [contributor, copyright holder]
+  \item The Abseil Authors (Code from 'Abseil', in json.hpp) [copyright holder]
 }
 
 }

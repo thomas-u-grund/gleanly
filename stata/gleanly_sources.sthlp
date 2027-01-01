@@ -1159,7 +1159,7 @@ US court decisions found by a search; excerpts, not whole opinions. One observat
 {phang2}{it:Not authorised}: Copy the token again.{p_end}
 
 {pstd}
-Checked 29 December 2026. Screens and names of buttons change. Sources: {browse "https://www.courtlistener.com/help/api/rest/"}{p_end}
+Checked 29 December 2026. Screens and names of buttons change. Sources: {browse "https://wiki.free.law/c/courtlistener/help/api/rest/v4/overview"}{p_end}
 
 {pstd}
 {bf:Examples}{p_end}

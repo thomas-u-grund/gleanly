@@ -321,7 +321,7 @@ def keys_how(k):
             '<li><b>Check it worked.</b> Run the same command again. The last line must name it:%s%s</li></ol>') % (
         get, lang(block("gleanly keys", "Stata"), block("gly_keys()", "R")),
         " and ".join("<code>%s =</code>" % e for e in entries), block(lines, "In the keys file"),
-        block("keys file: .../.gleanly/keys.txt\nfilled in: %s" % " ".join(entries), "You should see", "out"),
+        block("keys file: .../keys.txt\nfilled in: %s" % " ".join(entries), "You should see", "out"),
         "If it says <code>filled in: nothing yet</code>, the file was not saved, or nothing stands after the <code>=</code>. "
         "It shows names only, never your key.")
 
@@ -487,11 +487,12 @@ def keys_page():
             '<h2 id="each">Pick your service</h2><ul>%s</ul>') % "".join(
         '<li id="%s"><a href="sources/%s.html#key">%s</a> (%s)</li>' % (s["id"], s["id"], esc(s["name"]), esc(s["key"]["need"].rstrip(".")))
         for s in keyed)
-    body += ('<h2 id="file">The keys file</h2><p>All keys go into one text file on your computer. Stata and R read the same file. '
+    body += ('<h2 id="file">The keys file</h2><p>All keys go into one text file on your computer. '
              'You do not have to find it. This command makes it (the first time) and opens it:</p>'
              + lang(where(WHERE_ST) + block("gleanly keys", "Stata"), where(WHERE_R) + block("gly_keys()", "R"))
-             + '<p>It is <code>.gleanly/keys.txt</code> in your user folder (Mac: <code>/Users/yourname</code>; Windows: <code>C:\\Users\\yourname</code>; '
-               'Linux: <code>/home/yourname</code>). Folders starting with a dot are hidden, so use the command. Do not share the file or copy it into a project folder.</p>'
+             + '<p>In Stata it is <code>.gleanly/keys.txt</code> in your user folder (Mac: <code>/Users/yourname</code>; Windows: <code>C:\\Users\\yourname</code>; '
+               'Linux: <code>/home/yourname</code>). R keeps its own, separate file in the folder R gives each package. '
+               'The command shows where the file is. Do not share it or copy it into a project folder.</p>'
              + fold("What the file looks like when new", block(key_template(), "keys.txt", "out"))
              + '<p class="small">Experts can instead set an environment variable, <code>GLEANLY_</code> and the name in capitals.</p>')
     page("keys.html", "Keys and logins", body, False)
