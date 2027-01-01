@@ -439,7 +439,7 @@ It is written by Thomas U. Grund, RWTH Aachen University.</p>
 <p>Missing a platform, archive or database? Say which.</p>
 """ + suggest_link() + """
 <h2 id="cite">Cite</h2>
-<p>Grund, Thomas U. gleanly, version 1.0.1. https://github.com/thomas-u-grund/gleanly</p>
+<p>Grund, Thomas U. gleanly, version 1.1.0. https://github.com/thomas-u-grund/gleanly</p>
 <h2 id="independent">Independent</h2>
 <p>gleanly is not affiliated with or endorsed by any of the services it reads. You are responsible for keeping to their terms, to copyright and to data protection law.</p>
 <p>gleanly sends nothing to its author: requests go from your computer to the service you ask. The author gets only what you choose to send with the report form.</p>
@@ -501,7 +501,7 @@ It is written by Thomas U. Grund, RWTH Aachen University.</p>
 <h1>Licence</h1>
 <p>gleanly is free software under the GNU General Public License, version 3 or later. The Stata package carries an additional permission to combine it with Stata (<code>COPYING.exception</code>). Third-party code keeps its own licence: the JSON library by Niels Lohmann (MIT) and StataCorp's plugin interface files (<code>stata/gleanly_thirdparty.txt</code>).</p>
 <p>The licence covers the software, not the texts you collect: those stay under the terms of their sources and the rights of their authors.</p>
-<p>To cite: Grund, Thomas U. gleanly, version 1.0.1. https://github.com/thomas-u-grund/gleanly</p>
+<p>To cite: Grund, Thomas U. gleanly, version 1.1.0. https://github.com/thomas-u-grund/gleanly</p>
 """)
 
 

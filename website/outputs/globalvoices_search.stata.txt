@@ -1,0 +1,14 @@
+  gleanly globalvoices: started; a line follows for each step (0 s so far)
+  gleanly globalvoices: request 1 ... (0 s so far)
+gleanly: 5 from globalvoices; 5 rows in the data
+(stopped at limit(5): there may be more; raise limit() to get them)
+
+     +--------------------------------------------------------------------------------------+
+     |                date              author   title                                      |
+     |--------------------------------------------------------------------------------------|
+  1. | 2026-12-29 20:21:35         Malka Older   How romance author Kit Rocha turned a fa.. |
+  2. | 2026-12-29 08:46:36      Pamela Ephraim   In Nigeria’s repressed civic space, onli.. |
+  3. | 2026-12-27 07:21:26   Guest Contributor   AI race and a new alternative for democr.. |
+     +--------------------------------------------------------------------------------------+
+
+file globalvoices_search.xlsx saved

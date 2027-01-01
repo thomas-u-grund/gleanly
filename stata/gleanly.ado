@@ -1,13 +1,13 @@
-*! version 1.0.1  30dec2026  gleanly: collect posts, comments, reviews, speeches, news and documents from public sources into Stata
+*! version 1.1.0  01jan2027  gleanly: collect posts, comments, reviews, speeches, news and documents from public sources into Stata
 * Copyright (C) 2026 Thomas Grund. GPL-3 or later; see COPYING.exception.
 program define gleanly, rclass
     version 17.0
     gettoken sub rest : 0, parse(" ,")
     local sub = lower(`"`sub'"')
     if inlist(`"`sub'"', "", "version") {
-        display as text "gleanly version " as result "1.0.1" as text " (30dec2026)"
+        display as text "gleanly version " as result "1.1.0" as text " (01jan2027)"
         if `"`sub'"' == "" display as text "see {help gleanly}"
-        return local version "1.0.1"
+        return local version "1.1.0"
         return local date "28dec2026"
         exit
     }
@@ -63,7 +63,7 @@ program define _gly_get, rclass
         if "`platform'" == "`short'" local platform = substr("`long'", 2, .)
     }
     local social bluesky mastodon hackernews lemmy youtube github stackexchange wikipedia
-    local other steam bundestag hansard riksdag manifold europarl congress canada austria switzerland norway finland parlamint regulations federalregister ungd manifesto centralbanks petitions gdelt rss openalex crossref arxiv pubmed discourse podcast sec courtlistener gutenberg web
+    local other steam bundestag hansard riksdag manifold europarl congress canada austria switzerland norway finland parlamint regulations federalregister ungd manifesto centralbanks petitions gdelt rss openalex crossref arxiv pubmed discourse podcast sec courtlistener gutenberg web globalvoices govuk mediacloud
     if !`: list platform in social' & !`: list platform in other' {
         if inlist("`platform'", "guardian", "tmdb", "appstore", "polymarket", "nyt") {
             display as error "{p 0 0 2}gleanly no longer offers `platform': see {bf:gleanly news}.{p_end}"
@@ -476,7 +476,7 @@ program define _gly_docjob
     file write `f' "state=done" _n
     file write `f' "limit=`limit'" _n
     file write `f' "updated=`c(current_date)' `c(current_time)'" _n
-    file write `f' "gleanly=1.0.1" _n
+    file write `f' "gleanly=1.1.0" _n
     file close `f'
 end
 
@@ -1348,7 +1348,7 @@ program _gly_jobwrite
 	file write `fh' `"updflags=`updflags'"' _n
 	file write `fh' `"firstrun=`firstrun'"' _n
 	if "`part'" != "" file write `fh' "part=`part'" _n
-	file write `fh' "gleanly=1.0.1" _n
+	file write `fh' "gleanly=1.1.0" _n
 	file close `fh'
 end
 
@@ -2089,7 +2089,7 @@ program _gly_config, rclass
     _gly_cfgpath
     local path `"`r(path)'"'
     local plain bluesky_handle mastodon_server sec_contact
-    local secret bluesky_app_password mastodon_token youtube github stackexchange datagov manifesto courtlistener openalex
+    local secret bluesky_app_password mastodon_token youtube github stackexchange datagov manifesto courtlistener openalex mediacloud
     if "`sub'" == "path" {
         display as text "keys file: " as result `"`path'"'
         return local path `"`path'"'
@@ -2111,6 +2111,7 @@ program _gly_config, rclass
             "# US Congressional Record and regulations.gov: api.data.gov/signup" "datagov =" "" ///
             "# Manifesto Project: manifesto-project.wzb.eu, account, API key" "manifesto =" "" ///
             "# CourtListener: courtlistener.com, account, API token" "courtlistener =" "" ///
+            "# Media Cloud: search.mediacloud.org, account, API key" "mediacloud =" "" ///
             "# SEC filings: no key, but the SEC wants to know who asks: your name and e-mail" "sec_contact =" {
             file write `f' `"`line'"' _n
         }

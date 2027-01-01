@@ -106,7 +106,7 @@ def install_step(prefix):
 
 
 def installed_step():
-    st = (where(WHERE_ST) + block("gleanly version", "Stata") + see("gleanly version 1.0.1 (30dec2026)")
+    st = (where(WHERE_ST) + block("gleanly version", "Stata") + see("gleanly version 1.1.0 (01jan2027)")
           + else_(("<code>command gleanly is unrecognized</code>", "The installation did not happen. Repeat the step before and read its last lines.")))
     r = (where(WHERE_R) + block("library(gleanly)", "R")
          + '<div class="label">You should see</div><p>Nothing: R just shows <code>&gt;</code> again. That is good. '
@@ -194,7 +194,7 @@ WANT = [
     ("account", "What one person, organisation or project writes", [
         ("bluesky", "A Bluesky account"), ("mastodon", "A Mastodon account"), ("github", "Problems and requests of a software project"),
         ("rss", "New items of a website (its feed)"), ("podcast", "What is said in a podcast")]),
-    ("news", "News", [("gdelt", "Headlines from news sites worldwide"), ("rss", "Any news site that offers a feed")]),
+    ("news", "News", [("globalvoices", "Stories from around the world"), ("govuk", "UK government news"), ("mediacloud", "Headlines, for research"), ("gdelt", "Headlines from news sites worldwide"), ("rss", "Any news site that offers a feed")]),
     ("research", "Research abstracts", [("openalex", "Research of all fields"), ("crossref", "Publisher records"), ("arxiv", "Preprints"), ("pubmed", "Medicine and life sciences")]),
     ("reviews", "Reviews and ratings", [("steam", "Computer games")]),
     ("official", "Official documents, petitions, courts, companies", [

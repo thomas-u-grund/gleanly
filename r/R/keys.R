@@ -1,6 +1,6 @@
 key_names_plain <- c("bluesky_handle", "mastodon_server", "sec_contact")
 key_names_secret <- c("bluesky_app_password", "mastodon_token", "youtube", "github", "stackexchange",
-  "datagov", "manifesto", "courtlistener", "openalex")
+  "datagov", "manifesto", "courtlistener", "openalex", "mediacloud")
 
 # the keys file: the one that was named, else keys.txt in the folder R gives the package
 key_path <- function(keyfile = NULL) {
@@ -69,6 +69,7 @@ key_template <- c(
  
   "# Manifesto Project: manifesto-project.wzb.eu, account, API key", "manifesto =", "",
   "# CourtListener: courtlistener.com, account, API token", "courtlistener =", "",
+  "# Media Cloud: search.mediacloud.org, account, API key", "mediacloud =", "",
   "# SEC filings: no key, but the SEC wants to know who asks: your name and e-mail", "sec_contact =")
 
 #' Keys and logins
@@ -263,6 +264,28 @@ gly_keys <- function(keyfile = NULL, edit = interactive()) {
 #' * *No answer from the server:* The website may still be unavailable. Data requests: manifesto-communication at wzb.eu.
 #'
 #' Checked 29 December 2026: <https://manifesto-project.wzb.eu/>
+#'
+#' @section Media Cloud:
+#' Required (free account). A free Media Cloud account.
+#'
+#' 1. Go to search.mediacloud.org/sign-up.
+#' 2. Fill in your first and last name, your e-mail address, a password of your own (twice) and a few words on why you want to use Media Cloud.
+#' 3. Read the terms of use, tick I accept the terms of use, and choose Sign up.
+#' 4. Open the e-mail Media Cloud sends and confirm your account.
+#' 5. Sign in (Login, top right), open your account page and copy your API key. We did not see the page behind the login, so its labels may differ.
+#' 6. Run `gly_keys()`, paste each value after `mediacloud =`, save the file, and run `gly_keys()` again: it must name `mediacloud`.
+#'
+#' * *Cost:* Free; paid plans only for more than the weekly allowance.
+#' * *Limits:* 4,000 requests a week; some are limited to 2 a minute.
+#' * *If it leaks:* Write to support@@mediacloud.org.
+#' * *Rules:* Do not share or sell the key. Research, non-profit and journalistic use.
+#'
+#' If it does not work:
+#'
+#' * *401 or 403:* The key is wrong, or the account is not confirmed yet.
+#' * *429:* You reached a limit. Wait.
+#'
+#' Checked 29 December 2026: <https://search.mediacloud.org/sign-up> <https://www.mediacloud.org/legal/media-cloud-terms-of-use> <https://www.mediacloud.org/documentation/faqs>
 #'
 #' @section OpenAlex:
 #' Optional. A free OpenAlex account. The key is optional but recommended: without one, little can be fetched per day.

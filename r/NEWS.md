@@ -1,5 +1,7 @@
-# gleanly 1.0.2
+# gleanly 1.1.0
 
+* New sources: `globalvoices` (stories, CC BY), `govuk` (UK government news) and `mediacloud` (news headlines, free
+  key).
 * The keys file is now in the folder R gives the package (`tools::R_user_dir("gleanly", "config")`). The file
   `~/.gleanly/keys.txt` of the Stata package is no longer read: run `gly_keys()` and enter your keys again, or name the
   old file with `options(gleanly.config = )`. A note says so, once a session, while R has no keys file of its own.

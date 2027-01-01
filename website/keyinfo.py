@@ -85,6 +85,17 @@ KEYINFO = {
      ("If it leaks", "Choose Rotate on the same page.")],
     [("401", "The key is wrong or missing."), ("403 key_not_activated", "Click the link in the confirmation e-mail."), ("429", "Allowance or speed exceeded. Wait.")],
     ["https://developers.openalex.org/api-reference/authentication", "https://developers.openalex.org/api-reference/errors"]),
+"mediacloud": I(
+    "A free Media Cloud account.",
+    ["Go to search.mediacloud.org/sign-up.",
+     "Fill in your first and last name, your e-mail address, a password of your own (twice) and a few words on why you want to use Media Cloud.",
+     "Read the terms of use, tick I accept the terms of use, and choose Sign up.",
+     "Open the e-mail Media Cloud sends and confirm your account.",
+     "Sign in (Login, top right), open your account page and copy your API key. We did not see the page behind the login, so its labels may differ."],
+    [("Cost", "Free; paid plans only for more than the weekly allowance."), ("Limits", "4,000 requests a week; some are limited to 2 a minute."),
+     ("If it leaks", "Write to support@mediacloud.org."), ("Rules", "Do not share or sell the key. Research, non-profit and journalistic use.")],
+    [("401 or 403", "The key is wrong, or the account is not confirmed yet."), ("429", "You reached a limit. Wait.")],
+    ["https://search.mediacloud.org/sign-up", "https://www.mediacloud.org/legal/media-cloud-terms-of-use", "https://www.mediacloud.org/documentation/faqs"]),
 "datagov": I(
     "An e-mail address. One key serves both the US Congressional Record and regulations.gov.",
     ["Go to api.data.gov/signup.",

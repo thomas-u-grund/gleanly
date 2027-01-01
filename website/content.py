@@ -201,6 +201,24 @@ S("rss", "RSS and Atom feeds", G, "an item of the feed", "Whatever a publisher p
   [ex("rss_feed", "Items of a feed", '"rss", feed = "https://hnrss.org/frontpage", limit = 5, pseudonymize = TRUE', "rss, feed(https://hnrss.org/frontpage) limit(5) pseudonymize", cols=("date", "title"))],
   [("feed", "address of the feed")], terms="The publisher's terms apply.", notes="A feed holds only its latest items: collect repeatedly with saving and update to build a series.")
 
+S("globalvoices", "Global Voices", G, "a story", "Citizen media stories from around the world, written and translated by volunteers. Full text, no key.",
+  [ex("globalvoices_search", "Stories on a subject", '"globalvoices", search = "election", limit = 5', "globalvoices, search(election) limit(5)", cols=("date", "author", "title"))],
+  [("latest", "the newest stories"), ("search", "words")], terms="Creative Commons Attribution (CC BY 3.0) unless a story says otherwise: name Global Voices and the author, and link to the story. Photos may have other terms.",
+  limits="The site asks for 10 seconds between requests, and gleanly waits that long. One request brings 15 stories.",
+  notes="language picks a language edition (es, fr, ...). The edition can also hold stories in other languages. A period far in the past takes many requests, because the feed cannot be asked for one.",
+  url="https://globalvoices.org")
+S("govuk", "GOV.UK news", G, "a press release, news story, speech or written statement", "News of the United Kingdom government, in full text, no key.",
+  [ex("govuk_search", "Government news on a subject", '"govuk", search = "energy", limit = 5', "govuk, search(energy) limit(5)", cols=("date", "category", "title"))],
+  [("latest", "the newest"), ("search", "words")], terms="Open Government Licence v3.0, except where a page says otherwise: say where the text comes from.",
+  limits="One request for each document.", notes="The organisation is in author, the kind of document in category. since and until go to the service and follow the date of the last public update. The search interface is public but not officially supported, so it can change.",
+  url="https://www.gov.uk/search/news-and-communications")
+S("mediacloud", "Media Cloud", G, "the headline of a news story", "Headlines and links from a large archive of online news, for research.",
+  [ex("mediacloud_search", "Headlines with a word", '"mediacloud", search = "climate", limit = 20', "mediacloud, search(climate) limit(20)", "mock", cols=("date", "author", "title"), mock="data:mediacloud")],
+  [("search", "words")], key=K("mediacloud", "Required (free account).", ["Make an account at search.mediacloud.org and copy your API key.", "Put it after mediacloud = ."]),
+  terms="Research, non-profit and journalistic use; commercial market research is excluded. The stories stay their publishers'. Read the Media Cloud terms of use.",
+  limits="4,000 requests a week, some limited to 2 a minute; gleanly waits 30 seconds between requests. One request brings up to 100 headlines.",
+  notes="No article text is given: text is the headline. Without since and until the last 30 days are searched.", url="https://www.mediacloud.org")
+
 # ---------------------------------------------------------------- research, organisations, courts
 G = GROUPS[5]
 R = ("date", "category", "title")

@@ -219,6 +219,26 @@
   "mode": "live",
   "ok": true
  },
+ "globalvoices_search.r": {
+  "date": "1 January 2027",
+  "mode": "live",
+  "ok": true
+ },
+ "globalvoices_search.stata": {
+  "date": "1 January 2027",
+  "mode": "live",
+  "ok": true
+ },
+ "govuk_search.r": {
+  "date": "1 January 2027",
+  "mode": "live",
+  "ok": true
+ },
+ "govuk_search.stata": {
+  "date": "1 January 2027",
+  "mode": "live",
+  "ok": true
+ },
  "gutenberg_book.r": {
   "date": "29 December 2026",
   "mode": "live",
@@ -316,6 +336,16 @@
  },
  "mastodon_home.stata": {
   "date": "29 December 2026",
+  "mode": "mock",
+  "ok": true
+ },
+ "mediacloud_search.r": {
+  "date": "1 January 2027",
+  "mode": "mock",
+  "ok": true
+ },
+ "mediacloud_search.stata": {
+  "date": "1 January 2027",
   "mode": "mock",
   "ok": true
  },
