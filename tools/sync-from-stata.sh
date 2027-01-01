@@ -10,7 +10,9 @@ mkdir -p "$tmp/src/include/tx" "$tmp/data"
 cp $src/convert.cpp $src/mapped.cpp $src/records.cpp $src/social.cpp $src/utf8.cpp "$tmp/src/"
 cp $src/posts.hpp "$tmp/src/include/"
 cp $src/include/tx/*.hpp "$tmp/src/include/tx/"
-cp stata/native/third_party/nlohmann/json.hpp "$tmp/src/include/"
+# CRAN does not accept pragmas that switch the float-equal warning off: those lines are left out of the R copy
+grep -vE '^[[:space:]]*#[[:space:]]*pragma[[:space:]]+(GCC|clang)[[:space:]]+diagnostic[[:space:]]+ignored[[:space:]]+"-Wfloat-equal"' \
+  stata/native/third_party/nlohmann/json.hpp > "$tmp/src/include/json.hpp"
 cp -R stata/tests/data "$tmp/data/further"
 cp -R stata/tests/fixtures "$tmp/data/social"
 if [ "${1:-}" = "--check" ]; then

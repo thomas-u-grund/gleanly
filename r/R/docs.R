@@ -139,7 +139,7 @@ all_older <- function(path, day) {
 roman <- function(n) as.character(utils::as.roman(n))
 
 docs_collect <- function(platform, what, value, limit, pause, sitting, sittings, term, house, since, until, language,
-                         country, server, form, site, year, version, keyfile, titleabstract = FALSE) {
+                         server, form, site, year, version, keyfile, titleabstract = FALSE) {
   value <- trimws(value)
   s <- doc_session(platform, pause, keyfile)
   on.exit(unlink(c(s$page, s$csv, paste0(s$csv, ".ids"))))

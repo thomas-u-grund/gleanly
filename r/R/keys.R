@@ -2,14 +2,10 @@ key_names_plain <- c("bluesky_handle", "mastodon_server", "sec_contact")
 key_names_secret <- c("bluesky_app_password", "mastodon_token", "youtube", "github", "stackexchange",
   "datagov", "manifesto", "courtlistener", "openalex")
 
-home_dir <- function() {
-  h <- Sys.getenv(if (.Platform$OS.type == "windows") "USERPROFILE" else "HOME")
-  gsub("\\\\", "/", h)
-}
-
+# the keys file: the one that was named, else keys.txt in the folder R gives the package
 key_path <- function(keyfile = NULL) {
   p <- keyfile %||% getOption("gleanly.config") %||% Sys.getenv("GLEANLY_CONFIG")
-  if (!nzchar(p)) p <- file.path(home_dir(), ".gleanly", "keys.txt")
+  if (!nzchar(p)) p <- file.path(tools::R_user_dir("gleanly", "config"), "keys.txt")
   p
 }
 
@@ -62,10 +58,11 @@ key_template <- c(
 #' Keys and logins
 #'
 #' Makes the keys file if it is not there (readable by you only), opens it for
-#' editing and says by name, never by value, what is filled in. The file is the
-#' one the Stata package uses, by default `~/.gleanly/keys.txt`. Another file
-#' is named with `keyfile`, `options(gleanly.config = )` or the environment
-#' variable `GLEANLY_CONFIG`. A single value can also be given in the
+#' editing and says by name, never by value, what is filled in. By default the
+#' file is `keys.txt` in `tools::R_user_dir("gleanly", "config")`; the Stata
+#' package has its own. Another file is named with `keyfile`,
+#' `options(gleanly.config = )` or the environment variable `GLEANLY_CONFIG`.
+#' A single value can also be given in the
 #' environment variable `GLEANLY_` followed by its name in capitals.
 #'
 #' @param keyfile Path of the keys file, if not the default.
@@ -81,7 +78,7 @@ gly_keys <- function(keyfile = NULL, edit = interactive()) {
     dir <- dirname(path)
     if (!dir.exists(dir)) {
       dir.create(dir, recursive = TRUE)
-      if (basename(dir) == ".gleanly") Sys.chmod(dir, "700")
+      if (basename(dir) == "gleanly") Sys.chmod(dir, "700")
     }
     file.create(path)
     Sys.chmod(path, "600")
@@ -209,8 +206,8 @@ gly_keys <- function(keyfile = NULL, edit = interactive()) {
 #'
 #' If it does not work:
 #'
-#' * *bad\_parameter:* The key or the name in site() is wrong.
-#' * *throttle\_violation:* Too many requests. Wait.
+#' * *bad_parameter:* The key or the name in site() is wrong.
+#' * *throttle_violation:* Too many requests. Wait.
 #'
 #' Checked 29 December 2026: <https://stackapps.com/help/api-authentication> <https://api.stackexchange.com/docs/throttle> <https://stackoverflow.com/legal/api-terms-of-use>
 #'
@@ -227,9 +224,9 @@ gly_keys <- function(keyfile = NULL, edit = interactive()) {
 #'
 #' If it does not work:
 #'
-#' * *API\_KEY\_INVALID or MISSING:* Copy the key again.
-#' * *API\_KEY\_UNVERIFIED:* Click the link in the e-mail.
-#' * *OVER\_RATE\_LIMIT:* Wait an hour.
+#' * *API_KEY_INVALID or MISSING:* Copy the key again.
+#' * *API_KEY_UNVERIFIED:* Click the link in the e-mail.
+#' * *OVER_RATE_LIMIT:* Wait an hour.
 #'
 #' Checked 29 December 2026: <https://api.data.gov/signup/> <https://api.data.gov/docs/developer-manual/>
 #'
@@ -267,7 +264,7 @@ gly_keys <- function(keyfile = NULL, edit = interactive()) {
 #' If it does not work:
 #'
 #' * *401:* The key is wrong or missing.
-#' * *403 key\_not\_activated:* Click the link in the confirmation e-mail.
+#' * *403 key_not_activated:* Click the link in the confirmation e-mail.
 #' * *429:* Allowance or speed exceeded. Wait.
 #'
 #' Checked 29 December 2026: <https://developers.openalex.org/api-reference/authentication> <https://developers.openalex.org/api-reference/errors>
@@ -307,7 +304,7 @@ gly_keys <- function(keyfile = NULL, edit = interactive()) {
 #' * *Throttled:* You reached a limit. Wait.
 #' * *Not authorised:* Copy the token again.
 #'
-#' Checked 29 December 2026: <https://www.courtlistener.com/help/api/rest/>
+#' Checked 29 December 2026: <https://wiki.free.law/c/courtlistener/help/api/rest/v4/overview>
 #'
 #' @name gly_keys
 #' @rdname gly_keys

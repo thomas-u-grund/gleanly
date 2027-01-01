@@ -110,7 +110,7 @@ KEYINFO = {
     [("Cost", "Free within the limits."), ("Limits", "5 requests per minute, 50 per hour and 125 per day."),
      ("If it leaks", "Reset it in your profile."), ("Rules", "One account per person, project or organisation.")],
     [("Throttled", "You reached a limit. Wait."), ("Not authorised", "Copy the token again.")],
-    ["https://www.courtlistener.com/help/api/rest/"]),
+    ["https://wiki.free.law/c/courtlistener/help/api/rest/v4/overview"]),
 "sec_contact": I(
     "No key and no account. The SEC requires that every program says who is asking.",
     ["Decide on the line to send: your name and your e-mail address, for example Jane Smith jane.smith@example.org (use your own)."],

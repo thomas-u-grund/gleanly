@@ -101,7 +101,7 @@ def r_help():
         lines.append("")
         lines += ["* *%s:* %s" % (rd(a), rd(t)) for a, t in i["facts"]]
         lines += ["", "If it does not work:", ""]
-        lines += ["* *%s:* %s" % (rd(a).replace("_", "\\_"), rd(t)) for a, t in i["errors"]]
+        lines += ["* *%s:* %s" % (rd(a), rd(t)) for a, t in i["errors"]]
         lines += ["", "Checked %s: %s" % (CHECKED, " ".join("<%s>" % u for u in i["urls"]))]
     lines = lines[1:] + ["", "@name gly_keys", "@rdname gly_keys"]
     block = "\n".join([BEGIN] + [("#' " + x).rstrip() for x in lines] + ["NULL", END])

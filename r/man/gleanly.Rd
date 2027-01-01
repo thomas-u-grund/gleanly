@@ -167,18 +167,18 @@ are left.}
 
 \item{keyfile}{File of keys and logins, see \code{\link[=gly_keys]{gly_keys()}}.}
 
-\item{book}{For code{gutenberg}: numbers of books (such as code{1342}) or
+\item{book}{For \code{gutenberg}: numbers of books (such as \code{1342}) or
 their addresses on gutenberg.org; the text of each is fetched. Without it,
-code{search} looks for words in titles and authors and returns the books
+\code{search} looks for words in titles and authors and returns the books
 that match, without text. Public-domain status is that of US law.}
 
-\item{url}{For code{web}: the addresses of the pages to read (http or
+\item{url}{For \code{web}: the addresses of the pages to read (http or
 https). No links are followed; robots.txt is obeyed; a page that cannot be
-read gives a row with code{status} and code{problem}. You are responsible
+read gives a row with \code{status} and \code{problem}. You are responsible
 for keeping to the terms of each site and for any personal data.}
 
-\item{file}{For code{web}: a text file with one address on each line, in
-place of code{url}.}
+\item{file}{For \code{web}: a text file with one address on each line, in
+place of \code{url}.}
 
 \item{offline}{For \code{gleanly("news")}: do not look online for newer entries.}
 
@@ -229,7 +229,7 @@ versions to put into the report form on the website. Nothing is sent.
 dir <- tempfile(); dir.create(dir)
 writeLines("We meet in peace.", file.path(dir, "NOR_78_2023.txt"))
 gleanly("ungd", folder = dir)
-\dontrun{
+if (interactive()) {
 d <- gleanly("hackernews", search = "stata", limit = 50)
 d <- gleanly("mastodon", server = "mastodon.social", hashtag = "rstats")
 }

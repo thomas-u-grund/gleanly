@@ -31,7 +31,7 @@ gly_sources <- function() {
 #'   \code{followers}, \code{following} and \code{posts}.
 #' @export
 #' @examples
-#' \dontrun{
+#' if (interactive()) {
 #' gly_lookup("mastodon", "Gargron@mastodon.social")
 #' }
 gly_lookup <- function(platform, name, server = "", token = FALSE, keyfile = NULL) {
@@ -67,7 +67,7 @@ gly_lookup <- function(platform, name, server = "", token = FALSE, keyfile = NUL
 #'   for.
 #' @export
 #' @examples
-#' \dontrun{
+#' if (interactive()) {
 #' gly_instance("mastodon.social", trends = TRUE)
 #' }
 gly_instance <- function(server, trends = FALSE, activity = FALSE) {

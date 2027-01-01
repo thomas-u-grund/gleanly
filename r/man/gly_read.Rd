@@ -67,7 +67,7 @@ The folder holds the real names, whatever you asked for in R: store it like
 other personal data. Folders made by the Stata package cannot be read here.
 }
 \examples{
-\dontrun{
+if (interactive()) {
 d <- gleanly("hackernews", search = "stata", saving = "hn", limit = 200)
 gly_status("hn")
 d <- gly_update("hn")

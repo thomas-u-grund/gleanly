@@ -70,7 +70,7 @@ OPTIONS = [
         ("resume", "resume", "off", "carry on a collection that broke off, or one that limit cut short, with a higher limit"),
         ("update", "update", "off", "fetch what is new into the folder"),
         ("noload", "load = FALSE", "load", "keep in the folder only"),
-        ("keyfile(file)", "keyfile", "~/.gleanly/keys.txt", "another file of keys"),
+        ("keyfile(file)", "keyfile", "Stata: ~/.gleanly/keys.txt; R: its own, see gly_keys()", "another file of keys"),
         ("offline (of gleanly news)", "offline", "off", "show the installed list only; do not look online")]),
     ("Social networks", [
         ("server(host)", "server", "from the link or name", "Mastodon, Lemmy, Discourse: the server to ask"),
@@ -334,7 +334,7 @@ def build_pages():
         ["Call", code("gleanly source, what options"), code('gleanly("source", ...)')],
         ["Result", "the dataset in memory (say <code>clear</code> or <code>append</code>)", "a data frame"],
         ["Dates", "a Stata datetime, UTC", "POSIXct, UTC"],
-        ["Keys file", "<code>~/.gleanly/keys.txt</code>", "the same file"],
+        ["Keys file", "<code>~/.gleanly/keys.txt</code>", "its own, separate file (<code>gly_keys()</code> shows where)"],
         ["Saved folders", "cannot be read by R", "cannot be read by Stata"],
         ["Pseudonyms", "own numbering", "own numbering: the two do not match"],
         ["Tried on", "macOS, Windows and Linux; keyed sources not yet tried on Windows and Linux", "tests run on macOS, Linux and Windows against made-up answers"]]]),

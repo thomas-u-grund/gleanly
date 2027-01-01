@@ -1,16 +1,25 @@
 Package: gleanly
 Title: Collect Posts, Reviews, Speeches, Documents and News as Data
-Version: 1.0.1
+Version: 1.0.2
 Authors@R: c(
     person("Thomas", "Grund", email = "tgrund@soziologie.rwth-aachen.de", role = c("aut", "cre", "cph")),
-    person("Niels", "Lohmann", role = c("ctb", "cph"), comment = "JSON for Modern C++, in src/include/json.hpp"))
+    person("Niels", "Lohmann", role = c("ctb", "cph"), comment = "JSON for Modern C++, in src/include/json.hpp"),
+    person("Evan", "Nemerson", role = c("ctb", "cph"), comment = "Hedley macros, in json.hpp"),
+    person("Florian", "Loitsch", role = c("ctb", "cph"), comment = "Grisu2 number printing, in json.hpp"),
+    person("Bj\u00f6rn", "Hoehrmann", role = c("ctb", "cph"), comment = "UTF-8 decoder, in json.hpp"),
+    person("The Abseil Authors", role = "cph", comment = "Code from 'Abseil', in json.hpp"))
 Description: Collects public posts, comments, reviews, speeches, documents,
-    news and research abstracts from social networks, parliaments, government
-    services, news services and research indexes, and returns them as data
-    frames with the same columns whatever the source. Collections can be saved
-    to a folder, resumed and updated. The R companion of the Stata package of
-    the same name.
+    news and research abstracts and returns them as data frames with the same
+    columns whatever the source. Sources include social networks such as
+    'Bluesky' <https://bsky.app> and 'Mastodon' <https://joinmastodon.org>,
+    parliaments and government services, news services, research indexes such
+    as 'OpenAlex' <https://openalex.org> and books of 'Project Gutenberg'
+    <https://www.gutenberg.org>. Collections can be saved to a folder, resumed
+    and updated. The R companion of the 'Stata' package of the same name.
 License: GPL (>= 3)
+URL: https://thomas-u-grund.github.io/gleanly/,
+    https://github.com/thomas-u-grund/gleanly
+BugReports: https://github.com/thomas-u-grund/gleanly/issues
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
 Imports: curl, jsonlite, Rcpp, stats, utils
