@@ -8,7 +8,7 @@
 <main>
 <p class="crumb"><a href="../choose.html">Sources</a> / Project Gutenberg</p>
 <h1>Project Gutenberg</h1><p><span class="badge now">works right away</span></p>
-<p>Books that are free of copyright in the USA, found by title and author, with their whole text. You get a table; one row is a book.</p>
+<h2>What is it?</h2><p>Project Gutenberg offers books that are no longer under copyright in the United States.</p><p>You get a table; one row is a book.</p>
 <p class="small">gleanly not installed yet? <a href="../index.html#path">Start here</a>.</p>
 <h2 id="copy">Copy this</h2>
 <div class="lang-st"><p class="where"><b>Where:</b> Stata's <b>Do-file Editor</b>, a window for several lines. Type <code>doedit</code> in the Command window and press Enter, paste the lines into the window that opens, then press <b>Ctrl+D</b> (Windows, Linux) or <b>Cmd+Shift+D</b> (Mac).</p><div class="label">Stata</div><pre class="code"><code>gleanly gutenberg, book(11) clear
@@ -18,6 +18,7 @@ d &lt;- gleanly("gutenberg", book = 11)
 head(data.frame(author = d$author, title = d$title, text = substr(d$text, 1, 40)), 3)
 write.csv(d, "gutenberg_book.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div>
 <h3>What each part does</h3><div class="lang-st"><ul class="parts"><li><code>gleanly gutenberg</code><span>collect from this source: Project Gutenberg.</span></li><li><code>book(11)</code><span>which book. <em>Change it to the number of your book, as at the end of its address on gutenberg.org.</em></span></li><li><code>clear</code><span>throw away the data now in Stata (save yours first).</span></li><li><code>list ...</code><span>show the first three rows, texts cut to 40 characters.</span></li><li><code>export excel ...</code><span>save everything as an Excel file in the folder Stata is working in. <em>Change it to a name of your own.</em></span></li></ul></div><div class="lang-r"><ul class="parts"><li><code>library(gleanly)</code><span>switch gleanly on.</span></li><li><code>d &lt;- gleanly("gutenberg", ...)</code><span>collect from this source (Project Gutenberg) and keep the table under the name d.</span></li><li><code>book = 11</code><span>which book. <em>Change it to the number of your book, as at the end of its address on gutenberg.org.</em></span></li><li><code>head(...)</code><span>show the first three rows, texts cut to 40 characters.</span></li><li><code>write.csv(...)</code><span>save everything as a CSV file (a plain table that Excel opens) in the folder R is working in. <em>Change it to a name of your own.</em></span></li></ul></div>
+<h2 id="yours">Make it yours</h2><div class="lang-st"><p>In the command above, replace what stands in the brackets: <code>book(11)</code>. Keep the brackets.</p></div><div class="lang-r"><p>In the command above, replace what stands between the quotation marks: <code>book = "11"</code>. Keep the quotation marks.</p></div>
 <h2 id="result">What you should see</h2>
 <div class="lang-st"><div class="label">Output, run on 29 December 2026</div><pre class="out"><code>fetching the catalog of Project Gutenberg (about 6 MB, on Windows 21 MB; once a week) ...
 Project Gutenberg books are free of copyright in the USA; elsewhere, check the law of your country.
