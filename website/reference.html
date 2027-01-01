@@ -823,6 +823,61 @@ environment variable <code>GLEANLY_</code> followed by its name in capitals.
 </p>
 
 
+<h4>Media Cloud</h4>
+
+<p>Required (free account). A free Media Cloud account.
+</p>
+
+<ol>
+<li><p> Go to search.mediacloud.org/sign-up.
+</p>
+</li>
+<li><p> Fill in your first and last name, your e-mail address, a password of your own (twice) and a few words on why you want to use Media Cloud.
+</p>
+</li>
+<li><p> Read the terms of use, tick I accept the terms of use, and choose Sign up.
+</p>
+</li>
+<li><p> Open the e-mail Media Cloud sends and confirm your account.
+</p>
+</li>
+<li><p> Sign in (Login, top right), open your account page and copy your API key. We did not see the page behind the login, so its labels may differ.
+</p>
+</li>
+<li><p> Run <code>gly_keys()</code>, paste each value after <code style="white-space: pre;">&#8288;mediacloud =&#8288;</code>, save the file, and run <code>gly_keys()</code> again: it must name <code>mediacloud</code>.
+</p>
+</li></ol>
+
+
+<ul>
+<li> <p><em>Cost:</em> Free; paid plans only for more than the weekly allowance.
+</p>
+</li>
+<li> <p><em>Limits:</em> 4,000 requests a week; some are limited to 2 a minute.
+</p>
+</li>
+<li> <p><em>If it leaks:</em> Write to support@mediacloud.org.
+</p>
+</li>
+<li> <p><em>Rules:</em> Do not share or sell the key. Research, non-profit and journalistic use.
+</p>
+</li></ul>
+
+<p>If it does not work:
+</p>
+
+<ul>
+<li> <p><em>401 or 403:</em> The key is wrong, or the account is not confirmed yet.
+</p>
+</li>
+<li> <p><em>429:</em> You reached a limit. Wait.
+</p>
+</li></ul>
+
+<p>Checked 29 December 2026: https://search.mediacloud.org/sign-up https://www.mediacloud.org/legal/media-cloud-terms-of-use https://www.mediacloud.org/documentation/faqs
+</p>
+
+
 <h4>OpenAlex</h4>
 
 <p>Optional. A free OpenAlex account. The key is optional but recommended: without one, little can be fetched per day.
@@ -1515,7 +1570,23 @@ list date title if _n &lt;= 3, string(40)
 export excel using "rss_feed.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
 d &lt;- gleanly("rss", feed = "https://hnrss.org/frontpage", limit = 5, pseudonymize = TRUE)
 head(data.frame(date = d$date, title = d$title), 3)
-write.csv(d, "rss_feed.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> A feed holds only its latest items: collect repeatedly with saving and update to build a series.</p><p><b>Terms:</b> The publisher's terms apply.</p></details><h3>Research, organisations and courts</h3><details id="src_openalex"><summary>OpenAlex</summary><p>An open catalogue of scholarly works. One row is a work with its abstract. <a href="sources/openalex.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>search</code>: words</li></ul><h3>Key or login: Optional</h3><p><b>What you need:</b> A free OpenAlex account. The key is optional but recommended: without one, little can be fetched per day.</p><p>A <b>key</b> is a password-like text the service gives you so that a program may ask it. You do this once; after that the examples simply work.</p><ol><li>Go to openalex.org and sign up with your e-mail address or ORCID.</li><li>Open the e-mail OpenAlex sends and click the confirmation link. The key does not work before this.</li><li>On openalex.org open Settings, then API key, and choose Copy.</li><li><b>Open the keys file.</b> It is one text file on your computer where gleanly looks for keys. Type:<div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly keys</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>gly_keys()</code></pre></div></li><li><b>Paste</b> the value after the <code>=</code> sign on the line that starts with <code>openalex =</code>, so that it reads like this (with your own value):<div class="label">In the keys file</div><pre class="code"><code>openalex = paste-it-here</code></pre>No quotes. Save the file and close it.</li><li><b>Check it worked.</b> Run the same command again. The last line must name it:<div class="label">You should see</div><pre class="out"><code>keys file: .../keys.txt
+write.csv(d, "rss_feed.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> A feed holds only its latest items: collect repeatedly with saving and update to build a series.</p><p><b>Terms:</b> The publisher's terms apply.</p></details><details id="src_globalvoices"><summary>Global Voices</summary><p>Citizen media stories from around the world, written and translated by volunteers. Full text, no key. One row is a story. <a href="sources/globalvoices.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>latest</code>: the newest stories</li><li><code>search</code>: words</li></ul><h3>Examples</h3><p>Stories on a subject</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly globalvoices, search(election) limit(5) clear
+list date author title if _n &lt;= 3, string(40)
+export excel using "globalvoices_search.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("globalvoices", search = "election", limit = 5)
+head(data.frame(date = d$date, author = d$author, title = d$title), 3)
+write.csv(d, "globalvoices_search.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> The site asks for 10 seconds between requests, and gleanly waits that long. One request brings 15 stories. language picks a language edition (es, fr, ...). The edition can also hold stories in other languages. A period far in the past takes many requests, because the feed cannot be asked for one.</p><p><b>Terms:</b> Creative Commons Attribution (CC BY 3.0) unless a story says otherwise: name Global Voices and the author, and link to the story. Photos may have other terms.</p></details><details id="src_govuk"><summary>GOV.UK news</summary><p>News of the United Kingdom government, in full text, no key. One row is a press release, news story, speech or written statement. <a href="sources/govuk.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>latest</code>: the newest</li><li><code>search</code>: words</li></ul><h3>Examples</h3><p>Government news on a subject</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly govuk, search(energy) limit(5) clear
+list date category title if _n &lt;= 3, string(40)
+export excel using "govuk_search.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("govuk", search = "energy", limit = 5)
+head(data.frame(date = d$date, category = d$category, title = d$title), 3)
+write.csv(d, "govuk_search.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> One request for each document. The organisation is in author, the kind of document in category. since and until go to the service and follow the date of the last public update. The search interface is public but not officially supported, so it can change.</p><p><b>Terms:</b> Open Government Licence v3.0, except where a page says otherwise: say where the text comes from.</p></details><details id="src_mediacloud"><summary>Media Cloud</summary><p>Headlines and links from a large archive of online news, for research. One row is the headline of a news story. <a href="sources/mediacloud.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>search</code>: words</li></ul><h3>Key or login: Required (free account)</h3><p><b>What you need:</b> A free Media Cloud account.</p><p>A <b>key</b> is a password-like text the service gives you so that a program may ask it. You do this once; after that the examples simply work.</p><ol><li>Go to search.mediacloud.org/sign-up.</li><li>Fill in your first and last name, your e-mail address, a password of your own (twice) and a few words on why you want to use Media Cloud.</li><li>Read the terms of use, tick I accept the terms of use, and choose Sign up.</li><li>Open the e-mail Media Cloud sends and confirm your account.</li><li>Sign in (Login, top right), open your account page and copy your API key. We did not see the page behind the login, so its labels may differ.</li><li><b>Open the keys file.</b> It is one text file on your computer where gleanly looks for keys. Type:<div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly keys</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>gly_keys()</code></pre></div></li><li><b>Paste</b> the value after the <code>=</code> sign on the line that starts with <code>mediacloud =</code>, so that it reads like this (with your own value):<div class="label">In the keys file</div><pre class="code"><code>mediacloud = paste-it-here</code></pre>No quotes. Save the file and close it.</li><li><b>Check it worked.</b> Run the same command again. The last line must name it:<div class="label">You should see</div><pre class="out"><code>keys file: .../keys.txt
+filled in: mediacloud</code></pre>If it says <code>filled in: nothing yet</code>, the file was not saved, or nothing stands after the <code>=</code>. It shows names only, never your key.</li></ol><h3>Cost, limits and rules</h3><ul><li><b>Cost:</b> Free; paid plans only for more than the weekly allowance.</li><li><b>Limits:</b> 4,000 requests a week; some are limited to 2 a minute.</li><li><b>If it leaks:</b> Write to support@mediacloud.org.</li><li><b>Rules:</b> Do not share or sell the key. Research, non-profit and journalistic use.</li></ul><h3>If it does not work</h3><ul><li><b>401 or 403:</b> The key is wrong, or the account is not confirmed yet.</li><li><b>429:</b> You reached a limit. Wait.</li></ul><p class="small">Checked on 29 December 2026 against: <a href="https://search.mediacloud.org/sign-up">search.mediacloud.org/sign-up</a>, <a href="https://www.mediacloud.org/legal/media-cloud-terms-of-use">www.mediacloud.org/legal/media-cloud-terms-of-use</a>, <a href="https://www.mediacloud.org/documentation/faqs">www.mediacloud.org/documentation/faqs</a>. We have not clicked through every sign-up screen ourselves; names of buttons change.</p><h3>Examples</h3><p>Headlines with a word</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly mediacloud, search(climate) limit(20) clear
+list date author title if _n &lt;= 3, string(40)
+export excel using "mediacloud_search.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("mediacloud", search = "climate", limit = 20)
+head(data.frame(date = d$date, author = d$author, title = d$title), 3)
+write.csv(d, "mediacloud_search.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div><p><b>Limits and things to know:</b> 4,000 requests a week, some limited to 2 a minute; gleanly waits 30 seconds between requests. One request brings up to 100 headlines. No article text is given: text is the headline. Without since and until the last 30 days are searched.</p><p><b>Terms:</b> Research, non-profit and journalistic use; commercial market research is excluded. The stories stay their publishers'. Read the Media Cloud terms of use.</p></details><h3>Research, organisations and courts</h3><details id="src_openalex"><summary>OpenAlex</summary><p>An open catalogue of scholarly works. One row is a work with its abstract. <a href="sources/openalex.html">Page of this source</a>.</p><p><b>What you can ask for</b> (one of):</p><ul><li><code>search</code>: words</li></ul><h3>Key or login: Optional</h3><p><b>What you need:</b> A free OpenAlex account. The key is optional but recommended: without one, little can be fetched per day.</p><p>A <b>key</b> is a password-like text the service gives you so that a program may ask it. You do this once; after that the examples simply work.</p><ol><li>Go to openalex.org and sign up with your e-mail address or ORCID.</li><li>Open the e-mail OpenAlex sends and click the confirmation link. The key does not work before this.</li><li>On openalex.org open Settings, then API key, and choose Copy.</li><li><b>Open the keys file.</b> It is one text file on your computer where gleanly looks for keys. Type:<div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly keys</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>gly_keys()</code></pre></div></li><li><b>Paste</b> the value after the <code>=</code> sign on the line that starts with <code>openalex =</code>, so that it reads like this (with your own value):<div class="label">In the keys file</div><pre class="code"><code>openalex = paste-it-here</code></pre>No quotes. Save the file and close it.</li><li><b>Check it worked.</b> Run the same command again. The last line must name it:<div class="label">You should see</div><pre class="out"><code>keys file: .../keys.txt
 filled in: openalex</code></pre>If it says <code>filled in: nothing yet</code>, the file was not saved, or nothing stands after the <code>=</code>. It shows names only, never your key.</li></ol><h3>Cost, limits and rules</h3><ul><li><b>Cost:</b> Free, with a daily allowance.</li><li><b>Limits:</b> Without a key the daily allowance is about a tenth of that with a free key.</li><li><b>Rules:</b> The metadata are free to reuse (CC0). Do not open several accounts to get a larger allowance.</li><li><b>If it leaks:</b> Choose Rotate on the same page.</li></ul><h3>If it does not work</h3><ul><li><b>401:</b> The key is wrong or missing.</li><li><b>403 key_not_activated:</b> Click the link in the confirmation e-mail.</li><li><b>429:</b> Allowance or speed exceeded. Wait.</li></ul><p class="small">Checked on 29 December 2026 against: <a href="https://developers.openalex.org/api-reference/authentication">developers.openalex.org/api-reference/authentication</a>, <a href="https://developers.openalex.org/api-reference/errors">developers.openalex.org/api-reference/errors</a>. We have not clicked through every sign-up screen ourselves; names of buttons change.</p><h3>Examples</h3><p>Abstracts on a subject</p><div class="lang-st"><div class="label">Stata</div><pre class="code"><code>gleanly openalex, search(populism) limit(5) clear
 list date category title if _n &lt;= 3, string(40)
 export excel using "openalex_search.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><div class="label">R</div><pre class="code"><code>library(gleanly)

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global Voices - gleanly</title><meta property="og:type" content="website"><meta property="og:site_name" content="gleanly"><meta property="og:title" content="Global Voices - gleanly"><meta property="og:description" content="Collect texts from the web as data: posts, comments, reviews, speeches, documents and abstracts, in R."><meta property="og:image" content="https://thomas-u-grund.github.io/gleanly/img/card-r.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="627"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="../style.css?v=10"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png"><link rel="apple-touch-icon" href="../img/favicon-180.png">
+<script>(function(){var l=null;try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("gly-lang2")}catch(e){}document.documentElement.dataset.lang=l==="st"?"st":"r"})()</script></head>
+<body>
+<header class="top"><a class="brand" href="../index.html"><img class="logo lang-st" src="../img/logo.png" alt=""><img class="logo lang-r" src="../img/hero.png" alt=""><span>gleanly</span></a><a class="gh" href="https://github.com/thomas-u-grund/gleanly" aria-label="Source code on GitHub" title="Source code on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a><div class="switch"><button type="button" data-set="st" class="lang-r">Stata version</button><button type="button" data-set="r" class="lang-st">Back to R</button></div><button class="menu" aria-expanded="false">Menu</button></header>
+<div class="frame"><nav class="side"><a href="../index.html">Start here</a><a href="../choose.html">Sources</a><a href="../larger.html">Larger collections</a><a href="../keys.html">Keys and logins</a><a href="../troubleshooting.html">Troubleshooting</a><a href="../ethics.html">Terms and data protection</a><a href="../news.html">What's new</a><a href="../about.html">About and contact</a><div class="group">Tutorials</div><a href="../example.html">How MPs talk about housing</a><a href="../reviews.html">What players praise and fault in a game</a><a href="../stackexchange.html">Which questions get answered</a><a href="../youtube.html">What viewers talk about under a news video</a><a href="../conversations.html">How people reply to each other</a><div class="group">Reference</div><a href="../reference.html">Commands</a><a href="../options.html">Options</a><a href="../data.html">Columns</a><a href="../limits.html">Limits</a></nav>
+<main>
+<p class="crumb"><a href="../choose.html">Sources</a> / Global Voices</p>
+<h1>Global Voices</h1><p><span class="badge now">works right away</span></p>
+<p>Citizen media stories from around the world, written and translated by volunteers. Full text, no key. You get a table; one row is a story.</p>
+<p class="small">gleanly not installed yet? <a href="../index.html#path">Start here</a>.</p>
+<h2 id="copy">Copy this</h2>
+<div class="lang-st"><p class="where"><b>Where:</b> Stata's <b>Do-file Editor</b>, a window for several lines. Type <code>doedit</code> in the Command window and press Enter, paste the lines into the window that opens, then press <b>Ctrl+D</b> (Windows, Linux) or <b>Cmd+Shift+D</b> (Mac).</p><div class="label">Stata</div><pre class="code"><code>gleanly globalvoices, search(election) limit(5) clear
+list date author title if _n &lt;= 3, string(40)
+export excel using "globalvoices_search.xlsx", firstrow(variables) replace</code></pre></div><div class="lang-r"><p class="where"><b>Where:</b> the <b>Console</b>. Paste all lines at once and press Enter.</p><div class="label">R</div><pre class="code"><code>library(gleanly)
+d &lt;- gleanly("globalvoices", search = "election", limit = 5)
+head(data.frame(date = d$date, author = d$author, title = d$title), 3)
+write.csv(d, "globalvoices_search.csv", row.names = FALSE, fileEncoding = "UTF-8")</code></pre></div>
+<h3>What each part does</h3><div class="lang-st"><ul class="parts"><li><code>gleanly globalvoices</code><span>collect from this source: Global Voices.</span></li><li><code>search(election)</code><span>words to look for. <em>Change it to your own word or words.</em></span></li><li><code>limit(5)</code><span>at most this many texts. <em>Change it to a larger number for more.</em></span></li><li><code>clear</code><span>throw away the data now in Stata (save yours first).</span></li><li><code>list ...</code><span>show the first three rows, texts cut to 40 characters.</span></li><li><code>export excel ...</code><span>save everything as an Excel file in the folder Stata is working in. <em>Change it to a name of your own.</em></span></li></ul></div><div class="lang-r"><ul class="parts"><li><code>library(gleanly)</code><span>switch gleanly on.</span></li><li><code>d &lt;- gleanly("globalvoices", ...)</code><span>collect from this source (Global Voices) and keep the table under the name d.</span></li><li><code>search = "election"</code><span>words to look for. <em>Change it to your own word or words.</em></span></li><li><code>limit = 5</code><span>at most this many texts. <em>Change it to a larger number for more.</em></span></li><li><code>head(...)</code><span>show the first three rows, texts cut to 40 characters.</span></li><li><code>write.csv(...)</code><span>save everything as a CSV file (a plain table that Excel opens) in the folder R is working in. <em>Change it to a name of your own.</em></span></li></ul></div>
+<h2 id="result">What you should see</h2>
+<div class="lang-st"><div class="label">Output, run on 1 January 2027</div><pre class="out"><code>  gleanly globalvoices: started; a line follows for each step (0 s so far)
+  gleanly globalvoices: request 1 ... (0 s so far)
+gleanly: 5 from globalvoices; 5 rows in the data
+(stopped at limit(5): there may be more; raise limit() to get them)
+
+     +--------------------------------------------------------------------------------------+
+     |                date              author   title                                      |
+     |--------------------------------------------------------------------------------------|
+  1. | 2026-12-29 20:21:35         Malka Older   How romance author Kit Rocha turned a fa.. |
+  2. | 2026-12-29 08:46:36      Pamela Ephraim   In Nigeria’s repressed civic space, onli.. |
+  3. | 2026-12-27 07:21:26   Guest Contributor   AI race and a new alternative for democr.. |
+     +--------------------------------------------------------------------------------------+
+
+file globalvoices_search.xlsx saved</code></pre></div><div class="lang-r"><div class="label">Output, run on 1 January 2027</div><pre class="out"><code>  gleanly globalvoices: started; a line follows for each step (0 s so far)
+  gleanly globalvoices: request 1 ... (0 s so far)
+gleanly: 5 from globalvoices
+(stopped at limit = 5: there may be more; raise limit to get them)
+                 date            author
+1 2026-12-29 20:21:35       Malka Older
+2 2026-12-29 08:46:36    Pamela Ephraim
+3 2026-12-27 07:21:26 Guest Contributor
+                                                                                                 title
+1                                 How romance author Kit Rocha turned a fandom into a force for change
+2 In Nigeria’s repressed civic space, online organizing offers both refuge and risk ahead of elections
+3                                         AI race and a new alternative for democracy: A Serbian story</code></pre></div><p>Your result will differ: services give what is new on the day you ask.</p>
+<h2 id="look">Look at it, save it</h2>
+<div class="lang-st"><p>Type <code>browse</code> to see the whole table. The Excel file <code>globalvoices_search.xlsx</code> is in the folder that <code>pwd</code> shows. For CSV or Stata's own format:</p><div class="label">Stata</div><pre class="code"><code>export delimited using "globalvoices_search.csv", replace
+save "globalvoices_search.dta", replace</code></pre></div><div class="lang-r"><p>Type <code>View(d)</code> to see the whole table (RStudio). The file <code>globalvoices_search.csv</code> is in the folder that <code>getwd()</code> shows. Excel opens it (Data, From Text/CSV, UTF-8). To keep it for R:</p><div class="label">R</div><pre class="code"><code>saveRDS(d, "globalvoices_search.rds")</code></pre></div>
+<h2 id="terms">Before you use the data</h2><p>Creative Commons Attribution (CC BY 3.0) unless a story says otherwise: name Global Voices and the author, and link to the story. Photos may have other terms.</p>
+<p>Texts written by people are personal data. Ask your ethics board or data protection officer first: <a href="../ethics.html">terms and data protection</a>. These notes were read in December 2026 and are not legal advice (the service: <a href="https://globalvoices.org">globalvoices.org</a>).</p>
+<h2 id="more">More</h2><details id="what"><summary>Other things you can collect here</summary><p>Instead of the thing in the example, you can give one of these (only one at a time):</p><ul class="parts"><li><code>latest</code><span>the newest stories</span></li><li><code>search</code><span>words</span></li></ul><div class="lang-st"><p class="small">In Stata write it as <code>thread(link)</code>; a word without brackets, such as <code>latest</code>, stands alone.</p></div><div class="lang-r"><p class="small">In R write it as <code>thread = "link"</code>; a word such as <code>latest</code> becomes <code>latest = TRUE</code>.</p></div></details>
+<details id="limits"><summary>Limits and things to know</summary><ul><li>Without a limit you set: at most 100 texts.</li><li>The site asks for 10 seconds between requests, and gleanly waits that long. One request brings 15 stories.</li><li>language picks a language edition (es, fr, ...). The edition can also hold stories in other languages. A period far in the past takes many requests, because the feed cannot be asked for one.</li></ul><p><a href="../options.html">All options</a>.</p></details>
+<details id="columns"><summary>Columns</summary><p>Every source gives a table with the <a href="../data.html">same columns</a>; what a source does not give stays empty.</p></details>
+<p>Got a message you did not expect? <a href="../troubleshooting.html">Troubleshooting</a>.</p>
+<p><a class="button" href="../report.html?source=Global%20Voices">Report that this source is broken</a></p><p class="small">No account is needed.</p>
+<footer>Thomas U. Grund, RWTH Aachen University. Free software under <a href="../licence.html">GPL-3</a>.</footer>
+</main></div>
+<script src="../copy.js?v=4"></script>
+</body></html>

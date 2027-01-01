@@ -209,6 +209,33 @@ If it does not work:
 Checked 29 December 2026: \url{https://manifesto-project.wzb.eu/}
 }
 
+\section{Media Cloud}{
+
+Required (free account). A free Media Cloud account.
+\enumerate{
+\item Go to search.mediacloud.org/sign-up.
+\item Fill in your first and last name, your e-mail address, a password of your own (twice) and a few words on why you want to use Media Cloud.
+\item Read the terms of use, tick I accept the terms of use, and choose Sign up.
+\item Open the e-mail Media Cloud sends and confirm your account.
+\item Sign in (Login, top right), open your account page and copy your API key. We did not see the page behind the login, so its labels may differ.
+\item Run \code{gly_keys()}, paste each value after \verb{mediacloud =}, save the file, and run \code{gly_keys()} again: it must name \code{mediacloud}.
+}
+\itemize{
+\item \emph{Cost:} Free; paid plans only for more than the weekly allowance.
+\item \emph{Limits:} 4,000 requests a week; some are limited to 2 a minute.
+\item \emph{If it leaks:} Write to support@mediacloud.org.
+\item \emph{Rules:} Do not share or sell the key. Research, non-profit and journalistic use.
+}
+
+If it does not work:
+\itemize{
+\item \emph{401 or 403:} The key is wrong, or the account is not confirmed yet.
+\item \emph{429:} You reached a limit. Wait.
+}
+
+Checked 29 December 2026: \url{https://search.mediacloud.org/sign-up} \url{https://www.mediacloud.org/legal/media-cloud-terms-of-use} \url{https://www.mediacloud.org/documentation/faqs}
+}
+
 \section{OpenAlex}{
 
 Optional. A free OpenAlex account. The key is optional but recommended: without one, little can be fetched per day.

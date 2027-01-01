@@ -4,7 +4,7 @@
 review_sources <- c("steam", "bundestag", "hansard", "riksdag", "manifold")
 further_sources <- c("europarl", "congress", "canada", "austria", "switzerland", "norway", "finland", "parlamint",
   "regulations", "federalregister", "ungd", "manifesto", "centralbanks", "petitions", "gdelt", "rss",
-  "openalex", "crossref", "arxiv", "pubmed", "discourse", "podcast", "sec", "courtlistener", "gutenberg", "web")
+  "openalex", "crossref", "arxiv", "pubmed", "discourse", "podcast", "sec", "courtlistener", "gutenberg", "web", "globalvoices", "govuk", "mediacloud")
 
 offered <- list(steam = "product", bundestag = c("latest", "search", "sitting"), hansard = c("latest", "search"), riksdag = "latest",
   manifold = "thread", europarl = "latest", congress = "latest", canada = "latest",
@@ -13,13 +13,14 @@ offered <- list(steam = "product", bundestag = c("latest", "search", "sitting"),
   centralbanks = "latest", petitions = c("latest", "search"),
   gdelt = "search", rss = "feed", openalex = "search", crossref = "search", arxiv = "search", pubmed = "search",
   wikipedia = "thread", discourse = c("latest", "thread"), podcast = "feed", sec = "company", courtlistener = "search",
-  gutenberg = c("search", "book"), web = c("url", "file"))
+  gutenberg = c("search", "book"), web = c("url", "file"), globalvoices = c("latest", "search"),
+  govuk = c("latest", "search"), mediacloud = "search")
 
 doc_columns <- c("platform", "id", "author", "name", "date", "text", "replyto", "url", "likes", "reposts", "replies",
   "language", "repost", "rating", "party", "title")
 
 # the sources that group by something other than a party: that goes into category
-category_sources <- c("federalregister", "gdelt", "regulations", "pubmed", "openalex", "crossref",
+category_sources <- c("govuk", "federalregister", "gdelt", "regulations", "pubmed", "openalex", "crossref",
                       "arxiv", "courtlistener")
 
 read_doc_csv <- function(csv) {
@@ -367,6 +368,44 @@ docs_collect <- function(platform, what, value, limit, pause, sitting, sittings,
       }
       if (take(total)) break
     }
+  } else if (platform == "globalvoices") {
+    # the feed, not the other interface of the site: only the feed names the authors, which the licence asks for
+    lang <- if (is.null(language)) "en" else tolower(language)
+    if (!grepl("^[a-z]{2,3}$", lang)) gly_stop("language is a code such as \"es\" or \"fr\"")
+    first <- paste0("https://", if (lang != "en") paste0(lang, "."), "globalvoices.org/?feed=rss2", if (what == "search") paste0("&s=", enc))
+    spec <- paste0("items=rss.channel.item;id=guid|link;author=dc:creator;date=pubDate;title=title;text=content:encoded|description;url=link;language==", lang)
+    # the site asks for ten seconds between requests
+    if (pause > 0) s$pause <- max(pause, 10)
+    append <- FALSE
+    for (pg in 1:200) {
+      r <- doc_page(s, paste0(first, "&paged=", pg), "map.globalvoices", server = spec, append = append)
+      append <- TRUE
+      day <- as.Date(substr(read_doc_csv(csv)$date, 1, 10))
+      # the feed cannot be asked for a period: count what falls inside, stop when the pages are older
+      inside <- (is.null(since) | day >= since %||% today) & (is.null(until) | day <= until %||% today)
+      if (r$N < 15 || take(sum(inside, na.rm = TRUE)) || (!is.null(since) && all(utils::tail(day, r$N) < since))) break
+    }
+  } else if (platform == "govuk") {
+    api <- paste0("https://www.gov.uk/api/search.json?", paste0("filter_content_store_document_type=",
+      c("press_release", "news_story", "speech", "written_statement"), collapse = "&"), "&order=-public_timestamp&fields=link&count=50")
+    if (what == "search") api <- paste0(api, "&q=", enc)
+    if (nzchar(paste0(day1, day2))) api <- paste0(api, "&filter_public_timestamp=",
+      paste(c(if (nzchar(day1)) paste0("from:", day1), if (nzchar(day2)) paste0("to:", day2)), collapse = ","))
+    spec <- paste0("items=.;id=content_id;author=links.organisations.title;date=public_updated_at|first_published_at;title=title",
+      ";text=details.body|description;url=https://www.gov.uk{base_path};language=locale;party=document_type")
+    append <- FALSE; total <- 0; start <- 0
+    repeat {
+      r <- doc_page(s, paste0(api, "&start=", start), "map.govuk", server = "items=none;more=results.link", append = append)
+      append <- TRUE
+      links <- r$words[startsWith(r$words, "/")]
+      for (link in links) {
+        if (take(total)) break
+        p <- doc_page(s, paste0("https://www.gov.uk/api/content", link), "map.govuk", server = spec, append = TRUE)
+        total <- total + p$new
+      }
+      start <- start + 50
+      if (length(r$words) < 50 || take(total) || start >= 10000) break
+    }
   } else if (platform %in% further_sources) {
     service <- ""; start <- NULL; param <- NULL; paging <- "none"
     if (platform == "canada") {
@@ -400,6 +439,13 @@ docs_collect <- function(platform, what, value, limit, pause, sitting, sittings,
       first <- paste0("https://api.gdeltproject.org/api/v2/doc/doc?query=", enc, "&mode=artlist&format=json&maxrecords=", min(limit, 250), "&sort=datedesc",
                       if (nzchar(day1)) paste0("&startdatetime=", gsub("-", "", day1), "000000"), if (nzchar(day2)) paste0("&enddatetime=", gsub("-", "", day2), "235959"))
       spec <- "items=articles;id=url;author=domain;date=seendate;title=title;text=title;url=url;language=language;party=sourcecountry"
+    } else if (platform == "mediacloud") {
+      first <- paste0("https://search.mediacloud.org/api/search/story-list?q=", enc, "&start=", if (nzchar(day1)) day1 else format(today - 30),
+                      "&end=", if (nzchar(day2)) day2 else format(today), "&platform=onlinenews-mediacloud&page_size=100")
+      spec <- "items=stories;id=id|url;author=media_name;date=publish_date;title=title;text=title;url=url;language=language;next=pagination_token"
+      paging <- "token"; param <- "pagination_token"; service <- "mediacloud"
+      # the service allows two requests a minute
+      if (pause > 0) s$pause <- max(pause, 30)
     } else if (platform == "rss") {
       first <- value
       spec <- "items=rss.channel.item|rdf:RDF.item|feed.entry;id=guid|id|link;author=dc:creator|author.name|author;date=pubDate|dc:date|published|updated;title=title;text=content:encoded|description|content|summary|title;url=link[@rel=alternate].@href|link.@href|link"

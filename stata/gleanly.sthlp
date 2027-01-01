@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.1  30dec2026}{...}
+{* *! version 1.1.0  01jan2027}{...}
 {title:Title}
 
 {p 4 8 2}{cmd:gleanly} {hline 2} Collect posts, comments, reviews, speeches, documents, news and research abstracts
@@ -48,6 +48,9 @@ with a login {opt sea:rch(words)} {opt hash:tag(tag)} {opt home}{p_end}
 {p2col:{help gleanly_sources##petitions:petitions}}{opt lat:est} or {opt sea:rch(words)}: UK Parliament petitions{p_end}
 {p2col:{it:News}}{p_end}
 {p2col:{help gleanly_sources##gdelt:gdelt}}{opt sea:rch(words)}: headlines of news worldwide{p_end}
+{p2col:{help gleanly_sources##globalvoices:globalvoices}}{opt lat:est} or {opt sea:rch(words)}: stories of Global Voices (CC BY){p_end}
+{p2col:{help gleanly_sources##govuk:govuk}}{opt lat:est} or {opt sea:rch(words)}: UK government news{p_end}
+{p2col:{help gleanly_sources##mediacloud:mediacloud}}{opt sea:rch(words)}: news headlines; needs a free key{p_end}
 {p2col:{help gleanly_sources##rss:rss}}{opt feed(address)}: any RSS or Atom feed{p_end}
 {p2col:{it:Research}}{p_end}
 {p2col:{help gleanly_sources##openalex:openalex}}{opt sea:rch(words)}: abstracts{p_end}
@@ -337,4 +340,4 @@ attribute a sentence to anyone. {opt history(page)} gives the revisions instead.
 {pstd}Thomas U. Grund, RWTH Aachen University. Free software under the GNU General Public License, version 3 or later.{p_end}
 
 {hline}
-{pstd}{it:gleanly version 1.0.1, 30 December 2026}{p_end}
+{pstd}{it:gleanly version 1.1.0, 1 January 2027}{p_end}

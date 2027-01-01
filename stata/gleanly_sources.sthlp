@@ -49,6 +49,9 @@ The options that work with every source are in {help gleanly}. Texts written by 
 {pstd}{it:News}{p_end}
 {phang2}{help gleanly_sources##gdelt:GDELT}{p_end}
 {phang2}{help gleanly_sources##rss:RSS and Atom feeds}{p_end}
+{phang2}{help gleanly_sources##globalvoices:Global Voices}{p_end}
+{phang2}{help gleanly_sources##govuk:GOV.UK news}{p_end}
+{phang2}{help gleanly_sources##mediacloud:Media Cloud} (Required (free account)){p_end}
 
 {pstd}{it:Research, organisations and courts}{p_end}
 {phang2}{help gleanly_sources##openalex:OpenAlex} (Optional){p_end}
@@ -974,6 +977,99 @@ Whatever a publisher puts in a feed, often a summary. One observation is an item
 
 {pstd}
 {bf:Terms.} The publisher's terms apply.{p_end}
+
+{hline}
+{marker globalvoices}{...}
+{title:Global Voices}
+{pstd}
+Citizen media stories from around the world, written and translated by volunteers. Full text, no key. One observation is a story.{p_end}
+{pstd}
+{bf:What you can ask for} (give exactly one):{p_end}
+{phang2}{cmd:latest}: the newest stories{p_end}
+{phang2}{cmd:search}: words{p_end}
+
+{pstd}
+{bf:Examples}{p_end}
+{phang2}Stories on a subject:{p_end}
+{phang}{cmd:. gleanly globalvoices, search(election) limit(5) clear}{p_end}
+
+{pstd}
+{bf:Limits and things to know.} The site asks for 10 seconds between requests, and gleanly waits that long. One request brings 15 stories. language picks a language edition (es, fr, ...). The edition can also hold stories in other languages. A period far in the past takes many requests, because the feed cannot be asked for one.{p_end}
+
+{pstd}
+{bf:Terms.} Creative Commons Attribution (CC BY 3.0) unless a story says otherwise: name Global Voices and the author, and link to the story. Photos may have other terms.{p_end}
+{pstd}
+{browse "https://globalvoices.org"}{p_end}
+
+{hline}
+{marker govuk}{...}
+{title:GOV.UK news}
+{pstd}
+News of the United Kingdom government, in full text, no key. One observation is a press release, news story, speech or written statement.{p_end}
+{pstd}
+{bf:What you can ask for} (give exactly one):{p_end}
+{phang2}{cmd:latest}: the newest{p_end}
+{phang2}{cmd:search}: words{p_end}
+
+{pstd}
+{bf:Examples}{p_end}
+{phang2}Government news on a subject:{p_end}
+{phang}{cmd:. gleanly govuk, search(energy) limit(5) clear}{p_end}
+
+{pstd}
+{bf:Limits and things to know.} One request for each document. The organisation is in author, the kind of document in category. since and until go to the service and follow the date of the last public update. The search interface is public but not officially supported, so it can change.{p_end}
+
+{pstd}
+{bf:Terms.} Open Government Licence v3.0, except where a page says otherwise: say where the text comes from.{p_end}
+{pstd}
+{browse "https://www.gov.uk/search/news-and-communications"}{p_end}
+
+{hline}
+{marker mediacloud}{...}
+{title:Media Cloud}
+{pstd}
+Headlines and links from a large archive of online news, for research. One observation is the headline of a news story.{p_end}
+{pstd}
+{bf:What you can ask for} (give exactly one):{p_end}
+{phang2}{cmd:search}: words{p_end}
+
+{pstd}
+{bf:Key or login.} Required (free account). A free Media Cloud account.{p_end}
+{p 8 12 2}1. Go to search.mediacloud.org/sign-up.{p_end}
+{p 8 12 2}2. Fill in your first and last name, your e-mail address, a password of your own (twice) and a few words on why you want to use Media Cloud.{p_end}
+{p 8 12 2}3. Read the terms of use, tick I accept the terms of use, and choose Sign up.{p_end}
+{p 8 12 2}4. Open the e-mail Media Cloud sends and confirm your account.{p_end}
+{p 8 12 2}5. Sign in (Login, top right), open your account page and copy your API key. We did not see the page behind the login, so its labels may differ.{p_end}
+{p 8 12 2}6. In Stata type {stata gleanly keys}. The keys file opens. Paste each value after the = sign on the line that starts with {cmd:mediacloud =}, without quotes. Save and close the file.{p_end}
+{p 8 12 2}7. Type {cmd:gleanly keys} again. The line {it:filled in:} must name {cmd:mediacloud}. Only names are shown, never values.{p_end}
+
+{pstd}
+{bf:Cost, limits and rules of the key}{p_end}
+{phang2}{it:Cost}: Free; paid plans only for more than the weekly allowance.{p_end}
+{phang2}{it:Limits}: 4,000 requests a week; some are limited to 2 a minute.{p_end}
+{phang2}{it:If it leaks}: Write to support@mediacloud.org.{p_end}
+{phang2}{it:Rules}: Do not share or sell the key. Research, non-profit and journalistic use.{p_end}
+
+{pstd}
+{bf:If it does not work}{p_end}
+{phang2}{it:401 or 403}: The key is wrong, or the account is not confirmed yet.{p_end}
+{phang2}{it:429}: You reached a limit. Wait.{p_end}
+
+{pstd}
+Checked 29 December 2026. Screens and names of buttons change. Sources: {browse "https://search.mediacloud.org/sign-up"} {browse "https://www.mediacloud.org/legal/media-cloud-terms-of-use"} {browse "https://www.mediacloud.org/documentation/faqs"}{p_end}
+
+{pstd}
+{bf:Examples}{p_end}
+{phang2}Headlines with a word:{p_end}
+{phang}{cmd:. gleanly mediacloud, search(climate) limit(20) clear}{p_end}
+
+{pstd}
+{bf:Limits and things to know.} 4,000 requests a week, some limited to 2 a minute; gleanly waits 30 seconds between requests. One request brings up to 100 headlines. No article text is given: text is the headline. Without since and until the last 30 days are searched.{p_end}
+
+{pstd}
+{bf:Terms.} Research, non-profit and journalistic use; commercial market research is excluded. The stories stay their publishers'. Read the Media Cloud terms of use.{p_end}
+{pstd}
+{browse "https://www.mediacloud.org"}{p_end}
 
 {hline}
 {marker openalex}{...}

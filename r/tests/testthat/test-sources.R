@@ -88,3 +88,16 @@ test_that("every source has the same columns", {
   h <- get_text("hn", frontpage = TRUE)
   expect_identical(names(h)[seq_along(want)], want)
 })
+
+test_that("Global Voices, GOV.UK and Media Cloud are read", {
+  d <- one("globalvoices", latest = TRUE)
+  expect_equal(d$author, c("Ana Writer", "Ben Writer")); expect_equal(d$text[1], "Full text 1.")
+  d <- one("globalvoices", latest = TRUE, since = "2026-03-02")
+  expect_equal(d$title, "One")
+  d <- one("govuk", search = "x")
+  expect_equal(d$text, c("Body of A.", "Summary B.")); expect_equal(d$author[1], "Home Office")
+  expect_equal(d$category[1], "press_release"); expect_equal(d$url[1], "https://www.gov.uk/government/news/a")
+  d <- one("mediacloud", search = "x", since = "2026-03-01", until = "2026-03-31")
+  expect_equal(d$author, "example.org"); expect_equal(d$text, "A headline")
+  expect_match(asked(1), "start=2026-03-01&end=2026-03-31", fixed = TRUE)
+})

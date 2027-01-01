@@ -1,0 +1,14 @@
+  gleanly govuk: started; a line follows for each step (0 s so far)
+  gleanly govuk: request 1 ... (0 s so far)
+  gleanly govuk: request 2 ... (1 s so far)
+  gleanly govuk: request 3 ... (2 s so far)
+  gleanly govuk: request 4 ... (3 s so far)
+  gleanly govuk: request 5 ... (4 s so far)
+  gleanly govuk: request 6 ... (6 s so far)
+gleanly: 5 from govuk
+(stopped at limit = 5: there may be more; raise limit to get them)
+                 date      category                                                     title
+1 2027-01-01 10:22:54 press_release Support to give millions breathing space comes into force
+2 2026-12-31 08:14:02    news_story             Tim Reid recognised in New Year's Honour List
+3 2026-12-31 00:01:04 press_release         Douglas Alexander: 2027 Will Deliver for Scotland
+<<<FILLED>>> platform id author date text url language repost title category

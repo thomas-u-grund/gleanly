@@ -5,6 +5,7 @@ key_homes <- list(
   courtlistener = "https://www.courtlistener.com/",
   github = "https://api.github.com/",
   openalex = "https://api.openalex.org/",
+  mediacloud = "https://search.mediacloud.org/",
   sec = c("https://data.sec.gov/", "https://www.sec.gov/"),
   youtube = "https://www.googleapis.com/",
   stackexchange = "https://api.stackexchange.com/")
@@ -43,7 +44,7 @@ with_key <- function(url, service, key) {
   add <- function(u, q) paste0(u, if (grepl("?", u, fixed = TRUE)) "&" else "?", q)
   if (service %in% c("datagov", "manifesto", "openalex")) url <- add(url, paste0("api_key=", url_enc(key)))
   if (service == "stackexchange") url <- add(url, paste0("key=", url_enc(key)))
-  if (service == "courtlistener") headers["Authorization"] <- paste("Token", key)
+  if (service %in% c("courtlistener", "mediacloud")) headers["Authorization"] <- paste("Token", key)
   if (service %in% c("github", "bearer")) headers["Authorization"] <- paste("Bearer", key)
   if (service == "youtube") headers["x-goog-api-key"] <- key
   if (service == "sec") agent <- paste("gleanly", key)

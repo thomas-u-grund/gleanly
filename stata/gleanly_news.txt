@@ -1,6 +1,11 @@
 # What changed in gleanly: sources added, changed or removed. Newest first.
 # An entry starts with its date (year-month-day); gleanly news uses the dates to tell what is new.
 
+2027-01-01  version 1.1.0
+  New: globalvoices, stories of Global Voices in full text (CC BY); no key.
+  New: govuk, news of the UK government in full text; no key.
+  New: mediacloud, news headlines and links; needs a free key.
+
 2026-12-30  version 1.0.1
   New: a line says when limit() cut the result short, and resume with a higher limit() carries it on.
   New: openalex has titleabstract, a search of titles and abstracts only.

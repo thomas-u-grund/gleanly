@@ -1,4 +1,4 @@
-*! version 1.0.1  30dec2026  _gly_docs: reviews, speeches, news and documents for gleanly, into the data
+*! version 1.1.0  01jan2027  _gly_docs: reviews, speeches, news and documents for gleanly, into the data
 program define _gly_docs, rclass
     version 17.0
     syntax name(name=platform id="platform") [, ACCount(string) HASHtag(string) SEARch(string) THRead(string) ///
@@ -21,7 +21,7 @@ program define _gly_docs, rclass
         if "`platform'" == "`short'" local platform = substr("`long'", 2, .)
     }
     local platforms steam bundestag hansard riksdag manifold
-    local further europarl congress canada austria switzerland norway finland parlamint regulations federalregister ungd manifesto centralbanks petitions gdelt rss openalex crossref arxiv pubmed wikipedia stackexchange github discourse podcast sec courtlistener gutenberg web
+    local further europarl congress canada austria switzerland norway finland parlamint regulations federalregister ungd manifesto centralbanks petitions gdelt rss openalex crossref arxiv pubmed wikipedia stackexchange github discourse podcast sec courtlistener gutenberg web globalvoices govuk mediacloud
     local platforms `platforms' `further'
     if !`: list platform in platforms' {
         display as error "the platform is one of: `platforms' (or keys)"
@@ -61,6 +61,9 @@ program define _gly_docs, rclass
     local offered_courtlistener search
     local offered_gutenberg search book
     local offered_web url file
+    local offered_globalvoices latest search
+    local offered_govuk latest search
+    local offered_mediacloud search
 
     if `sitting' < 0 | `sittings' < 1 {
         display as error "sitting() and sittings() are positive numbers"
@@ -320,7 +323,7 @@ program define _gly_docs, rclass
         label variable rating "rating given with a review"
         * some sources group by something other than a party: that goes into category, party stays empty
         quietly generate str1 category = ""
-        if inlist("`platform'", "federalregister", "gdelt", "regulations", "pubmed", "openalex", "crossref", "arxiv") | "`platform'" == "courtlistener" {
+        if inlist("`platform'", "federalregister", "gdelt", "regulations", "pubmed", "openalex", "crossref", "arxiv") | inlist("`platform'", "govuk") | "`platform'" == "courtlistener" {
             quietly replace category = party
             quietly replace party = ""
         }
@@ -975,6 +978,79 @@ program define _gly_doc_further, rclass
             if `total' >= `limit' continue, break
         }
     }
+    else if "`platform'" == "globalvoices" {
+        * the feed, not the other interface of the site: only the feed names the authors, which the licence asks for
+        local lang = lower(cond("`language'" == "", "en", "`language'"))
+        if !ustrregexm("`lang'", "^[a-z]{2,3}$") {
+            display as error "language() is a code such as es or fr"
+            exit 198
+        }
+        local host = cond("`lang'" == "en", "", "`lang'.") + "globalvoices.org"
+        local first https://`host'/?feed=rss2
+        if "`what'" == "search" local first `first'&s=`enc'
+        local spec items=rss.channel.item;id=guid|link;author=dc:creator;date=pubDate;title=title
+        local spec `spec';text=content:encoded|description;url=link;language==`lang'
+        * the site asks for ten seconds between requests
+        local wait = cond(`pause' == 0, 0, max(`pause', 10))
+        local appending 0
+        forvalues pg = 1/200 {
+            _gly_doc_page, url("`first'&paged=`pg'") kind(map.globalvoices) server("`spec'") append(`appending') ///
+                n(`++n') platform(`platform') page(`page') csv(`csv') pause(`wait') keyfile(`"`keyfile'"')
+            local appending 1
+            local got = r(N)
+            * the feed cannot be asked for a period: count what falls inside, stop when the pages are older
+            tempname seen
+            frame create `seen'
+            frame `seen' {
+                quietly import delimited using `"`csv'"', clear varnames(1) case(preserve) encoding(utf-8) ///
+                    bindquote(strict) maxquotedrows(unlimited) stringcols(_all)
+                quietly generate double d = date(substr(date, 1, 10), "YMD")
+                quietly count if (d >= real("`since'") | "`since'" == "") & (d <= real("`until'") | "`until'" == "")
+                local inside = r(N)
+                local older 0
+                if "`since'" != "" {
+                    quietly count if d >= `since' & _n > _N - `got'
+                    local older = !r(N)
+                }
+            }
+            frame drop `seen'
+            if `inside' >= `limit' global GLY_CUT 1
+            if `got' < 15 | `inside' >= `limit' | `older' continue, break
+        }
+    }
+    else if "`platform'" == "govuk" {
+        local api https://www.gov.uk/api/search.json?order=-public_timestamp&fields=link&count=50
+        foreach type in press_release news_story speech written_statement {
+            local api `api'&filter_content_store_document_type=`type'
+        }
+        if "`what'" == "search" local api `api'&q=`enc'
+        local period
+        if "`day1'" != "" local period from:`day1'
+        if "`day2'" != "" local period `period'`=cond("`period'" != "", ",", "")'to:`day2'
+        if "`period'" != "" local api `api'&filter_public_timestamp=`period'
+        local spec items=.;id=content_id;author=links.organisations.title;date=public_updated_at|first_published_at;title=title
+        local spec `spec';text=details.body|description;url=https://www.gov.uk{base_path};language=locale;party=document_type
+        local appending 0
+        local total 0
+        local start 0
+        while 1 {
+            _gly_doc_page, url("`api'&start=`start'") kind(map.govuk) server("items=none;more=results.link") ///
+                append(`appending') n(`++n') `common'
+            local appending 1
+            local links `r(more)'
+            local listed : word count `links'
+            foreach link of local links {
+                if `total' >= `limit' continue, break
+                if substr("`link'", 1, 1) != "/" continue
+                _gly_doc_page, url("https://www.gov.uk/api/content`link'") kind(map.govuk) server("`spec'") append(1) ///
+                    n(`++n') `common'
+                local total = `total' + r(new)
+            }
+            if `total' >= `limit' global GLY_CUT 1
+            local start = `start' + 50
+            if `listed' < 50 | `total' >= `limit' | `start' >= 10000 continue, break
+        }
+    }
     else {
         * ---- sources read page by page from one address
         local service
@@ -1029,6 +1105,18 @@ program define _gly_doc_further, rclass
             if "`day1'" != "" local first `first'&startdatetime=`=subinstr("`day1'", "-", "", .)'000000
             if "`day2'" != "" local first `first'&enddatetime=`=subinstr("`day2'", "-", "", .)'235959
             local spec items=articles;id=url;author=domain;date=seendate;title=title;text=title;url=url;language=language;party=sourcecountry
+        }
+        if "`platform'" == "mediacloud" {
+            local from30 = cond("`day1'" != "", "`day1'", string(date(c(current_date), "DMY") - 30, "%tdCCYY-NN-DD"))
+            local today = cond("`day2'" != "", "`day2'", string(date(c(current_date), "DMY"), "%tdCCYY-NN-DD"))
+            local first https://search.mediacloud.org/api/search/story-list?q=`enc'&start=`from30'&end=`today'&platform=onlinenews-mediacloud&page_size=100
+            local spec items=stories;id=id|url;author=media_name;date=publish_date;title=title;text=title;url=url
+            local spec `spec';language=language;next=pagination_token
+            local paging token
+            local param pagination_token
+            local service mediacloud
+            * the service allows two requests a minute
+            local common platform(`platform') page(`page') csv(`csv') pause(`=cond(`pause' == 0, 0, max(`pause', 30))') keyfile(`"`keyfile'"')
         }
         if "`platform'" == "rss" {
             local first `value'
@@ -1466,6 +1554,7 @@ void _gly_curlfile(string scalar cfg, string scalar url, string scalar dest, str
     else if (service == "courtlistener") home = "https://www.courtlistener.com/"
     else if (service == "github") home = "https://api.github.com/"
     else if (service == "openalex") home = "https://api.openalex.org/"
+    else if (service == "mediacloud") home = "https://search.mediacloud.org/"
     else if (service == "sec") home = ("https://data.sec.gov/", "https://www.sec.gov/")
     else home = "https://"
     // a key goes to the service it belongs to and nowhere else (this computer is accepted, for tests)
@@ -1474,7 +1563,7 @@ void _gly_curlfile(string scalar cfg, string scalar url, string scalar dest, str
     if (!ok) _error("the " + service + " key is only sent to " + home[1])
     if (service == "datagov" | service == "manifesto") address = address + (strpos(address, "?") ? "&" : "?") + "api_key=" + key
     if (service == "openalex") address = address + (strpos(address, "?") ? "&" : "?") + "api_key=" + key
-    if (service == "courtlistener") header = "Authorization: Token " + key
+    if (service == "courtlistener" | service == "mediacloud") header = "Authorization: Token " + key
     if (service == "github") header = "Authorization: Bearer " + key
     if (service == "sec") agent = "gleanly " + key
     if (service == "web") body = st_global("GLY_POST")
