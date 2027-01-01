@@ -367,9 +367,16 @@ Checked 29 December 2026. Screens and names of buttons change. Sources: {browse 
 {bf:Examples}{p_end}
 {phang2}Questions matching words:{p_end}
 {phang}{cmd:. gleanly stackexchange, search(text analysis) site(stackoverflow) limit(5) pseudonymize clear}{p_end}
+{phang2}Questions about Apple products (Ask Different):{p_end}
+{phang}{cmd:. gleanly stackexchange, search(battery) site(apple) limit(5) pseudonymize clear}{p_end}
 
 {pstd}
-{bf:Limits and things to know.} A daily quota per internet address without a key. site names the Stack Exchange site; the default is stackoverflow.{p_end}
+{bf:Limits and things to know.} A daily quota per internet address without a key. site names the Stack Exchange site; the default is stackoverflow. There are many others, such as apple (Ask Different: Apple products), askubuntu, superuser, academia, politics and stats.{p_end}
+
+{pstd}
+{bf:Where to find sites}{p_end}
+{phang2}The list of all Stack Exchange sites. {browse "https://stackexchange.com/sites"}{p_end}
+{phang2}The name of a site is usually the first part of its address: apple for apple.stackexchange.com, askubuntu for askubuntu.com.{p_end}
 
 {pstd}
 {bf:Terms.} Contributions are licensed CC BY-SA: name source and author if you reproduce them.{p_end}
@@ -418,7 +425,13 @@ The software behind many support and community forums. One observation is one po
 {phang}{cmd:. gleanly discourse, latest server(discourse.julialang.org) limit(5) pseudonymize clear}{p_end}
 
 {pstd}
-{bf:Limits and things to know.} At most 50 pages of a topic. The example asks the Julia forum, whose users' posts are under CC BY-SA 4.0 (discourse.julialang.org/tos). Quotations of others are part of the text.{p_end}
+{bf:Limits and things to know.} At most 50 pages of a topic. Forums whose terms put posts under an open licence (read on 1 January 2027): discourse.julialang.org (CC BY-SA 4.0; posts after 6 March 2020), users.rust-lang.org (MIT and Apache 2.0; posts from 17 July 2020) and discussion.fedoraproject.org (CC BY-SA 4.0 unless a post says otherwise). For non-commercial use only: discuss.python.org and forum.posit.co (CC BY-NC-SA 3.0), and the older posts of the Julia and Rust forums. Name the authors and link to the posts. Terms change, so read them again before a study. An open licence does not lift data protection duties. Quotations of others are part of the text.{p_end}
+
+{pstd}
+{bf:Where to find forums}{p_end}
+{phang2}Discourse's own directory of communities (not every forum is in it). {browse "https://discover.discourse.org"}{p_end}
+{phang2}To test a forum you know, add /latest.json to its address. If you get a page of data, it is very likely Discourse.{p_end}
+{phang2}Then read its terms, usually at /tos on its address. A forum being listed or readable does not mean collecting is allowed.{p_end}
 
 {pstd}
 {bf:Terms.} Set by each forum. Some forbid automated access (the terms of meta.discourse.org do, except for search engines). Ask the operator first.{p_end}

@@ -439,6 +439,16 @@
   "mode": "live",
   "ok": true
  },
+ "se_apple.r": {
+  "date": "1 January 2027",
+  "mode": "live",
+  "ok": true
+ },
+ "se_apple.stata": {
+  "date": "1 January 2027",
+  "mode": "live",
+  "ok": true
+ },
  "se_search.r": {
   "date": "29 December 2026",
   "mode": "live",

@@ -87,11 +87,12 @@ S("github", "GitHub", G, "an issue or pull request, or one comment on it", "What
   terms="The acceptable use policy allows research on public, non-personal information if the publications are open access. Read it.",
   limits="Without a token 60 requests an hour.", url="https://docs.github.com")
 S("stackexchange", "Stack Exchange", G, "a question, an answer or a comment", "Question-and-answer sites such as Stack Overflow.",
-  [ex("se_search", "Questions matching words", '"stackexchange", search = "text analysis", site = "stackoverflow", limit = 5, pseudonymize = TRUE', "stackexchange, search(text analysis) site(stackoverflow) limit(5) pseudonymize")],
+  [ex("se_search", "Questions matching words", '"stackexchange", search = "text analysis", site = "stackoverflow", limit = 5, pseudonymize = TRUE', "stackexchange, search(text analysis) site(stackoverflow) limit(5) pseudonymize"),
+   ex("se_apple", "Questions about Apple products (Ask Different)", '"stackexchange", search = "battery", site = "apple", limit = 5, pseudonymize = TRUE', "stackexchange, search(battery) site(apple) limit(5) pseudonymize")],
   [("search", "questions only"), ("thread", "a question with answers and the comments under both")],
   key=K("stackexchange", "Optional, raises the daily limit.", ["Register an application at stackapps.com.", "Put its key after stackexchange = ."]),
   terms="Contributions are licensed CC BY-SA: name source and author if you reproduce them.", limits="A daily quota per internet address without a key.",
-  notes="site names the Stack Exchange site; the default is stackoverflow.", url="https://api.stackexchange.com")
+  notes="site names the Stack Exchange site; the default is stackoverflow. There are many others, such as apple (Ask Different: Apple products), askubuntu, superuser, academia, politics and stats.", url="https://api.stackexchange.com")
 S("wikipedia", "Wikipedia", G, "a signed comment on a talk page, or a revision", "Talk pages, page histories and the edits of users.",
   [ex("wiki_talk", "The talk page of an article", '"wikipedia", thread = "Sociology", limit = 10, pseudonymize = TRUE', "wikipedia, thread(Sociology) limit(10) pseudonymize", cols=("date", "author", "text")),
    ex("wiki_history", "The revisions of an article", '"wikipedia", history = "Sociology", limit = 5, pseudonymize = TRUE', "wikipedia, history(Sociology) limit(5) pseudonymize")],
@@ -103,7 +104,7 @@ S("discourse", "Discourse forums", G, "one post in a topic", "The software behin
   [ex("discourse_latest", "The latest topics of a forum", '"discourse", latest = TRUE, server = "discourse.julialang.org", limit = 5, pseudonymize = TRUE', "discourse, latest server(discourse.julialang.org) limit(5) pseudonymize")],
   [("latest", "recent topics of the forum named in server"), ("thread", "one topic (link)")],
   terms="Set by each forum. Some forbid automated access (the terms of meta.discourse.org do, except for search engines). Ask the operator first.",
-  limits="At most 50 pages of a topic.", notes="The example asks the Julia forum, whose users' posts are under CC BY-SA 4.0 (discourse.julialang.org/tos). Quotations of others are part of the text.", url="https://www.discourse.org")
+  limits="At most 50 pages of a topic.", notes="Forums whose terms put posts under an open licence (read on 1 January 2027): discourse.julialang.org (CC BY-SA 4.0; posts after 6 March 2020), users.rust-lang.org (MIT and Apache 2.0; posts from 17 July 2020) and discussion.fedoraproject.org (CC BY-SA 4.0 unless a post says otherwise). For non-commercial use only: discuss.python.org and forum.posit.co (CC BY-NC-SA 3.0), and the older posts of the Julia and Rust forums. Name the authors and link to the posts. Terms change, so read them again before a study. An open licence does not lift data protection duties. Quotations of others are part of the text.", url="https://www.discourse.org")
 S("podcast", "Podcast transcripts", G, "one turn or segment of a transcript", "Transcripts that a podcast feed offers in its podcast:transcript entries.",
   [ex("podcast_feed", "Transcripts from a feed", '"podcast", feed = "https://feeds.jupiterbroadcasting.com/lup", limit = 3, pseudonymize = TRUE', "podcast, feed(https://feeds.jupiterbroadcasting.com/lup) limit(3) pseudonymize")],
   [("feed", "address of the podcast's RSS feed")], terms="The transcripts belong to their publishers.", limits="limit is the number of rows (turns or segments) kept; no more episodes than that are read.",
@@ -259,3 +260,14 @@ S("web", "Web pages", G, "a web page", "The text of pages whose addresses you gi
   terms="You are responsible for keeping to the terms of each site, to copyright, and to data protection law for any personal data in the pages.",
   limits="At least 1 second between requests to one site; robots.txt is obeyed. Pages over 20 MB are not read.",
   notes="One row per address, also for pages that could not be read: status is what the site answered and problem says why there is no text. Menus, scripts and footers are removed by simple rules, so compare some texts with their pages. Pages that build their text with JavaScript give little; PDF files are not read.")
+
+# where to find more forums and sites, for the sources that read many: (what to do, address or "")
+FIND = {
+    "discourse": ("Where to find forums", [
+        ("Discourse's own directory of communities (not every forum is in it).", "https://discover.discourse.org"),
+        ("To test a forum you know, add /latest.json to its address. If you get a page of data, it is very likely Discourse.", ""),
+        ("Then read its terms, usually at /tos on its address. A forum being listed or readable does not mean collecting is allowed.", "")]),
+    "stackexchange": ("Where to find sites", [
+        ("The list of all Stack Exchange sites.", "https://stackexchange.com/sites"),
+        ("The name of a site is usually the first part of its address: apple for apple.stackexchange.com, askubuntu for askubuntu.com.", "")]),
+}
