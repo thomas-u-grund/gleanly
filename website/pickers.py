@@ -103,7 +103,6 @@ PICK = {
         links=[("Discourse's own directory of forums (not every forum is in it)", "https://discover.discourse.org")],
         more=["One conversation only: open it in your browser, copy the whole address and use thread instead of latest. In R: gleanly(\"discourse\", thread = \"paste the address here\"). In Stata: gleanly discourse, thread(paste the address here) clear. No server is needed then.",
               "latest means the conversations with recent activity, with all their posts from the beginning, and including the notes a forum keeps pinned on top. So old posts appear too. Use a larger limit to get more.",
-              "There is no search by word. Collect the latest and keep the rows you want. In R: d[grepl(\"plot\", d$text, ignore.case = TRUE), ]. In Stata: keep if strpos(lower(text), \"plot\").",
               "The licences above are for posts from about 2020 on (Julia: after 6 March 2020; Rust: from 17 July 2020); older ones there are for non-commercial use. Name the authors, and keep the url column if you need to link to posts (pseudonymize = TRUE removes it)."]),
     "stackexchange": dict(
         change="Change two things: site (which website) and search (the words you look for).",
@@ -117,7 +116,7 @@ PICK = {
               "Without site, Stack Overflow (programming) is searched."]),
     "mastodon": dict(
         change="Change the server and the hashtag. A hashtag is written without the # sign.",
-        choices=[_masto("mastodon.social"), _masto("fosstodon.org")],
+        choices=[],
         where=["The server is the address of the Mastodon website you look at, such as mastodon.social.",
                "An account is written as name@server, and you find it under the person's display name."],
         links=[("A list of servers", "https://joinmastodon.org/servers")],
@@ -130,24 +129,23 @@ PICK = {
         links=[("Find communities", "https://lemmyverse.net/communities")], more=[]),
     "github": dict(
         change="Change the project, written as owner/name.",
-        choices=[_gh("quanteda/quanteda"), _gh("tidyverse/ggplot2")],
+        choices=[],
         where=["Open the project on GitHub. An address such as https://github.com/tidyverse/ggplot2 means tidyverse/ggplot2."],
         links=[("Search for projects", "https://github.com/search?type=repositories")], more=[]),
     "wikipedia": dict(
         change="Change the title of the article, written as it appears in the address.",
-        choices=[_c("The talk page of Climate change", '"wikipedia", thread = "Climate change", limit = 50', "wikipedia, thread(Climate change) limit(50)")],
+        choices=[],
         where=["Open the article on Wikipedia and use its title. The discussion is what you see under the tab Talk."], links=[],
         more=["history instead of thread gives the changes made to the article."]),
     "rss": dict(
         change="Change the address of the feed.",
-        choices=[_feed("Hacker News front page", "https://hnrss.org/frontpage"), _feed("NASA news releases", "https://www.nasa.gov/news-release/feed/"),
-                 _feed("Global Voices", "https://globalvoices.org/feed/")],
+        choices=[],
         where=["On the website, look for a link called RSS, Feed or Subscribe, or an orange symbol. Copy the address of that link.",
                "If you find none, try the address of the site followed by /feed or /rss."], links=[],
         more=["A feed holds only the newest items. Collect again and again with saving and update to build a longer series."]),
     "steam": dict(
         change="Change the number of the game after product.",
-        choices=[_steam("Portal 2", "620"), _steam("Stardew Valley", "413150")],
+        choices=[],
         where=["Open the game in the Steam shop. In an address such as https://store.steampowered.com/app/620/Portal_2/ the number is 620."],
         links=[("Steam shop", "https://store.steampowered.com")], more=[]),
     "bluesky": dict(
@@ -166,51 +164,3 @@ PICK = {
         where=["Open a question on Manifold and copy the address from the address bar."],
         links=[("Manifold", "https://manifold.markets")], more=[]),
 }
-
-# ---------------------------------------------------------------- parliaments: a period with since and until
-# Not every parliament can be asked for a period. Each entry says how far back its command reaches.
-
-DATES = "since is the first day and until the last day you want, written year-month-day, such as 2026-12-01. You can give only one of them."
-
-
-def _period(source, label, r="", st="", since="2026-12-01", until="2026-12-31"):
-    return _c(label, '"%s", %s, since = "%s", until = "%s"' % (source, r or "latest = TRUE", since, until),
-              "%s, %s since(%s) until(%s)" % (source, st or "latest", since, until))
-
-
-def _parl(choice, reach, *more, tried=True):
-    note = [] if tried else ["We could not try this command against the service for this page."]
-    return dict(change="Choose a period with since and until. " + DATES, choices=[choice], where=[], links=[],
-                more=[reach] + list(more) + note)
-
-
-_NEWEST = "An older period: this source starts from the newest sitting day and goes back sittings days (1 if you say nothing), then keeps what falls in your period. To reach further back, use a larger number for sittings."
-
-PICK.update({
-    "hansard": _parl(_period("hansard", "What was said about housing in March 2024", 'search = "housing", limit = 100', "search(housing) limit(100)",
-                             "2024-03-01", "2024-03-31"),
-                     "Any period can be asked for: the dates are sent to Parliament.",
-                     "Speeches come newest first, so with a small limit you get the end of your period. Use a larger limit to get all of it."),
-    "bundestag": _parl(_period("bundestag", "The sittings of December 2026", "latest = TRUE, sittings = 5, limit = 5000", "latest sittings(5) limit(5000)"),
-                       _NEWEST, "term picks an earlier parliament (term = 20 is 2021 to 2025)."),
-    "riksdag": _parl(_period("riksdag", "Speeches of December 2026", "latest = TRUE, limit = 100", "latest limit(100)"),
-                     "Only recent periods: the newest speeches are fetched, as many as limit says (100 here, at most 1,000), and then those in your period are kept. An older period gives nothing.",
-                     "Every speech is a request of its own: 100 take a few minutes, and a larger limit takes much longer."),
-    "europarl": _parl(_period("europarl", "Sittings of December 2026", "latest = TRUE, year = 2026, sittings = 3", "latest year(2026) sittings(3)"),
-                      "Give the year of your period with year: without it the current year is searched. Of that year, the newest sittings days within your period are read.", tried=False),
-    "congress": _parl(_period("congress", "The first half of December 2026", "latest = TRUE, sittings = 3", "latest sittings(3)", until="2026-12-20"),
-                      "The sitting days within your period are read, newest first, as many as sittings says. Without since, the last 60 days are searched.", tried=False),
-    "canada": _parl(_period("canada", "Speeches of December 2026", "latest = TRUE, limit = 1000", "latest limit(1000)"),
-                    "Only recent periods: the newest speeches are fetched, as many as limit says, and then those in your period are kept. For an earlier period, raise limit until it reaches that far back."),
-    "austria": _parl(_period("austria", "Sittings of December 2026", "latest = TRUE, sittings = 5, limit = 100", "latest sittings(5) limit(100)"),
-                     _NEWEST, "Every speech is a request of its own: 100 take a few minutes. For all speeches of the period, raise limit and expect it to take much longer."),
-    "switzerland": _parl(_period("switzerland", "Speeches of December 2026", "latest = TRUE, limit = 1000", "latest limit(1000)"),
-                         "The newest speeches are fetched, as many as limit says, and then those in your period are kept. For an earlier period, raise limit until it reaches that far back.", tried=False),
-    "norway": _parl(_period("norway", "Sittings of December 2026", "latest = TRUE, sittings = 10, limit = 2000", "latest sittings(10) limit(2000)"),
-                    _NEWEST, "Only the current parliamentary session, which begins in October, is read."),
-    "finland": _parl(_period("finland", "Sittings of December 2026", "latest = TRUE, year = 2026, sittings = 5, limit = 2000", "latest year(2026) sittings(5) limit(2000)"),
-                     _NEWEST, "year picks the year: without it the current year is searched."),
-    "parlamint": _parl(_period("parlamint", "One month from the files", 'folder = "ParlaMint-GB.txt", limit = 100000', "folder(ParlaMint-GB.txt) limit(100000)",
-                               "2021-03-01", "2021-03-31"),
-                       "Any period that is in the files you downloaded.", tried=False),
-})

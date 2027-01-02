@@ -4,6 +4,7 @@ import re
 
 from content import SOURCES, GROUPS
 from pickers import PICK, WHAT
+from settings import FILTER_R, FILTER_ST, NOT, NOT_IN_STATA, SETTINGS, merged, r_args, st_command
 from keyinfo import CHECKED, info
 from pages import BY_ID, suggest_link, report_link, block, code, esc, example, key_template, output, page, status, table
 
@@ -281,30 +282,40 @@ def parts(s, ex, which):
 
 
 def yours(s, main):
-    """What to change in the command, and for the sources where one has to choose: where to find it."""
-    p = PICK.get(s["id"])
+    """What can be changed for this source: each setting as a complete command, and where to find the values."""
+    p = PICK.get(s["id"], {})
+    base, rows, tried = SETTINGS[s["id"]]
     b = '<h2 id="yours">Make it yours</h2>'
-    if p:
+    if p.get("change"):
         b += "<p><b>%s</b></p>" % esc(p["change"])
-    words = [m for m in re.finditer(r'(search|account|hashtag|community|repository|thread|server|site|feed|company|party|book|url|folder|product) = "?([^",]+)"?', main["rargs"])]
-    if words:
-        b += lang("<p>In the command above, replace what stands in the brackets: %s. Keep the brackets.</p>" % ", ".join(
-                      "<code>%s(%s)</code>" % (esc(m.group(1)), esc(m.group(2))) for m in words),
-                  "<p>In the command above, replace what stands between the quotation marks: %s. Keep the quotation marks.</p>" % ", ".join(
-                      '<code>%s = "%s"</code>' % (esc(m.group(1)), esc(m.group(2))) for m in words))
-    if "limit" in main["rargs"]:
-        b += "<p>To get more or fewer texts, change the number after <code>limit</code>.</p>"
-    if not p:
-        return b
-    if p["choices"]:
+
+    def both(args, title=""):
+        no = NOT_IN_STATA.get((s["id"], title))
+        return lang('<p class="note">%s</p>' % esc(no) if no else block("gleanly %s clear" % st_command(s["id"], args), "Stata"),
+                    block("library(gleanly)\nd <- gleanly(%s)\nView(d)" % r_args(s["id"], args), "R"))
+
+    b += "<p>Below is everything you can change for this source. Each block is complete: copy all its lines and paste them.</p>"
+    if base.get("pseudonymize"):
+        b += "<p><code>pseudonymize</code> replaces account names by made-up codes, which protects people. Leave it in unless you have a reason to keep names.</p>"
+    if not tried:
+        b += '<p class="note">We could not try these commands against the service: it needs a key, a login or files, or it did not answer.</p>'
+    b += "<h3>The plain command</h3>" + both(base)
+    for title, note, changes in rows:
+        b += "<h3>%s</h3>%s%s" % (esc(title), "<p>%s</p>" % esc(note) if note else "", both(merged(base, changes), title))
+    if p.get("choices"):
         st = "".join("<p><b>%s</b></p>%s" % (esc(label), block("gleanly %s clear" % cmd, "Stata")) for label, _, cmd in p["choices"])
         r = "".join("<p><b>%s</b></p>%s" % (esc(label), block('library(gleanly)\nd <- gleanly(%s)\nView(d)' % args, "R")) for label, args, _ in p["choices"])
-        b += "<h3>Ready to copy</h3><p>Pick one, copy all its lines and paste them.</p>" + lang(st, r)
-    if p["where"]:
-        b += "<h3>Use another one</h3><ol>%s</ol>" % "".join("<li>%s</li>" % esc(x) for x in p["where"])
-    if p["links"]:
+        b += "<h3>Ready-made choices</h3>" + lang(st, r)
+    if not any("search" in changes for _, _, changes in rows) and "search" not in base and s["id"] not in ("web", "manifesto", "sec", "gutenberg"):
+        b += ("<h3>Keep only texts with a word</h3><p>This source cannot be asked for a word. Collect first, then keep the rows you want:</p>"
+              + lang(block(FILTER_ST, "Stata"), block(FILTER_R, "R")))
+    if s["id"] in NOT:
+        b += "<p>%s</p>" % esc(NOT[s["id"]])
+    if p.get("where"):
+        b += "<h3>Where to find your own value</h3><ol>%s</ol>" % "".join("<li>%s</li>" % esc(x) for x in p["where"])
+    if p.get("links"):
         b += "<ul>%s</ul>" % "".join('<li><a href="%s">%s</a></li>' % (u, esc(t)) for t, u in p["links"])
-    if p["more"]:
+    if p.get("more"):
         b += "<h3>Good to know</h3><ul>%s</ul>" % "".join("<li>%s</li>" % esc(x) for x in p["more"])
     return b
 
