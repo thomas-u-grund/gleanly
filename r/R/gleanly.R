@@ -145,6 +145,7 @@ gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search
   if ((!is.null(limit) && !number(limit)) || !number(pause) || !number(maxtime))
     gly_stop("limit, pause and maxtime are numbers, for example limit = 10 (without quotation marks).")
   if ((!is.null(limit) && limit < 1) || pause < 0 || maxtime < 0) gly_stop("limit must be 1 or more; pause and maxtime cannot be negative.")
+  if (!is.null(limit) && limit != round(limit)) gly_stop("limit is a whole number, for example limit = 10.")
   if (titleabstract && platform != "openalex") gly_stop("titleabstract goes with openalex.")
   asked_limit <- limit
   since <- parse_day(since, "since"); until <- parse_day(until, "until")
@@ -167,6 +168,11 @@ gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search
     repository = repository, history = history, product = product, party = party,
     company = company, folder = folder, sitting = sitting, book = book, url = url, file = file)
   targets <- targets[!vapply(targets, is.null, TRUE)]
+  # books, pages, files and programmes may be several; everything else is one thing at a time
+  for (f in setdiff(names(targets), c("book", "url", "file", "party"))) {
+    if (length(targets[[f]]) != 1) gly_stop("give one ", f, " at a time. For several, collect each and join them with append.")
+    if (is.character(targets[[f]]) && !nzchar(trimws(targets[[f]]))) gly_stop(f, " is empty: say what to collect.")
+  }
   for (f in names(flags)[flags]) targets[[f]] <- TRUE
 
   # the arguments of this call, to repeat it (gly_update); keys are never among them
@@ -233,6 +239,7 @@ gleanly <- function(source, account = NULL, author = NULL, thread = NULL, search
     if (nzchar(house)) {
       house <- paste0(toupper(substr(house, 1, 1)), tolower(substring(house, 2)))
       if (platform == "hansard" && !house %in% c("Commons", "Lords")) gly_stop("house is commons or lords")
+      if (platform == "austria" && !house %in% c("Nr", "Br")) gly_stop("house is nr or br")
     }
     if (sittings < 1 || (!is.null(sitting) && sitting < 1)) gly_stop("sitting and sittings are positive numbers")
     cache <- file.path(dir, "answers")

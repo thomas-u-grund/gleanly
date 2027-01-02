@@ -71,6 +71,8 @@ doc_get <- function(s, url, service = "", post = NULL, dest = s$page) {
   if (!is.null(kept) && file.exists(kept)) { file.copy(kept, dest); return(invisible(TRUE)) }
   res <- fetch_to(url, dest, s$n, s$platform, service = if (nzchar(key)) service else "", key = key, post = post, tries = 1)
   if (!res$ok) {
+    if (s$platform == "wikipedia" && identical(as.integer(res$status), 404L))
+      gly_stop("there is no talk page with this title. Check the spelling; an article may also have no talk page yet.")
     stop(structure(class = c("gly_fetch_error", "error", "condition"), list(call = NULL, message = paste0(
       "gleanly: ", host_of(url), " did not answer", if (res$status) paste0(" (status ", res$status, ")"),
       ": check the name or address asked for, the key if one is used, and the connection; a server also refuses when asked too often (try later, or a longer pause)."))))
@@ -84,12 +86,16 @@ doc_page <- function(s, url, kind, server = "", append = FALSE, service = "", po
   kept <- cache_file(url, post)
   if (s$n > 0 && s$pause > 0 && (is.null(kept) || !file.exists(kept))) Sys.sleep(s$pause)
   doc_get(s, url, service, post)
-  res <- gly_parse_cpp(kind, s$page, csv, enc2utf8(as.character(server)), append)
+  res <- tryCatch(gly_parse_cpp(kind, s$page, csv, enc2utf8(as.character(server)), append), error = function(e) {
+    if (s$platform %in% c("rss", "podcast") && s$n == 1L)
+      gly_stop("the address does not lead to a feed (RSS or Atom). Copy the address of the RSS or Feed link of the site.")
+    stop(e)
+  })
   lines <- strsplit(res$more, "\n", fixed = TRUE)[[1]]
   lines <- sub("\r$", "", lines)
   nxt <- strsplit(res[["next"]], "\n", fixed = TRUE)[[1]]
   list(N = res$rows, new = res$new, nxt = if (length(nxt)) nxt[1] else "", more = lines,
-       words = unlist(strsplit(lines[nzchar(lines)], " +")), csv = csv)
+       words = as.character(unlist(strsplit(lines[nzchar(lines)], " +"))), csv = csv)
 }
 
 # page after page from one address. paging: none; link (next is the address of the following page, after param);
@@ -365,6 +371,8 @@ docs_collect <- function(platform, what, value, limit, pause, sitting, sittings,
              server = paste0(value, "|https://", lang, ".wikipedia.org/wiki/Talk:", enc))
   } else if (platform == "discourse") {
     server <- sub("/$", "", sub("^https?://", "", tolower(server)))
+    # an address copied from the browser
+    server <- sub("/(latest|top|categories|c/.*|t/.*)(\\.json)?$", "", server)
     if (what == "thread") {
       if (length(m <- re_first("^https?://([^/]+)/t/(.*/)?([0-9]+)", value))) { server <- m[2]; value <- m[4] }
       else value <- sub("^.*/", "", value)

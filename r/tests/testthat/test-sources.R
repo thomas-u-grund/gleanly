@@ -115,3 +115,15 @@ test_that("German and French talk pages are read, with their time zones", {
   expect_equal(substr(d$date, 1, 16), c("2026-03-03T09:15", "2025-10-04T10:30", "2023-12-11T10:46"))
   expect_equal(d$text, c("Stimmt das?", "Ja.", "Vraiment ?"))
 })
+
+test_that("mistakes in what is asked for are named", {
+  expect_error(gleanly("hackernews", account = c("a", "b")), "one account at a time")
+  expect_error(gleanly("hackernews", search = " "), "search is empty")
+  expect_error(gleanly("hackernews", search = "a", limit = 2.5), "whole number")
+  expect_error(gleanly("austria", latest = TRUE, house = "upper"), "house is nr or br")
+})
+
+test_that("a search on GOV.UK that finds nothing gives an empty table", {
+  made_mock(govuk_1.json = '{"results": []}')
+  expect_equal(nrow(get_text("govuk", search = "x")), 0)
+})

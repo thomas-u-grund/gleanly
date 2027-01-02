@@ -1,3 +1,10 @@
+# gleanly 1.1.2
+
+* `govuk` no longer stops with an error when a word finds nothing.
+* Clear messages for several accounts at once, a mistyped `house` in `austria`, an address that is no feed, a missing
+  Wikipedia page, an empty search and a `limit` that is not a whole number.
+* `discourse` accepts a forum address copied from the browser.
+
 # gleanly 1.1.1
 
 * `wikipedia` reads German and French talk pages.
