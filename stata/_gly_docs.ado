@@ -1,4 +1,4 @@
-*! version 1.1.1  02jan2027  _gly_docs: reviews, speeches, news and documents for gleanly, into the data
+*! version 1.1.2  02jan2027  _gly_docs: reviews, speeches, news and documents for gleanly, into the data
 program define _gly_docs, rclass
     version 17.0
     syntax name(name=platform id="platform") [, ACCount(string) HASHtag(string) SEARch(string) THRead(string) ///
@@ -95,6 +95,10 @@ program define _gly_docs, rclass
         local house = proper("`house'")
         if "`platform'" == "hansard" & !inlist("`house'", "Commons", "Lords") {
             display as error "house() is commons or lords"
+            exit 198
+        }
+        if "`platform'" == "austria" & !inlist("`house'", "Nr", "Br") {
+            display as error "house() is nr or br"
             exit 198
         }
     }
@@ -462,6 +466,10 @@ program define _gly_doc_fetch
     local rc = _rc
     if `rc' {
         if `rc' == 1 exit 1
+        if "`platform'" == "wikipedia" {
+            display as error "no talk page with this title could be read. Check the spelling; an article may also have no talk page yet."
+            exit 677
+        }
         mata: st_local("host", _gly_host(st_local("url")))
         display as error "`host' did not answer: check the name or address asked for, the key if one is used, and the connection;"
         display as error "a server also refuses when asked too often (try later, or a longer pause())"
@@ -482,8 +490,15 @@ program define _gly_doc_page, rclass
     global GLY_IN : copy local page
     global GLY_OUT : copy local csv
     global GLY_SERVER : copy local server
-    capture noisily _gly_posts `kind' `append'
-    local rc = _rc
+    if inlist("`platform'", "rss", "podcast") & `n' == 1 {
+        capture _gly_posts `kind' `append'
+        local rc = _rc
+        if `rc' > 1 display as error "the address does not lead to a feed (RSS or Atom). Copy the address of the RSS or Feed link of the site."
+    }
+    else {
+        capture noisily _gly_posts `kind' `append'
+        local rc = _rc
+    }
     macro drop GLY_IN GLY_OUT GLY_SERVER
     if `rc' exit `rc'
     return scalar N = scalar(_gly_n)
@@ -977,6 +992,8 @@ program define _gly_doc_further, rclass
     }
     else if "`platform'" == "discourse" {
         local server = regexr(regexr(lower("`server'"), "^https?://", ""), "/$", "")
+        * an address copied from the browser
+        local server = regexr("`server'", "/(latest|top|categories|c/.*|t/.*)(\.json)?$", "")
         if "`what'" == "thread" & regexm(`"`value'"', "^https?://([^/]+)/t/(.*/)?([0-9]+)") {
             local server = regexs(1)
             local value = regexs(3)

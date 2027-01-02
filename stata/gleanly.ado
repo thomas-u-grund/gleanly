@@ -1,13 +1,13 @@
-*! version 1.1.1  02jan2027  gleanly: collect posts, comments, reviews, speeches, news and documents from public sources into Stata
+*! version 1.1.2  02jan2027  gleanly: collect posts, comments, reviews, speeches, news and documents from public sources into Stata
 * Copyright (C) 2026 Thomas Grund. GPL-3 or later; see COPYING.exception.
 program define gleanly, rclass
     version 17.0
     gettoken sub rest : 0, parse(" ,")
     local sub = lower(`"`sub'"')
     if inlist(`"`sub'"', "", "version") {
-        display as text "gleanly version " as result "1.1.1" as text " (02jan2027)"
+        display as text "gleanly version " as result "1.1.2" as text " (02jan2027)"
         if `"`sub'"' == "" display as text "see {help gleanly}"
-        return local version "1.1.1"
+        return local version "1.1.2"
         return local date "28dec2026"
         exit
     }
@@ -476,7 +476,7 @@ program define _gly_docjob
     file write `f' "state=done" _n
     file write `f' "limit=`limit'" _n
     file write `f' "updated=`c(current_date)' `c(current_time)'" _n
-    file write `f' "gleanly=1.1.1" _n
+    file write `f' "gleanly=1.1.2" _n
     file close `f'
 end
 
@@ -654,6 +654,12 @@ program _gly_collect, rclass
 			di as err "{p 0 0 2}gleanly `platform' needs exactly one of `needs'. See {help gleanly##options:help gleanly}.{p_end}"
 		}
 		exit 198
+	}
+	if "`platform'" != "wikipedia" & inlist("`what'", "account", "hashtag", "community", "repository", "followers", "following") {
+		if strpos(strtrim(`"`value'"'), " ") {
+			di as err "give one `what'() at a time. For several, collect each and join them with append."
+			exit 198
+		}
 	}
 	if "`update'" != "" & "`resume'" != "" {
 		di as err "update and resume are different: resume continues a stopped job, update fetches what is new since the last collection."
@@ -1348,7 +1354,7 @@ program _gly_jobwrite
 	file write `fh' `"updflags=`updflags'"' _n
 	file write `fh' `"firstrun=`firstrun'"' _n
 	if "`part'" != "" file write `fh' "part=`part'" _n
-	file write `fh' "gleanly=1.1.1" _n
+	file write `fh' "gleanly=1.1.2" _n
 	file close `fh'
 end
 

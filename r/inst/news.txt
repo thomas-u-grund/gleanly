@@ -1,6 +1,11 @@
 # What changed in gleanly: sources added, changed or removed. Newest first.
 # An entry starts with its date (year-month-day); gleanly news uses the dates to tell what is new.
 
+2027-01-02  version 1.1.2
+  Fixed: govuk in R no longer crashes when a word finds nothing.
+  Fixed: a clear message for two accounts at once, a mistyped house() in austria, a page that is no feed and a missing wikipedia page.
+  Fixed: discourse accepts a forum address copied from the browser.
+
 2027-01-02  version 1.1.1
   Fixed: wikipedia reads German and French talk pages.
   Fixed: austria accepts house(br) in Stata.

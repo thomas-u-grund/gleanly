@@ -275,7 +275,7 @@ def write_page(name, title, body, toc):
 <title>%s - gleanly</title><meta property="og:type" content="website"><meta property="og:site_name" content="gleanly"><meta property="og:title" content="%s"><meta property="og:description" content="Collect texts from the web as data: posts, comments, reviews, speeches, documents and abstracts, in R."><meta property="og:image" content="https://thomas-u-grund.github.io/gleanly/img/card-r.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="627"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="%sstyle.css?v=10"><link rel="icon" type="image/png" sizes="32x32" href="%simg/favicon-32.png"><link rel="apple-touch-icon" href="%simg/favicon-180.png">
 <script>(function(){var l=null;try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("gly-lang2")}catch(e){}document.documentElement.dataset.lang=l==="st"?"st":"r"})()</script></head>
 <body>
-<header class="top"><a class="brand" href="%sindex.html">%s<span>gleanly</span></a><a class="gh" href="https://github.com/thomas-u-grund/gleanly" aria-label="Source code on GitHub" title="Source code on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a><div class="switch"><button type="button" data-set="st" class="lang-r">Stata version</button><button type="button" data-set="r" class="lang-st">Back to R</button></div><button class="menu" aria-expanded="false">Menu</button></header>
+<header class="top"><a class="brand" href="%sindex.html">%s<span>gleanly</span></a><a class="gh" href="https://github.com/thomas-u-grund/gleanly" aria-label="Source code on GitHub" title="Source code on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.26 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a><div class="switch"><button type="button" data-set="st" class="lang-r">Stata version</button><button type="button" data-set="r" class="lang-st">Back to R</button></div><button class="menu" aria-expanded="false">Menu</button></header>
 <div class="frame"><nav class="side">%s</nav>
 <main>
 %s
@@ -439,7 +439,7 @@ It is written by Thomas U. Grund, RWTH Aachen University.</p>
 <p>Missing a platform, archive or database? Say which.</p>
 """ + suggest_link() + """
 <h2 id="cite">Cite</h2>
-<p>Grund, Thomas U. gleanly, version 1.1.1. https://github.com/thomas-u-grund/gleanly</p>
+<p>Grund, Thomas U. gleanly, version 1.1.2. https://github.com/thomas-u-grund/gleanly</p>
 <h2 id="independent">Independent</h2>
 <p>gleanly is not affiliated with or endorsed by any of the services it reads. You are responsible for keeping to their terms, to copyright and to data protection law.</p>
 <p>gleanly sends nothing to its author: requests go from your computer to the service you ask. The author gets only what you choose to send with the report form.</p>
@@ -501,7 +501,7 @@ It is written by Thomas U. Grund, RWTH Aachen University.</p>
 <h1>Licence</h1>
 <p>gleanly is free software under the GNU General Public License, version 3 or later. The Stata package carries an additional permission to combine it with Stata (<code>COPYING.exception</code>). Third-party code keeps its own licence: the JSON library by Niels Lohmann (MIT) and StataCorp's plugin interface files (<code>stata/gleanly_thirdparty.txt</code>).</p>
 <p>The licence covers the software, not the texts you collect: those stay under the terms of their sources and the rights of their authors.</p>
-<p>To cite: Grund, Thomas U. gleanly, version 1.1.1. https://github.com/thomas-u-grund/gleanly</p>
+<p>To cite: Grund, Thomas U. gleanly, version 1.1.2. https://github.com/thomas-u-grund/gleanly</p>
 """)
 
 
