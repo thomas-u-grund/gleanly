@@ -1,4 +1,4 @@
-*! version 1.1.0  01jan2027  _gly_docs: reviews, speeches, news and documents for gleanly, into the data
+*! version 1.1.1  02jan2027  _gly_docs: reviews, speeches, news and documents for gleanly, into the data
 program define _gly_docs, rclass
     version 17.0
     syntax name(name=platform id="platform") [, ACCount(string) HASHtag(string) SEARch(string) THRead(string) ///
@@ -93,7 +93,7 @@ program define _gly_docs, rclass
     }
     if "`house'" != "" {
         local house = proper("`house'")
-        if !inlist("`house'", "Commons", "Lords") {
+        if "`platform'" == "hansard" & !inlist("`house'", "Commons", "Lords") {
             display as error "house() is commons or lords"
             exit 198
         }
@@ -119,6 +119,33 @@ program define _gly_docs, rclass
     * a conversation is collected whole; everything else stops at limit()
     local whole = 0
     if `limit' == -1 local limit = cond(inlist("`platform'", "bundestag", "parlamint", "ungd", "manifesto"), 1000000, 100)
+
+    * notes on what a source does not do, said before collecting
+    local period = "`sinced'`untild'" != ""
+    if `period' & inlist("`platform'", "riksdag", "canada", "switzerland") {
+        display as text "note: only the newest texts are fetched, as many as limit() says, and then those in your period are kept. An older period may give nothing."
+    }
+    if `period' & inlist("`platform'", "bundestag", "europarl", "congress", "austria", "norway", "finland") & "`what'" != "sitting" {
+        display as text "note: your period is looked for only in the sitting days that are read, counted back from the newest. Raise sittings() to reach further back."
+    }
+    if !`period' & "`platform'" == "bundestag" & "`what'" == "search" {
+        display as text "note: the word is looked for only in the sitting days that are read. Raise sittings() to search more of them."
+    }
+    if `period' & "`platform'" == "steam" {
+        display as text "note: Steam sends the reviews it finds most helpful, not the newest, so a period can give few reviews or none."
+    }
+    if `period' & "`platform'" == "rss" {
+        display as text "note: a feed holds only its newest items, so an older period gives nothing."
+    }
+    if `period' & "`platform'" == "pubmed" {
+        display as text "note: PubMed chooses by its own publication date, which can differ from the date shown."
+    }
+    if !`period' & "`platform'" == "discourse" & "`what'" == "latest" {
+        display as text "note: latest means conversations with recent activity, with all their posts, so older posts appear too. since() limits the dates."
+    }
+    if "`platform'" == "wikipedia" & !inlist(lower("`language'"), "", "en", "de", "fr") {
+        display as text "note: comments on talk pages are recognised in English, German and French only."
+    }
 
     local isfurther : list platform in further
     if `isfurther' {
@@ -266,7 +293,17 @@ program define _gly_docs, rclass
         local skip 0
         local stage 1
         while 1 {
-            _gly_doc_page, url(`"`url'"') kind(`kind') server(`"`server'"') append(`appending') n(`++requests') `common'
+            if "`kind'" == "hansard.spoken" & "`skip'" != "0" & "`sinced'`untild'" == "" {
+                capture _gly_doc_page, url(`"`url'"') kind(`kind') server(`"`server'"') append(`appending') n(`++requests') `common'
+                if _rc == 1 exit 1
+                if _rc {
+                    display as text "note: Parliament sends only the first 100 speeches unless you give a first day. For more, add since(2026-01-01), for example."
+                    continue, break
+                }
+            }
+            else {
+                _gly_doc_page, url(`"`url'"') kind(`kind') server(`"`server'"') append(`appending') n(`++requests') `common'
+            }
             local got = r(new)
             local next `"`r(next)'"'
             local appending 1

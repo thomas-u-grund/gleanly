@@ -139,9 +139,29 @@ all_older <- function(path, day) {
 
 roman <- function(n) as.character(utils::as.roman(n))
 
+# what a source does not do, said before collecting (the same notes as in _gly_docs.ado)
+doc_notes <- function(platform, what, period, language) {
+  say <- function(...) gly_say("note: ", ...)
+  if (period && platform %in% c("riksdag", "canada", "switzerland"))
+    say("only the newest texts are fetched, as many as limit says, and then those in your period are kept. An older period may give nothing.")
+  if (period && platform %in% c("bundestag", "europarl", "congress", "austria", "norway", "finland") && what != "sitting")
+    say("your period is looked for only in the sitting days that are read, counted back from the newest. Raise sittings to reach further back.")
+  if (!period && platform == "bundestag" && what == "search")
+    say("the word is looked for only in the sitting days that are read. Raise sittings to search more of them.")
+  if (period && platform == "steam")
+    say("Steam sends the reviews it finds most helpful, not the newest, so a period can give few reviews or none.")
+  if (period && platform == "rss") say("a feed holds only its newest items, so an older period gives nothing.")
+  if (period && platform == "pubmed") say("PubMed chooses by its own publication date, which can differ from the date shown.")
+  if (!period && platform == "discourse" && what == "latest")
+    say("latest means conversations with recent activity, with all their posts, so older posts appear too. since limits the dates.")
+  if (platform == "wikipedia" && !is.null(language) && !tolower(language) %in% c("en", "de", "fr"))
+    say("comments on talk pages are recognised in English, German and French only.")
+}
+
 docs_collect <- function(platform, what, value, limit, pause, sitting, sittings, term, house, since, until, language,
                          server, form, site, year, version, keyfile, titleabstract = FALSE) {
   value <- trimws(value)
+  doc_notes(platform, what, !is.null(since) || !is.null(until), language)
   s <- doc_session(platform, pause, keyfile)
   on.exit(unlink(c(s$page, s$csv, paste0(s$csv, ".ids"))))
   today <- Sys.Date()
@@ -553,7 +573,14 @@ docs_reviews <- function(s, platform, what, value, enc, limit, sitting, sittings
       kind <- "hansard.spoken"
     url <- first; skip <- 0; requests <- 0
     repeat {
-      r <- page(url, kind, server)
+      r <- tryCatch(page(url, kind, server), gly_fetch_error = function(e) {
+        if (requests == 0 || !is.null(since) || !is.null(until)) stop(e)
+        NULL
+      })
+      if (is.null(r)) {
+        gly_say("note: Parliament sends only the first 100 speeches unless you give a first day. For more, add since = \"2026-01-01\", for example.")
+        break
+      }
       # who spoke, by number: kept aside for the parties
       gly_parse_cpp("map.hansard", s$page, s$who, "items=Results;id=ContributionExtId;author=MemberId", requests > 0)
       requests <- requests + 1

@@ -1,3 +1,9 @@
+# gleanly 1.1.1
+
+* `wikipedia` reads German and French talk pages.
+* `hansard` no longer fails above 100 speeches without `since`: it keeps the first 100 and says so.
+* A note says when a source cannot do what was asked, for example reach an older period.
+
 # gleanly 1.1.0
 
 * New sources: `globalvoices` (stories, CC BY), `govuk` (UK government news) and `mediacloud` (news headlines, free

@@ -147,9 +147,6 @@ def st_command(source, d):
     return "%s, %s" % (source, " ".join(k if v is True else "%s(%s)" % (k, v) for k, v in d.items()))
 
 
-# settings that only one of the two languages accepts: (source, title) -> what the Stata block says instead
-NOT_IN_STATA = {("austria", "The second chamber (Bundesrat)"): "Not possible in Stata at present: it refuses house(br). R can."}
-
 FILTER_R = 'd[grepl("WORD", d$text, ignore.case = TRUE), ]'
 FILTER_ST = 'keep if strpos(lower(text), "word")'
 
@@ -158,5 +155,4 @@ NOT = {
     "austria": "since and until work only for sitting days that are read, counted back from the newest (sittings), within limit.",
     "riksdag": "A period is no help here: only the newest speeches can be fetched, at most 1,000.",
     "steam": "since and until give little here: Steam sends the reviews it finds most helpful, not the newest.",
-    "wikipedia": "Talk pages are read in English only: in other languages gleanly does not yet recognise the dates of the comments.",
 }
