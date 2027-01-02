@@ -300,7 +300,8 @@ def yours(s, main):
         st = "".join("<p><b>%s</b></p>%s" % (esc(label), block("gleanly %s clear" % cmd, "Stata")) for label, _, cmd in p["choices"])
         r = "".join("<p><b>%s</b></p>%s" % (esc(label), block('library(gleanly)\nd <- gleanly(%s)\nView(d)' % args, "R")) for label, args, _ in p["choices"])
         b += "<h3>Ready to copy</h3><p>Pick one, copy all its lines and paste them.</p>" + lang(st, r)
-    b += "<h3>Use another one</h3><ol>%s</ol>" % "".join("<li>%s</li>" % esc(x) for x in p["where"])
+    if p["where"]:
+        b += "<h3>Use another one</h3><ol>%s</ol>" % "".join("<li>%s</li>" % esc(x) for x in p["where"])
     if p["links"]:
         b += "<ul>%s</ul>" % "".join('<li><a href="%s">%s</a></li>' % (u, esc(t)) for t, u in p["links"])
     if p["more"]:
