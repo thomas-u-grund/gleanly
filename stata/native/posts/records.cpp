@@ -263,21 +263,52 @@ void austria(const std::string& html, const std::string& date, const std::string
 }
 
 // ---- a Wikipedia talk page: a comment ends with the signature and time; colons before it show what it answers
+
+// German and French times, rewritten as "14:34, 7 May 2005 (+0100)" so that one pattern reads them all
+std::string english_stamps(const std::string& line) {
+    static const std::regex german(
+        "([0-9]{1,2}:[0-9]{2}), ([0-9]{1,2})\\. (Jan\\.|Feb\\.|M\xC3\xA4r\\.|M\xC3\xA4rz|Apr\\.|Mai|Juni|Juli|Aug\\.|Sep\\.|Okt\\.|Nov\\.|Dez\\.) "
+        "([0-9]{4}) \\((CEST|CET|MESZ|MEZ|UTC)\\)");
+    static const std::regex french(
+        "([0-9]{1,2})(?:er)? (janvier|f\xC3\xA9vrier|mars|avril|mai|juin|juillet|ao\xC3\xBBt|septembre|octobre|novembre|d\xC3\xA9""cembre) "
+        "([0-9]{4}) \xC3\xA0 ([0-9]{1,2}:[0-9]{2}) \\((CEST|CET|UTC)\\)");
+    static const std::vector<std::pair<std::string, std::string>> months = {
+        {"Jan", "January"}, {"Feb", "February"}, {"M\xC3\xA4r", "March"}, {"Apr", "April"}, {"Mai", "May"}, {"Juni", "June"},
+        {"Juli", "July"}, {"Aug", "August"}, {"Sep", "September"}, {"Okt", "October"}, {"Nov", "November"}, {"Dez", "December"},
+        {"jan", "January"}, {"f\xC3\xA9v", "February"}, {"mars", "March"}, {"avr", "April"}, {"mai", "May"}, {"juin", "June"},
+        {"juil", "July"}, {"ao\xC3\xBB", "August"}, {"sep", "September"}, {"oct", "October"}, {"nov", "November"}, {"d\xC3\xA9""c", "December"}};
+    const auto month = [&](const std::string& name) {
+        for (const auto& m : months)
+            if (name.compare(0, m.first.size(), m.first) == 0) return m.second;
+        return name;
+    };
+    const auto zone = [](const std::string& z) {
+        return std::string(z == "UTC" ? "UTC" : z == "CEST" || z == "MESZ" ? "+0200" : "+0100");
+    };
+    std::string out = line;
+    std::smatch m;
+    while (std::regex_search(out, m, german))
+        out = m.prefix().str() + m[1].str() + ", " + m[2].str() + " " + month(m[3].str()) + " " + m[4].str() + " (" + zone(m[5].str()) + ")" + m.suffix().str();
+    while (std::regex_search(out, m, french))
+        out = m.prefix().str() + m[4].str() + ", " + m[1].str() + " " + month(m[2].str()) + " " + m[3].str() + " (" + zone(m[5].str()) + ")" + m.suffix().str();
+    return out;
+}
+
 void talk(const std::string& wiki, const std::string& page, const std::string& url, Rows& rows) {
     // 14:34, 7 May 2005 (UTC), and the older form 14:34, May 7, 2005 (UTC)
     static const std::regex stamp(
-        "([0-9]{1,2}):([0-9]{2}), (?:([0-9]{1,2}) ([A-Z][a-z]+),? ([0-9]{4})|([A-Z][a-z]+) ([0-9]{1,2}), ([0-9]{4})) \\(UTC\\)");
+        "([0-9]{1,2}):([0-9]{2}), (?:([0-9]{1,2}) ([A-Z][a-z]+),? ([0-9]{4})|([A-Z][a-z]+) ([0-9]{1,2}), ([0-9]{4})) \\((UTC|\\+0[12]00)\\)");
     // a note that a comment was not signed: it ends that comment
     static const std::regex unsigned_note("\\{\\{\\s*[Uu]nsigned(?:IP)?[0-9]?\\s*\\||class=\"autosigned\"|[Uu]nsigned\\]\\][^\n]{0,40}(?:comment|added)");
     static const std::regex unsigned_template("\\{\\{\\s*[Uu]nsigned(?:IP)?[0-9]?\\s*\\|\\s*(?:user=)?([^|{}]*)");
     static const std::regex day("([0-9]{1,2}) ([A-Z][a-z]+) ([0-9]{4})");
     // a signature without a time, at the very end of a line
     static const std::regex untimed(
-        "(?:--|\xE2\x80\x94|&mdash;|~)\\s*(?:<[^>]*>\\s*)*\\[\\[\\s*[Uu]ser:[^\\]]*\\]\\](?:\\s*\\(\\s*\\[\\[[^\\]]*\\]\\]\\s*\\))?\\s*(?:<[^>]*>\\s*)*$");
-    static const std::regex user("\\[\\[\\s*(?:[Uu]ser(?: talk)?:|Special:Contrib(?:ution)?s/)\\s*([^|\\]#/]+)");
+        "(?:--|\xE2\x80\x94|&mdash;|~)\\s*(?:<[^>]*>\\s*)*\\[\\[\\s*(?:[Uu]ser|Benutzer(?:in)?|[Uu]tilisateur(?:rice)?):[^\\]]*\\]\\](?:\\s*\\(\\s*\\[\\[[^\\]]*\\]\\]\\s*\\))?\\s*(?:<[^>]*>\\s*)*$");
+    static const std::regex user("\\[\\[\\s*(?:[Uu]ser(?: talk)?:|Benutzer(?:in)?(?:[ _]Diskussion)?:|BD:|(?:[Dd]iscussion[ _])?[Uu]tilisateur(?:rice)?:|(?:Special|Spezial|Sp\xC3\xA9""cial):(?:Contrib(?:ution)?s|Beitr\xC3\xA4ge)/)\\s*([^|\\]#/]+)");
     static const std::regex links("\\[\\[(?:[^|\\]]*\\|)?([^\\]]*)\\]\\]");
     static const std::regex templates("\\{\\{[^{}]*\\}\\}");
-    static const std::regex own("\\[\\[\\s*(?:[Uu]ser:|Special:Contrib(?:ution)?s/)");
+    static const std::regex own("\\[\\[\\s*(?:[Uu]ser:|Benutzer(?:in)?:|[Uu]tilisateur(?:rice)?:|(?:Special|Spezial|Sp\xC3\xA9""cial):(?:Contrib(?:ution)?s|Beitr\xC3\xA4ge)/)");
     static const std::regex note_words("(?:The )?[Pp]receding (?:\\[\\[[^\\]]*\\]\\]|unsigned)|\\{\\{\\s*[Uu]nsigned");
     // dashes and opening tags left in front of a signature
     static const std::regex trailing("(?:\\s|--|\\xE2\\x80\\x94|&mdash;|&amp;mdash;| -|<(?:span|small)[^>]*>)+$");
@@ -324,7 +355,8 @@ void talk(const std::string& wiki, const std::string& page, const std::string& u
         text.clear();
         if (!p.text.empty()) rows.add(p);
     };
-    for (const std::string& line : fields(wiki, '\n')) {
+    for (const std::string& original : fields(wiki, '\n')) {
+        const std::string line = english_stamps(original);
         const std::string t = trim(line);
         if (t.size() > 4 && t.compare(0, 2, "==") == 0 && t.compare(t.size() - 2, 2, "==") == 0) {
             const std::size_t a = t.find_first_not_of('='), b = t.find_last_not_of('=');
@@ -370,7 +402,8 @@ void talk(const std::string& wiki, const std::string& page, const std::string& u
         if (timed) {
             const std::string d = when[3].matched ? when[3].str() + " " + when[4].str() + " " + when[5].str()
                                                   : when[7].str() + " " + when[6].str() + " " + when[8].str();
-            date = any_date(d + " " + when[1].str() + ":" + when[2].str() + ":00 GMT");
+            const std::string zone = when[9].str() == "UTC" ? "GMT" : when[9].str();
+            date = any_date(d + " " + when[1].str() + ":" + when[2].str() + ":00 " + zone);
         } else if (noted) {
             std::smatch m;
             if (std::regex_search(line, m, day)) date = any_date(m[0].str() + " 00:00:00 GMT");

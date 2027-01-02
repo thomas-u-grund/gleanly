@@ -101,3 +101,17 @@ test_that("Global Voices, GOV.UK and Media Cloud are read", {
   expect_equal(d$author, "example.org"); expect_equal(d$text, "A headline")
   expect_match(asked(1), "start=2026-03-01&end=2026-03-31", fixed = TRUE)
 })
+
+test_that("German and French talk pages are read, with their time zones", {
+  page <- tempfile(); csv <- tempfile()
+  writeLines(enc2utf8(c("== Frage ==",
+    "Stimmt das? [[Benutzer:Anna|Anna]] ([[Benutzer Diskussion:Anna|Diskussion]]) 10:15, 3. M\u00e4rz 2026 (CET)",
+    ":Ja. --[[Benutzerin:Berta|Berta]] 12:30, 4. Okt. 2025 (CEST)",
+    "== Question ==",
+    "Vraiment ? [[Utilisateur:Chlo\u00e9|Chlo\u00e9]] ([[Discussion utilisateur:Chlo\u00e9|d]]) 11 d\u00e9cembre 2023 \u00e0 11:46 (CET)")), page, useBytes = TRUE)
+  gleanly:::gly_parse_cpp("wikipedia.talk", page, csv, "P|https://x.example", FALSE)
+  d <- utils::read.csv(csv, encoding = "UTF-8")
+  expect_equal(d$author, c("Anna", "Berta", "Chlo\u00e9"))
+  expect_equal(substr(d$date, 1, 16), c("2026-03-03T09:15", "2025-10-04T10:30", "2023-12-11T10:46"))
+  expect_equal(d$text, c("Stimmt das?", "Ja.", "Vraiment ?"))
+})

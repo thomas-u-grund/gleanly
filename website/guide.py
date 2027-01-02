@@ -4,7 +4,7 @@ import re
 
 from content import SOURCES, GROUPS
 from pickers import PICK, WHAT
-from settings import FILTER_R, FILTER_ST, NOT, NOT_IN_STATA, SETTINGS, merged, r_args, st_command
+from settings import FILTER_R, FILTER_ST, NOT, SETTINGS, merged, r_args, st_command
 from keyinfo import CHECKED, info
 from pages import BY_ID, suggest_link, report_link, block, code, esc, example, key_template, output, page, status, table
 
@@ -108,7 +108,7 @@ def install_step(prefix):
 
 
 def installed_step():
-    st = (where(WHERE_ST) + block("gleanly version", "Stata") + see("gleanly version 1.1.0 (01jan2027)")
+    st = (where(WHERE_ST) + block("gleanly version", "Stata") + see("gleanly version 1.1.1 (01jan2027)")
           + else_(("<code>command gleanly is unrecognized</code>", "The installation did not happen. Repeat the step before and read its last lines.")))
     r = (where(WHERE_R) + block("library(gleanly)", "R")
          + '<div class="label">You should see</div><p>Nothing: R just shows <code>&gt;</code> again. That is good. '
@@ -289,9 +289,8 @@ def yours(s, main):
     if p.get("change"):
         b += "<p><b>%s</b></p>" % esc(p["change"])
 
-    def both(args, title=""):
-        no = NOT_IN_STATA.get((s["id"], title))
-        return lang('<p class="note">%s</p>' % esc(no) if no else block("gleanly %s clear" % st_command(s["id"], args), "Stata"),
+    def both(args):
+        return lang(block("gleanly %s clear" % st_command(s["id"], args), "Stata"),
                     block("library(gleanly)\nd <- gleanly(%s)\nView(d)" % r_args(s["id"], args), "R"))
 
     b += "<p>Below is everything you can change for this source. Each block is complete: copy all its lines and paste them.</p>"
@@ -301,7 +300,7 @@ def yours(s, main):
         b += '<p class="note">We could not try these commands against the service: it needs a key, a login or files, or it did not answer.</p>'
     b += "<h3>The plain command</h3>" + both(base)
     for title, note, changes in rows:
-        b += "<h3>%s</h3>%s%s" % (esc(title), "<p>%s</p>" % esc(note) if note else "", both(merged(base, changes), title))
+        b += "<h3>%s</h3>%s%s" % (esc(title), "<p>%s</p>" % esc(note) if note else "", both(merged(base, changes)))
     if p.get("choices"):
         st = "".join("<p><b>%s</b></p>%s" % (esc(label), block("gleanly %s clear" % cmd, "Stata")) for label, _, cmd in p["choices"])
         r = "".join("<p><b>%s</b></p>%s" % (esc(label), block('library(gleanly)\nd <- gleanly(%s)\nView(d)' % args, "R")) for label, args, _ in p["choices"])

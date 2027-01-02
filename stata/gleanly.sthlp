@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.1.0  01jan2027}{...}
+{* *! version 1.1.1  02jan2027}{...}
 {title:Title}
 
 {p 4 8 2}{cmd:gleanly} {hline 2} Collect posts, comments, reviews, speeches, documents, news and research abstracts
@@ -340,4 +340,4 @@ attribute a sentence to anyone. {opt history(page)} gives the revisions instead.
 {pstd}Thomas U. Grund, RWTH Aachen University. Free software under the GNU General Public License, version 3 or later.{p_end}
 
 {hline}
-{pstd}{it:gleanly version 1.1.0, 1 January 2027}{p_end}
+{pstd}{it:gleanly version 1.1.1, 2 January 2027}{p_end}

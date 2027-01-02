@@ -31,7 +31,7 @@ Many sources work right away. Some need a free key or login: `?gly_keys` and the
 
 ## Status
 
-Version 1.1.0; see [what's new](https://thomas-u-grund.github.io/gleanly/news.html). Services change: if a source stops working, or you miss one, use the
+Version 1.1.1; see [what's new](https://thomas-u-grund.github.io/gleanly/news.html). Services change: if a source stops working, or you miss one, use the
 [report form](https://thomas-u-grund.github.io/gleanly/report.html) or
 [suggest a source](https://thomas-u-grund.github.io/gleanly/suggest.html). What was added, changed or removed:
 `gleanly("news")`.

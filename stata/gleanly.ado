@@ -1,13 +1,13 @@
-*! version 1.1.0  01jan2027  gleanly: collect posts, comments, reviews, speeches, news and documents from public sources into Stata
+*! version 1.1.1  02jan2027  gleanly: collect posts, comments, reviews, speeches, news and documents from public sources into Stata
 * Copyright (C) 2026 Thomas Grund. GPL-3 or later; see COPYING.exception.
 program define gleanly, rclass
     version 17.0
     gettoken sub rest : 0, parse(" ,")
     local sub = lower(`"`sub'"')
     if inlist(`"`sub'"', "", "version") {
-        display as text "gleanly version " as result "1.1.0" as text " (01jan2027)"
+        display as text "gleanly version " as result "1.1.1" as text " (02jan2027)"
         if `"`sub'"' == "" display as text "see {help gleanly}"
-        return local version "1.1.0"
+        return local version "1.1.1"
         return local date "28dec2026"
         exit
     }
@@ -476,7 +476,7 @@ program define _gly_docjob
     file write `f' "state=done" _n
     file write `f' "limit=`limit'" _n
     file write `f' "updated=`c(current_date)' `c(current_time)'" _n
-    file write `f' "gleanly=1.1.0" _n
+    file write `f' "gleanly=1.1.1" _n
     file close `f'
 end
 
@@ -1348,7 +1348,7 @@ program _gly_jobwrite
 	file write `fh' `"updflags=`updflags'"' _n
 	file write `fh' `"firstrun=`firstrun'"' _n
 	if "`part'" != "" file write `fh' "part=`part'" _n
-	file write `fh' "gleanly=1.1.0" _n
+	file write `fh' "gleanly=1.1.1" _n
 	file close `fh'
 end
 

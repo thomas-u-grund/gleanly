@@ -1,6 +1,12 @@
 # What changed in gleanly: sources added, changed or removed. Newest first.
 # An entry starts with its date (year-month-day); gleanly news uses the dates to tell what is new.
 
+2027-01-02  version 1.1.1
+  Fixed: wikipedia reads German and French talk pages.
+  Fixed: austria accepts house(br) in Stata.
+  Fixed: hansard no longer fails above 100 speeches without since(); it keeps the first 100 and says so.
+  New: a note says when a source cannot do what was asked, for example reach an older period.
+
 2027-01-01  version 1.1.0
   New: globalvoices, stories of Global Voices in full text (CC BY); no key.
   New: govuk, news of the UK government in full text; no key.
